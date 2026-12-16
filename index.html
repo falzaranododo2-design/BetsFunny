@@ -412,7 +412,7 @@
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
       const API_BASE = "https://v3.football.api-sports.io";
-      const STORAGE_KEY = "betforfun_virtual_and_real_v1";
+      const STORAGE_KEY = "betforfun_virtual_and_real_v2";
 
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
@@ -483,6 +483,16 @@
           });
         }
         return out;
+      }
+
+      function ensureVirtualsPresent(nowMs) {
+        if (!Array.isArray(state.events)) state.events = [];
+        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
+        if (activeVirtuals.length === 0) {
+          state.virtualSetNumber = (state.virtualSetNumber || 0) + 1;
+          const nextSet = createVirtualSet(nowMs, state.virtualSetNumber);
+          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
+        }
       }
 
       function freshState() {
@@ -985,7 +995,7 @@
 
         const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
         if (activeVirtuals.length === 0) {
-          state.virtualSetNumber = (state.virtualSetNumber || 1) + 1;
+          state.virtualSetNumber = (state.virtualSetNumber || 0) + 1;
           const nextSet = createVirtualSet(nowMs, state.virtualSetNumber);
           state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
           changed = true;
@@ -1274,11 +1284,13 @@
         const user = getUser();
         if (!user) return;
 
+        const nowMs = Date.now();
+        ensureVirtualsPresent(nowMs);
+
         document.querySelectorAll(".side-btn").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
         });
 
-        const nowMs = Date.now();
         const virtualCount = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; }).length;
         const realCount = state.events.filter(function(e) { return e.mode === "real"; }).length;
         document.getElementById("hourlyStat").textContent =
@@ -1355,6 +1367,7 @@
           document.getElementById("authBox").style.display = "none";
           document.getElementById("appBox").style.display = "block";
           document.getElementById("userLabel").textContent = user.username;
+          activeTab = "virtual";
           renderViews();
           updateSlipUI();
         }
