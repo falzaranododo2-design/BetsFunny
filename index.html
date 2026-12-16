@@ -27,7 +27,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 125px;
+      padding-bottom: 130px;
     }
     header {
       position: sticky;
@@ -77,7 +77,7 @@
       margin-top: 1px;
     }
     .container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 14px;
     }
@@ -175,7 +175,7 @@
       color: var(--blue-dark);
     }
     .badge.live { background: #fee2e2; color: var(--danger); }
-    .badge.virtual { background: #dbeafe; color: var(--blue); }
+    .badge.ft { background: #e2e8f0; color: #334155; }
     .badge.won { background: #ccfbf1; color: var(--ok); }
     .badge.lost { background: #fee2e2; color: var(--danger); }
     .badge.pending { background: #fef3c7; color: #92400e; }
@@ -213,11 +213,11 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 10px 8px;
+      padding: 9px 7px;
       cursor: pointer;
       text-align: center;
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.8rem;
     }
     .odd-btn.selected {
       background: var(--blue);
@@ -229,15 +229,15 @@
     .odd-val { display: block; color: var(--blue); font-weight: 900; margin-top: 3px; }
     input, textarea, button.primary {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     input, textarea {
       background: var(--surface-2);
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     button.primary {
       background: var(--blue);
@@ -260,21 +260,6 @@
       background: var(--blue);
       color: #ffffff;
       border-color: var(--blue-dark);
-    }
-    button.cashout-btn {
-      background: #0f766e;
-      color: #ffffff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    button.cashout-btn:disabled {
-      background: #cbd5e1;
-      color: #475569;
-      cursor: not-allowed;
     }
     .back-btn {
       background: var(--surface);
@@ -320,7 +305,7 @@
       z-index: 35;
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
     }
-    .slip-inner { max-width: 1040px; margin: 0 auto; }
+    .slip-inner { max-width: 1080px; margin: 0 auto; }
     .sel-item { padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.84rem; }
     .toast {
       position: fixed;
@@ -363,31 +348,34 @@
         <div class="row">
           <div>
             <div>Ciao, <strong id="userLabel"></strong></div>
-            <div id="hourlyStat" class="muted">Migliori match · Virtuali: 3m+1m · Reali: 90m</div>
+            <div id="hourlyStat" class="muted">Partite reali dal mondo · Quote dinamiche</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
           <div class="row" style="gap:6px;">
-            <button class="secondary" id="btnBackupToggle">Backup Account</button>
             <button class="secondary" id="btnLogout">Esci</button>
           </div>
         </div>
-        <div id="backupBox" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
-          <p class="muted" style="margin-top:0;">Salva o ripristina il tuo account quando cambi dispositivo o apri il link in Safari:</p>
-          <textarea id="backupArea" rows="3" placeholder="Codice backup account..."></textarea>
-          <div class="row" style="gap:8px;">
-            <button class="secondary" style="flex:1;" id="btnExportBackup">Copia Backup</button>
-            <button class="primary" style="flex:1;" id="btnImportBackup">Ripristina Backup</button>
-          </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="gap:8px;margin-bottom:8px;">
+          <input id="apiKeyInput" type="password" placeholder="Chiave API-Football (x-apisports-key)" style="margin:0;flex:1;min-width:200px;" />
+          <input id="dateInput" type="date" style="margin:0;width:155px;" />
+          <button type="button" class="primary" id="btnLoadFixtures" style="width:auto;padding:10px 14px;">Carica Tutte le Partite</button>
+          <button type="button" class="secondary" id="btnAutoLive">Auto-Live: OFF</button>
+        </div>
+        <div class="row" style="gap:8px;">
+          <input id="searchMatchInput" type="text" placeholder="Filtra per campionato o squadra (lascia vuoto per vederle tutte)..." style="margin:0;flex:1;" />
+          <button type="button" class="secondary" id="btnLoadOdds">Aggiorna Quote API (Primi 15)</button>
         </div>
       </div>
 
       <div class="app-layout">
         <aside id="sidebarNav" class="sidebar">
           <div class="side-title">Sezioni</div>
-          <button type="button" class="side-btn active" data-tab="top"><span>Migliori di Ora</span></button>
-          <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
-          <button type="button" class="side-btn" data-tab="live"><span>Live (90m)</span></button>
-          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match (90m)</span></button>
+          <button type="button" class="side-btn active" data-tab="all"><span>Tutte le Partite</span></button>
+          <button type="button" class="side-btn" data-tab="live"><span>Live</span></button>
+          <button type="button" class="side-btn" data-tab="prematch"><span>Da Iniziare</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
         </aside>
@@ -408,7 +396,7 @@
         <div><strong id="slipCount">0</strong> selezioni · Quota tot: <strong id="slipOdds">1.00</strong></div>
         <button class="secondary" id="btnClearSlip">Svuota</button>
       </div>
-      <div id="slipList" style="max-height:115px;overflow:auto;margin-bottom:8px;"></div>
+      <div id="slipList" style="max-height:110px;overflow:auto;margin-bottom:8px;"></div>
       <div class="row" style="gap:8px;">
         <input id="stakeInput" type="number" min="1" step="1" value="50" style="margin:0;width:110px;" />
         <button class="primary" style="flex:1;" id="btnPlaceBet">Gioca · Vincita <span id="slipPayout">0.00</span> €</button>
@@ -421,41 +409,18 @@
       const SUPABASE_URL = "https://wxpwzoppeqrngmfgfwea.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
+      const API_BASE = "https://v3.football.api-sports.io";
+      const STORAGE_KEY = "betforfun_real_world_v1";
 
-      const STORAGE_KEY = "betforfun_state_v14";
-      const VIRTUAL_PREMATCH_SEC = 180;
-      const VIRTUAL_PLAY_SEC = 60;
-      const REAL_MATCH_DURATION_SEC = 5400;
-      const VIRTUALS_PER_SET = 10;
-      const TOTAL_REAL_MATCHES = 50;
-
-      const TEAMS = [
-        "Napoli", "Inter", "Milan", "Juventus",
-        "Roma", "Lazio", "Atalanta", "Fiorentina",
-        "Bologna", "Torino", "Genoa", "Udinese",
-        "Cagliari", "Parma", "Lecce", "Empoli",
-        "Verona", "Como", "Monza", "Real Madrid",
-        "Barcellona", "Atletico Madrid", "Manchester City", "Arsenal",
-        "Liverpool", "Chelsea", "Manchester Utd", "Tottenham",
-        "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "PSG",
-        "Marsiglia", "Lione", "Ajax", "Porto"
-      ];
-
-      const LEAGUES = [
-        "Serie A", "Premier League", "La Liga", "Bundesliga",
-        "Ligue 1", "Coppa Italia", "Champions League", "Europa League"
-      ];
+      const LIVE_STATUSES = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"];
+      const FINISHED_STATUSES = ["FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO"];
+      const OU_LINES = ["0.5", "1.5", "2.5", "3.5", "4.5", "5.5", "6.5"];
 
       let supabaseClient = null;
       let cloudLeaderboard = [];
       let cloudSyncing = false;
 
-      if (
-        typeof window.supabase !== "undefined" &&
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_ANON_KEY.indexOf("METTI_QUI") === -1
-      ) {
+      if (typeof window.supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY) {
         try {
           supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         } catch (e) {
@@ -464,213 +429,22 @@
       }
 
       let state = loadState();
-      let activeTab = "top";
+      let activeTab = "all";
       let rankingSort = "balance";
       let selectedMatchId = null;
       let slip = [];
+      let autoLiveTimer = null;
 
-      function rnd(min, max) {
-        return +(min + Math.random() * (max - min)).toFixed(2);
-      }
-
-      function formatScaleLabel(amount) {
-        const abs = Math.abs(Number(amount) || 0);
-        if (abs >= 1e12) return "Scala: Trilioni";
-        if (abs >= 1e9) return "Scala: Miliardi";
-        if (abs >= 1e6) return "Scala: Milioni";
-        if (abs >= 1e3) return "Scala: Migliaia";
-        return "Scala: Unità";
-      }
-
-      function formatMoneyCompact(amount) {
-        const n = Number(amount) || 0;
-        const abs = Math.abs(n);
-        if (abs >= 1e12) return (n / 1e12).toFixed(2) + " T €";
-        if (abs >= 1e9) return (n / 1e9).toFixed(2) + " Md €";
-        if (abs >= 1e6) return (n / 1e6).toFixed(2) + " M €";
-        return n.toFixed(2) + " €";
-      }
-
-      function buildMarkets(homeTeam, awayTeam) {
-        return {
-          "1X2": [
-            { code: "1", label: homeTeam, odds: rnd(1.55, 3.65) },
-            { code: "X", label: "Pareggio (X)", odds: rnd(2.80, 3.90) },
-            { code: "2", label: awayTeam, odds: rnd(1.65, 3.95) }
-          ],
-          "DC": [
-            { code: "1X", label: "1X (" + homeTeam + "/X)", odds: rnd(1.18, 1.63) },
-            { code: "12", label: "12 (No X)", odds: rnd(1.16, 1.51) },
-            { code: "X2", label: "X2 (X/" + awayTeam + ")", odds: rnd(1.22, 1.72) }
-          ],
-          "GG_NG": [
-            { code: "GG", label: "Gol (Entrambe segnano)", odds: rnd(1.45, 2.20) },
-            { code: "NG", label: "NoGol", odds: rnd(1.55, 2.40) }
-          ],
-          "OU_15": [
-            { code: "OVER_1.5", label: "Over 1.5", odds: rnd(1.20, 1.55) },
-            { code: "UNDER_1.5", label: "Under 1.5", odds: rnd(2.30, 3.70) }
-          ],
-          "OU_25": [
-            { code: "OVER_2.5", label: "Over 2.5", odds: rnd(1.50, 2.40) },
-            { code: "UNDER_2.5", label: "Under 2.5", odds: rnd(1.45, 2.30) }
-          ],
-          "OU_35": [
-            { code: "OVER_3.5", label: "Over 3.5", odds: rnd(2.10, 3.60) },
-            { code: "UNDER_3.5", label: "Under 3.5", odds: rnd(1.22, 1.57) }
-          ],
-          "HOME_OU_05": [
-            { code: "H_OVER_0.5", label: homeTeam + " Over 0.5", odds: rnd(1.18, 1.65) },
-            { code: "H_UNDER_0.5", label: homeTeam + " Under 0.5", odds: rnd(2.10, 4.20) }
-          ],
-          "HOME_OU_15": [
-            { code: "H_OVER_1.5", label: homeTeam + " Over 1.5", odds: rnd(1.75, 3.20) },
-            { code: "H_UNDER_1.5", label: homeTeam + " Under 1.5", odds: rnd(1.30, 2.05) }
-          ],
-          "AWAY_OU_05": [
-            { code: "A_OVER_0.5", label: awayTeam + " Over 0.5", odds: rnd(1.22, 1.75) },
-            { code: "A_UNDER_0.5", label: awayTeam + " Under 0.5", odds: rnd(2.00, 3.90) }
-          ],
-          "AWAY_OU_15": [
-            { code: "A_OVER_1.5", label: awayTeam + " Over 1.5", odds: rnd(1.85, 3.40) },
-            { code: "A_UNDER_1.5", label: awayTeam + " Under 1.5", odds: rnd(1.28, 1.98) }
-          ],
-          "HT_1X2": [
-            { code: "HT_1", label: "1°T " + homeTeam, odds: rnd(2.05, 3.85) },
-            { code: "HT_X", label: "1°T Pareggio (X)", odds: rnd(1.95, 2.70) },
-            { code: "HT_2", label: "1°T " + awayTeam, odds: rnd(2.15, 4.05) }
-          ],
-          "ST_1X2": [
-            { code: "ST_1", label: "2°T " + homeTeam, odds: rnd(2.00, 3.70) },
-            { code: "ST_X", label: "2°T Pareggio (X)", odds: rnd(2.05, 2.85) },
-            { code: "ST_2", label: "2°T " + awayTeam, odds: rnd(2.10, 3.95) }
-          ],
-          "PARI_DISPARI": [
-            { code: "PARI", label: "Gol Pari", odds: rnd(1.80, 2.00) },
-            { code: "DISPARI", label: "Gol Dispari", odds: rnd(1.80, 2.00) }
-          ],
-          "CS": [
-            { code: "CS_1-0", label: "1-0", odds: rnd(6.50, 10.0) },
-            { code: "CS_2-0", label: "2-0", odds: rnd(8.50, 13.0) },
-            { code: "CS_2-1", label: "2-1", odds: rnd(8.00, 12.0) },
-            { code: "CS_0-0", label: "0-0", odds: rnd(7.50, 11.5) },
-            { code: "CS_1-1", label: "1-1", odds: rnd(6.00, 8.50) },
-            { code: "CS_2-2", label: "2-2", odds: rnd(12.0, 18.0) },
-            { code: "CS_0-1", label: "0-1", odds: rnd(7.00, 10.5) },
-            { code: "CS_0-2", label: "0-2", odds: rnd(9.50, 14.5) },
-            { code: "CS_1-2", label: "1-2", odds: rnd(8.50, 13.0) }
-          ]
-        };
-      }
-
-      function pickPair(offset) {
-        const i1 = (Math.floor(Math.random() * TEAMS.length) + (offset || 0)) % TEAMS.length;
-        let i2 = (i1 + 1 + Math.floor(Math.random() * (TEAMS.length - 1))) % TEAMS.length;
-        if (i2 === i1) i2 = (i1 + 1) % TEAMS.length;
-        return [TEAMS[i1], TEAMS[i2]];
-      }
-
-      function formatClock(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-      }
-
-      function getRealMatchMinute(ev, nowMs) {
-        if (nowMs < ev.startTime) return 0;
-        const elapsedSec = Math.floor((nowMs - ev.startTime) / 1000);
-        return Math.min(90, Math.max(1, Math.floor((elapsedSec / REAL_MATCH_DURATION_SEC) * 90) + 1));
-      }
-
-      function createVirtualSet(nowMs, setNum) {
-        const out = [];
-        const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
-        const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
-        for (let i = 0; i < VIRTUALS_PER_SET; i++) {
-          const pair = pickPair(i + setNum);
-          out.push({
-            id: "v-" + setNum + "-" + nowMs + "-" + i,
-            mode: "virtual",
-            setNumber: setNum,
-            league: "Virtual #" + setNum + " · Match " + (i + 1) + "/10",
-            homeTeam: pair[0],
-            awayTeam: pair[1],
-            startTime: kickoffMs,
-            bettingClosesAt: kickoffMs,
-            endTime: endMs,
-            homeScore: 0,
-            awayScore: 0,
-            htHome: 0,
-            htAway: 0,
-            htCaptured: false,
-            markets: buildMarkets(pair[0], pair[1]),
-            settled: false
-          });
-        }
-        return out;
-      }
-
-      function createRealMatch(nowMs, idx, mode, startOffsetSec) {
-        const pair = pickPair(idx);
-        const startTime = nowMs + startOffsetSec * 1000;
-        const endTime = startTime + REAL_MATCH_DURATION_SEC * 1000;
-        const bettingClosesAt = endTime - 180 * 1000;
-        const h0 = startOffsetSec < 0 ? Math.floor(Math.random() * 2) : 0;
-        const a0 = startOffsetSec < 0 ? Math.floor(Math.random() * 2) : 0;
-
-        return {
-          id: mode + "-" + nowMs + "-" + idx + "-" + Math.random().toString(36).slice(2, 5),
-          mode: mode,
-          league: LEAGUES[idx % LEAGUES.length] + (mode === "live" ? " Live (90')" : " (90')"),
-          homeTeam: pair[0],
-          awayTeam: pair[1],
-          startTime: startTime,
-          bettingClosesAt: bettingClosesAt,
-          endTime: endTime,
-          homeScore: h0,
-          awayScore: a0,
-          htHome: h0,
-          htAway: a0,
-          htCaptured: startOffsetSec < -2700,
-          lastGoalCheckSec: 0,
-          markets: buildMarkets(pair[0], pair[1]),
-          settled: false
-        };
-      }
-
-      function createFiftyRealMatches(nowMs) {
-        const arr = [];
-        for (let i = 0; i < 15; i++) {
-          arr.push(createRealMatch(nowMs, i, "live", -(240 + i * 280)));
-        }
-        for (let i = 0; i < 35; i++) {
-          arr.push(createRealMatch(nowMs, i + 15, "prematch", 90 + i * 150));
-        }
-        return arr;
-      }
-
-      function ensureFiftyRealMatches(nowMs) {
-        const activeReal = state.events.filter(function(e) {
-          return (e.mode === "live" || e.mode === "prematch") && !e.settled;
-        });
-        if (activeReal.length < TOTAL_REAL_MATCHES) {
-          const missing = TOTAL_REAL_MATCHES - activeReal.length;
-          for (let i = 0; i < missing; i++) {
-            const mode = i % 3 === 0 ? "live" : "prematch";
-            const offset = mode === "live" ? -300 : (120 + i * 140);
-            state.events.push(createRealMatch(nowMs, activeReal.length + i, mode, offset));
-          }
-          return true;
-        }
-        return false;
+      const dateEl = document.getElementById("dateInput");
+      if (dateEl && !dateEl.value) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
       }
 
       function freshState() {
-        const now = Date.now();
         return {
           currentUser: null,
           users: {},
-          virtualSetNumber: 1,
-          events: createVirtualSet(now, 1).concat(createFiftyRealMatches(now))
+          events: []
         };
       }
 
@@ -679,14 +453,14 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0 && parsed.users) {
+            if (parsed && Array.isArray(parsed.events) && parsed.users) {
               return parsed;
             }
           }
         } catch (e) {}
-        const initial = freshState();
-        saveState(initial);
-        return initial;
+        const init = freshState();
+        saveState(init);
+        return init;
       }
 
       function saveState(s) {
@@ -700,7 +474,7 @@
         el.textContent = msg;
         el.style.display = "block";
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2400);
+        window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2500);
       }
 
       function todayKey() {
@@ -766,74 +540,311 @@
         } catch (e) {}
       }
 
-      function loginOrRegister() {
-        const u = document.getElementById("authUser").value.trim();
-        const p = document.getElementById("authPass").value;
-        if (!u || !p) { showToast("Inserisci username e password"); return; }
-        if (!state.users[u]) {
-          state.users[u] = { username: u, password: p, balance: 1000, lastBonusDate: todayKey(), bets: [] };
-          showToast("Account creato! +1.000,00 €");
-        } else if (state.users[u].password !== p) {
-          showToast("Password errata");
-          return;
-        } else {
-          applyDailyBonus(state.users[u]);
-          showToast("Bentornato " + u);
+      function clampOdd(val) {
+        const n = Number(val);
+        if (isNaN(n) || !isFinite(n)) return 1.05;
+        return +Math.min(99.0, Math.max(1.03, n)).toFixed(2);
+      }
+
+      function isMatchLiveNow(ev, nowMs) {
+        if (!ev) return false;
+        if (FINISHED_STATUSES.includes(ev.statusShort)) return false;
+        if (LIVE_STATUSES.includes(ev.statusShort)) return true;
+        if (ev.startTime && nowMs >= ev.startTime) return true;
+        return false;
+      }
+
+      function getCurrentMinute(ev, nowMs) {
+        if (ev.elapsed != null && !isNaN(Number(ev.elapsed))) {
+          return Math.min(90, Math.max(1, Number(ev.elapsed)));
         }
-        state.currentUser = u;
-        saveState();
-        syncUserToCloud(state.users[u]);
-        renderAll();
-      }
-
-      function logout() {
-        state.currentUser = null;
-        selectedMatchId = null;
-        slip = [];
-        saveState();
-        renderAll();
-      }
-
-      function exportBackup(notify) {
-        const user = getUser();
-        if (!user) return;
-        const code = btoa(unescape(encodeURIComponent(JSON.stringify(user))));
-        document.getElementById("backupArea").value = code;
-        if (notify && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).catch(function() {});
-          showToast("Backup copiato!");
+        if (ev.startTime && nowMs >= ev.startTime) {
+          const elapsedMin = Math.floor((nowMs - ev.startTime) / 60000) + 1;
+          return Math.min(90, Math.max(1, elapsedMin));
         }
+        return 0;
       }
 
-      function importBackup() {
-        const raw = document.getElementById("backupArea").value.trim();
-        if (!raw) { showToast("Incolla prima un backup"); return; }
-        try {
-          const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-          if (!parsed || !parsed.username || typeof parsed.balance !== "number") {
-            showToast("Backup non valido");
-            return;
-          }
-          state.users[parsed.username] = parsed;
-          state.currentUser = parsed.username;
-          applyDailyBonus(state.users[parsed.username]);
-          saveState();
-          syncUserToCloud(state.users[parsed.username]);
-          showToast("Account ripristinato!");
-          renderAll();
-        } catch (e) {
-          showToast("Errore nel codice backup");
-        }
-      }
-
-      function evaluateCode(ev, code) {
-        const h = ev.homeScore || 0;
-        const a = ev.awayScore || 0;
+      function computeDynamicMarkets(ev, nowMs) {
+        const h = Number(ev.homeScore) || 0;
+        const a = Number(ev.awayScore) || 0;
         const tot = h + a;
-        const htH = ev.htHome != null ? ev.htHome : h;
-        const htA = ev.htAway != null ? ev.htAway : a;
-        const stH = Math.max(0, h - htH);
-        const stA = Math.max(0, a - htA);
+        const diff = h - a;
+        const isLive = isMatchLiveNow(ev, nowMs);
+        const min = isLive ? getCurrentMinute(ev, nowMs) : 0;
+        const timeFactor = isLive ? Math.min(1, min / 90) : 0;
+
+        const base1 = (ev.apiOdds1X2 && ev.apiOdds1X2.h) || 2.35;
+        const baseX = (ev.apiOdds1X2 && ev.apiOdds1X2.d) || 3.25;
+        const base2 = (ev.apiOdds1X2 && ev.apiOdds1X2.a) || 2.95;
+
+        const odd1 = clampOdd(base1 * Math.exp(-diff * (0.45 + 0.45 * timeFactor)));
+        const odd2 = clampOdd(base2 * Math.exp(diff * (0.45 + 0.45 * timeFactor)));
+        const drawPenalty = Math.abs(diff) > 0 ? (1.15 + Math.abs(diff) * 0.65 + timeFactor * 1.4) : (1 - timeFactor * 0.25);
+        const oddX = clampOdd(baseX * drawPenalty);
+
+        const ouTotalMarkets = {};
+        OU_LINES.forEach(function(lineStr) {
+          const lineVal = parseFloat(lineStr);
+          const apiLineOdds = ev.apiOddsOU && ev.apiOddsOU[lineStr];
+          const remainingGoalsNeeded = lineVal - tot;
+
+          let overOdd;
+          let underOdd;
+
+          if (remainingGoalsNeeded <= 0) {
+            overOdd = 1.03;
+            underOdd = 50.0;
+          } else {
+            const baseOver = (apiLineOdds && apiLineOdds.over) || (1.25 + lineVal * 0.36);
+            const baseUnder = (apiLineOdds && apiLineOdds.under) || Math.max(1.12, 3.80 - lineVal * 0.42);
+            const timePressure = 1 + timeFactor * (0.35 + remainingGoalsNeeded * 0.22);
+            overOdd = clampOdd(baseOver * timePressure);
+            underOdd = clampOdd(baseUnder / (1 + timeFactor * 0.22));
+          }
+
+          ouTotalMarkets["OU_" + lineStr.replace(".", "")] = [
+            { code: "OVER_" + lineStr, label: "Over " + lineStr, odds: overOdd },
+            { code: "UNDER_" + lineStr, label: "Under " + lineStr, odds: underOdd }
+          ];
+        });
+
+        const homeOu = {};
+        ["0.5", "1.5", "2.5"].forEach(function(lineStr) {
+          const lineVal = parseFloat(lineStr);
+          const rem = lineVal - h;
+          const timePressure = 1 + timeFactor * 0.4;
+          homeOu["HOME_OU_" + lineStr.replace(".", "")] = [
+            {
+              code: "H_OVER_" + lineStr,
+              label: ev.homeTeam + " Over " + lineStr,
+              odds: rem <= 0 ? 1.03 : clampOdd((1.35 + lineVal * 0.65) * timePressure)
+            },
+            {
+              code: "H_UNDER_" + lineStr,
+              label: ev.homeTeam + " Under " + lineStr,
+              odds: rem <= 0 ? 45.0 : clampOdd((2.80 - lineVal * 0.55) / (1 + timeFactor * 0.2))
+            }
+          ];
+        });
+
+        const awayOu = {};
+        ["0.5", "1.5", "2.5"].forEach(function(lineStr) {
+          const lineVal = parseFloat(lineStr);
+          const rem = lineVal - a;
+          const timePressure = 1 + timeFactor * 0.4;
+          awayOu["AWAY_OU_" + lineStr.replace(".", "")] = [
+            {
+              code: "A_OVER_" + lineStr,
+              label: ev.awayTeam + " Over " + lineStr,
+              odds: rem <= 0 ? 1.03 : clampOdd((1.42 + lineVal * 0.68) * timePressure)
+            },
+            {
+              code: "A_UNDER_" + lineStr,
+              label: ev.awayTeam + " Under " + lineStr,
+              odds: rem <= 0 ? 45.0 : clampOdd((2.65 - lineVal * 0.52) / (1 + timeFactor * 0.2))
+            }
+          ];
+        });
+
+        const bothScored = h > 0 && a > 0;
+        const ggOdd = bothScored
+          ? 1.03
+          : clampOdd((1.65 + timeFactor * 1.45) * (h === 0 && a === 0 ? 1.0 : 1.25));
+        const ngOdd = bothScored
+          ? 50.0
+          : clampOdd((2.05 - timeFactor * 0.75) * (h > 0 || a > 0 ? 0.85 : 1.0));
+
+        return Object.assign({
+          "1X2": [
+            { code: "1", label: ev.homeTeam, odds: odd1 },
+            { code: "X", label: "Pareggio (X)", odds: oddX },
+            { code: "2", label: ev.awayTeam, odds: odd2 }
+          ],
+          "DC": [
+            { code: "1X", label: "1X (" + ev.homeTeam + "/X)", odds: clampOdd(1 / ((1 / odd1) + (1 / oddX)) * 0.94) },
+            { code: "12", label: "12 (No X)", odds: clampOdd(1 / ((1 / odd1) + (1 / odd2)) * 0.94) },
+            { code: "X2", label: "X2 (X/" + ev.awayTeam + ")", odds: clampOdd(1 / ((1 / oddX) + (1 / odd2)) * 0.94) }
+          ],
+          "GG_NG": [
+            { code: "GG", label: "Gol (Entrambe segnano)", odds: ggOdd },
+            { code: "NG", label: "NoGol", odds: ngOdd }
+          ],
+          "PARI_DISPARI": [
+            { code: "PARI", label: "Gol Pari", odds: clampOdd(tot % 2 === 0 ? 1.78 - timeFactor * 0.2 : 2.02 + timeFactor * 0.25) },
+            { code: "DISPARI", label: "Gol Dispari", odds: clampOdd(tot % 2 !== 0 ? 1.78 - timeFactor * 0.2 : 2.02 + timeFactor * 0.25) }
+          ],
+          "CS": [
+            { code: "CS_0-0", label: "0-0", odds: clampOdd(9.5 + timeFactor * 12) },
+            { code: "CS_1-0", label: "1-0", odds: clampOdd(7.5 + timeFactor * 8) },
+            { code: "CS_0-1", label: "0-1", odds: clampOdd(8.0 + timeFactor * 8) },
+            { code: "CS_1-1", label: "1-1", odds: clampOdd(6.8 + timeFactor * 6) },
+            { code: "CS_2-0", label: "2-0", odds: clampOdd(9.5 + timeFactor * 7) },
+            { code: "CS_0-2", label: "0-2", odds: clampOdd(10.5 + timeFactor * 7) },
+            { code: "CS_2-1", label: "2-1", odds: clampOdd(9.0 + timeFactor * 6) },
+            { code: "CS_1-2", label: "1-2", odds: clampOdd(9.5 + timeFactor * 6) },
+            { code: "CS_2-2", label: "2-2", odds: clampOdd(14.0 + timeFactor * 9) }
+          ]
+        }, ouTotalMarkets, homeOu, awayOu);
+      }
+
+      function parseApiOdds(bookmakers) {
+        let odds1X2 = null;
+        const apiOddsOU = {};
+
+        (bookmakers || []).forEach(function(bm) {
+          (bm.bets || []).forEach(function(bet) {
+            const name = (bet.name || "").toLowerCase();
+            if (!odds1X2 && (name.includes("match winner") || name.includes("1x2"))) {
+              const map = {};
+              (bet.values || []).forEach(function(v) {
+                map[String(v.value)] = parseFloat(v.odd);
+              });
+              if (map["Home"] && map["Draw"] && map["Away"]) {
+                odds1X2 = { h: map["Home"], d: map["Draw"], a: map["Away"] };
+              }
+            }
+            if (name.includes("goals over/under")) {
+              const tempByLine = {};
+              (bet.values || []).forEach(function(v) {
+                const rawVal = String(v.value || "");
+                const parts = rawVal.split(" ");
+                if (parts.length === 2) {
+                  const dir = parts[0];
+                  const line = parts[1];
+                  const oddNum = parseFloat(v.odd);
+                  if (OU_LINES.includes(line) && !isNaN(oddNum)) {
+                    if (!tempByLine[line]) tempByLine[line] = {};
+                    if (dir === "Over") tempByLine[line].over = oddNum;
+                    if (dir === "Under") tempByLine[line].under = oddNum;
+                  }
+                }
+              });
+              Object.keys(tempByLine).forEach(function(line) {
+                if (tempByLine[line].over && tempByLine[line].under && !apiOddsOU[line]) {
+                  apiOddsOU[line] = tempByLine[line];
+                }
+              });
+            }
+          });
+        });
+
+        return { odds1X2: odds1X2, apiOddsOU: apiOddsOU };
+      }
+
+      async function loadAllRealFixtures(isBackground) {
+        const keyInput = document.getElementById("apiKeyInput");
+        const key = (keyInput && keyInput.value.trim()) || "";
+        const day = (dateEl && dateEl.value) || new Date().toISOString().slice(0, 10);
+
+        if (!key) {
+          if (!isBackground) showToast("Inserisci la chiave API-Football");
+          return;
+        }
+
+        const btn = document.getElementById("btnLoadFixtures");
+        if (!isBackground && btn) {
+          btn.disabled = true;
+          btn.textContent = "Caricamento...";
+        }
+
+        try {
+          const res = await fetch(API_BASE + "/fixtures?date=" + encodeURIComponent(day), {
+            method: "GET",
+            headers: { "x-apisports-key": key }
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data.errors && Object.keys(data.errors).length > 0) {
+            throw new Error(String(Object.values(data.errors)[0]));
+          }
+
+          const prevMap = {};
+          state.events.forEach(function(ev) { prevMap[ev.fixtureId] = ev; });
+
+          state.events = (data.response || []).map(function(item) {
+            const fx = item.fixture || {};
+            const lg = item.league || {};
+            const tm = item.teams || {};
+            const gl = item.goals || {};
+            const fid = fx.id || Math.random().toString(36).slice(2, 9);
+            const prev = prevMap[fid];
+            const homeScore = gl.home != null ? Number(gl.home) : 0;
+            const awayScore = gl.away != null ? Number(gl.away) : 0;
+            const statusShort = (fx.status && fx.status.short) || "NS";
+
+            return {
+              id: "fx-" + fid,
+              fixtureId: fid,
+              league: ((lg.country ? lg.country + " · " : "") + (lg.name || "Campionato")),
+              homeTeam: (tm.home && tm.home.name) || "Casa",
+              awayTeam: (tm.away && tm.away.name) || "Ospite",
+              startTime: fx.timestamp ? fx.timestamp * 1000 : Date.now(),
+              statusShort: statusShort,
+              elapsed: fx.status && fx.status.elapsed != null ? Number(fx.status.elapsed) : null,
+              homeScore: homeScore,
+              awayScore: awayScore,
+              apiOdds1X2: prev ? prev.apiOdds1X2 : null,
+              apiOddsOU: prev ? prev.apiOddsOU : null,
+              settled: FINISHED_STATUSES.includes(statusShort)
+            };
+          });
+
+          saveState();
+          renderAll();
+          if (!isBackground) {
+            showToast("Caricate " + state.events.length + " partite del " + day);
+          }
+        } catch (err) {
+          showToast("Errore API: " + (err && err.message ? err.message : err));
+        } finally {
+          if (!isBackground && btn) {
+            btn.disabled = false;
+            btn.textContent = "Carica Tutte le Partite";
+          }
+        }
+      }
+
+      async function fetchRealOddsForFirstMatches() {
+        const keyInput = document.getElementById("apiKeyInput");
+        const key = (keyInput && keyInput.value.trim()) || "";
+        if (!key) { showToast("Inserisci la chiave API-Football"); return; }
+        if (state.events.length === 0) { showToast("Prima carica le partite"); return; }
+
+        const btn = document.getElementById("btnLoadOdds");
+        if (btn) { btn.disabled = true; btn.textContent = "Aggiornamento quote..."; }
+
+        let updated = 0;
+        const targets = state.events.slice(0, 15);
+        for (let i = 0; i < targets.length; i++) {
+          const ev = targets[i];
+          try {
+            const res = await fetch(API_BASE + "/odds?fixture=" + encodeURIComponent(ev.fixtureId), {
+              method: "GET",
+              headers: { "x-apisports-key": key }
+            });
+            if (!res.ok) continue;
+            const json = await res.json();
+            const first = (json.response && json.response[0]) || null;
+            if (first && Array.isArray(first.bookmakers)) {
+              const parsed = parseApiOdds(first.bookmakers);
+              if (parsed.odds1X2) ev.apiOdds1X2 = parsed.odds1X2;
+              if (parsed.apiOddsOU && Object.keys(parsed.apiOddsOU).length > 0) ev.apiOddsOU = parsed.apiOddsOU;
+              if (parsed.odds1X2 || (parsed.apiOddsOU && Object.keys(parsed.apiOddsOU).length > 0)) updated++;
+            }
+          } catch (e) {}
+        }
+
+        saveState();
+        renderViews();
+        if (btn) { btn.disabled = false; btn.textContent = "Aggiorna Quote API (Primi 15)"; }
+        showToast("Quote API aggiornate su " + updated + " match");
+      }
+
+      function evaluatePick(ev, code) {
+        const h = Number(ev.homeScore) || 0;
+        const a = Number(ev.awayScore) || 0;
+        const tot = h + a;
 
         if (code === "1") return h > a;
         if (code === "X") return h === a;
@@ -843,243 +854,59 @@
         if (code === "X2") return a >= h;
         if (code === "GG") return h > 0 && a > 0;
         if (code === "NG") return h === 0 || a === 0;
-        if (code === "OVER_1.5") return tot >= 2;
-        if (code === "UNDER_1.5") return tot <= 1;
-        if (code === "OVER_2.5") return tot >= 3;
-        if (code === "UNDER_2.5") return tot <= 2;
-        if (code === "OVER_3.5") return tot >= 4;
-        if (code === "UNDER_3.5") return tot <= 3;
-
-        if (code === "H_OVER_0.5") return h >= 1;
-        if (code === "H_UNDER_0.5") return h === 0;
-        if (code === "H_OVER_1.5") return h >= 2;
-        if (code === "H_UNDER_1.5") return h <= 1;
-        if (code === "A_OVER_0.5") return a >= 1;
-        if (code === "A_UNDER_0.5") return a === 0;
-        if (code === "A_OVER_1.5") return a >= 2;
-        if (code === "A_UNDER_1.5") return a <= 1;
-
-        if (code === "HT_1") return htH > htA;
-        if (code === "HT_X") return htH === htA;
-        if (code === "HT_2") return htA > htH;
-        if (code === "ST_1") return stH > stA;
-        if (code === "ST_X") return stH === stA;
-        if (code === "ST_2") return stA > stH;
         if (code === "PARI") return tot % 2 === 0;
         if (code === "DISPARI") return tot % 2 !== 0;
         if (code.indexOf("CS_") === 0) return (h + "-" + a) === code.slice(3);
+
+        if (code.indexOf("OVER_") === 0) return tot > parseFloat(code.slice(5));
+        if (code.indexOf("UNDER_") === 0) return tot < parseFloat(code.slice(6));
+        if (code.indexOf("H_OVER_") === 0) return h > parseFloat(code.slice(7));
+        if (code.indexOf("H_UNDER_") === 0) return h < parseFloat(code.slice(8));
+        if (code.indexOf("A_OVER_") === 0) return a > parseFloat(code.slice(7));
+        if (code.indexOf("A_UNDER_") === 0) return a < parseFloat(code.slice(8));
+
         return false;
       }
 
-      function settleEvent(ev) {
-        const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
-        Object.keys(state.users).forEach(function(uname) {
-          const u = state.users[uname];
-          let userChanged = false;
-          (u.bets || []).forEach(function(bet) {
-            let touched = false;
-            (bet.selections || []).forEach(function(sel) {
-              if (sel.eventId === ev.id && sel.outcome === "pending") {
-                sel.finalScore = scoreText;
-                sel.outcome = evaluateCode(ev, sel.pick) ? "won" : "lost";
-                touched = true;
-              }
-            });
-            if (touched && bet.status === "pending") {
-              userChanged = true;
-              if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
-                bet.status = "lost";
-              } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
-                bet.status = "won";
-                u.balance = +(u.balance + bet.payout).toFixed(2);
-              }
-            }
-          });
-          if (userChanged) syncUserToCloud(u);
-        });
-      }
-
-      function hasVirtualSelection(bet) {
-        return (bet.selections || []).some(function(s) {
-          if (s.mode === "virtual") return true;
-          const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          return ev && ev.mode === "virtual";
-        });
-      }
-
-      function computeCashOutValue(bet, now) {
-        if (!bet || bet.status !== "pending" || hasVirtualSelection(bet)) {
-          return { available: false, amount: 0, reason: "Non disponibile sui virtuali" };
-        }
-        const sels = bet.selections || [];
-        if (sels.length === 0) return { available: false, amount: 0, reason: "Nessuna selezione" };
-
-        let factor = 0.72;
-        let allPassing = true;
-
-        sels.forEach(function(s) {
-          const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          if (!ev || ev.settled) {
-            if (s.outcome === "lost") {
-              allPassing = false;
-              factor *= 0.1;
-            } else if (s.outcome === "won") {
-              factor *= 1.05;
-            }
-            return;
-          }
-          const passing = evaluateCode(ev, s.pick);
-          if (!passing) allPassing = false;
-          const progress = Math.max(0, Math.min(1, (now - ev.startTime) / Math.max(1, ev.endTime - ev.startTime)));
-          if (passing) {
-            factor *= (0.85 + progress * 0.45);
-          } else {
-            factor *= (0.55 - progress * 0.35);
-          }
-        });
-
-        const maxAllowed = +(bet.payout * 0.92).toFixed(2);
-        const rawVal = bet.stake * Math.max(0.1, factor);
-        const amount = +Math.min(maxAllowed, Math.max(1, rawVal)).toFixed(2);
-        return {
-          available: amount > 0 && (allPassing || amount >= bet.stake * 0.15),
-          amount: amount,
-          reason: allPassing ? "Pronostico favorevole" : "Stima live"
-        };
-      }
-
-      function executeCashOut(betId) {
-        const user = getUser();
-        if (!user) return;
-        const bet = (user.bets || []).find(function(b) { return b.id === betId; });
-        if (!bet || bet.status !== "pending") return;
-        const info = computeCashOutValue(bet, Date.now());
-        if (!info.available) {
-          showToast(info.reason || "Cash out non disponibile");
-          return;
-        }
-        bet.status = "cashed_out";
-        bet.cashOutAmount = info.amount;
-        user.balance = +(user.balance + info.amount).toFixed(2);
-        saveState();
-        syncUserToCloud(user);
-        showToast("Cash Out incassato: +" + info.amount.toFixed(2) + " €");
-        renderAll();
-      }
-
-      function pruneClosedVirtuals() {
-        const now = Date.now();
-        const before = slip.length;
-        slip = slip.filter(function(s) {
-          const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          if (!ev || ev.mode !== "virtual") return true;
-          return !ev.settled && now < ev.startTime;
-        });
-        if (slip.length < before) {
-          showToast("Partite virtuali iniziate: scommesse chiuse!");
-        }
-      }
-
-      function tickSimulation() {
-        const now = Date.now();
-        const user = getUser();
-        if (user) {
-          const prev = user.balance;
-          applyDailyBonus(user);
-          if (user.balance !== prev) {
-            saveState();
-            syncUserToCloud(user);
-          }
-        }
-
+      function settleFinishedMatches() {
         let changed = false;
-
         state.events.forEach(function(ev) {
-          if (ev.mode === "virtual" && !ev.settled) {
-            if (now >= ev.startTime) {
-              const el = Math.floor((now - ev.startTime) / 1000);
-              if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.homeScore = 1; changed = true;
-              }
-              if (el >= 28 && !ev.htCaptured) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; changed = true;
-              }
-              if (el >= 34 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.awayScore = 1; changed = true;
-              }
-              if (el >= 45 && Math.random() < 0.14) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
-                changed = true;
-              }
-            }
-            if (now >= ev.endTime) {
-              if (!ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; }
-              if (ev.homeScore === ev.awayScore && Math.random() < 0.55) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
-              }
-              ev.settled = true;
-              settleEvent(ev);
-              changed = true;
-            }
-          }
-        });
-
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        if (activeVirtuals.length === 0) {
-          state.virtualSetNumber = (state.virtualSetNumber || 1) + 1;
-          const nextSet = createVirtualSet(now, state.virtualSetNumber);
-          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
-          changed = true;
-        }
-
-        pruneClosedVirtuals();
-
-        state.events.forEach(function(ev) {
-          if ((ev.mode === "live" || ev.mode === "prematch") && !ev.settled) {
-            if (now >= ev.startTime && ev.mode === "prematch") {
-              ev.mode = "live"; changed = true;
-            }
-            if (now >= ev.startTime && now < ev.endTime) {
-              const el = Math.floor((now - ev.startTime) / 1000);
-              if (!ev.htCaptured && el >= 2700) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; changed = true;
-              }
-              if (el - (ev.lastGoalCheckSec || 0) >= 60) {
-                ev.lastGoalCheckSec = el;
-                if (Math.random() < 0.08) {
-                  if (Math.random() < 0.52) ev.homeScore += 1; else ev.awayScore += 1;
-                  changed = true;
+          if (FINISHED_STATUSES.includes(ev.statusShort) && !ev.settled) {
+            ev.settled = true;
+            changed = true;
+            const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
+            Object.keys(state.users).forEach(function(uname) {
+              const u = state.users[uname];
+              let uChanged = false;
+              (u.bets || []).forEach(function(bet) {
+                let touched = false;
+                (bet.selections || []).forEach(function(sel) {
+                  if (sel.eventId === ev.id && sel.outcome === "pending") {
+                    sel.finalScore = scoreText;
+                    sel.outcome = evaluatePick(ev, sel.pick) ? "won" : "lost";
+                    touched = true;
+                  }
+                });
+                if (touched && bet.status === "pending") {
+                  uChanged = true;
+                  if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
+                    bet.status = "lost";
+                  } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
+                    bet.status = "won";
+                    u.balance = +(u.balance + bet.payout).toFixed(2);
+                  }
                 }
-              }
-            }
-            if (now >= ev.endTime) {
-              if (!ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; }
-              ev.settled = true;
-              settleEvent(ev);
-              changed = true;
-            }
+              });
+              if (uChanged) syncUserToCloud(u);
+            });
           }
         });
-
-        if (ensureFiftyRealMatches(now)) changed = true;
         if (changed) saveState();
-
-        if (getUser()) {
-          renderHeader();
-          renderViews();
-          updateSlipUI();
-        }
       }
 
       function togglePick(ev, marketTitle, item) {
-        if (!ev || ev.settled) return;
-        const now = Date.now();
-        if (ev.mode === "virtual" && now >= ev.startTime) {
-          showToast("Partita iniziata: scommesse chiuse!");
-          return;
-        }
-        if (now >= ev.bettingClosesAt) {
-          showToast("Scommesse chiuse per questo evento");
+        if (!ev || FINISHED_STATUSES.includes(ev.statusShort)) {
+          showToast("Partita conclusa");
           return;
         }
         const idx = slip.findIndex(function(s) { return s.eventId === ev.id && s.pick === item.code; });
@@ -1088,7 +915,6 @@
         } else {
           slip.push({
             eventId: ev.id,
-            mode: ev.mode,
             matchLabel: ev.homeTeam + " - " + ev.awayTeam,
             marketLabel: marketTitle,
             pick: item.code,
@@ -1105,18 +931,6 @@
       function placeBet() {
         const user = getUser();
         if (!user || slip.length === 0) return;
-        const now = Date.now();
-        const closed = slip.some(function(s) {
-          const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          return ev && ev.mode === "virtual" && (ev.settled || now >= ev.startTime);
-        });
-        if (closed) {
-          pruneClosedVirtuals();
-          renderViews();
-          updateSlipUI();
-          showToast("Partita virtuale iniziata: scommesse chiuse!");
-          return;
-        }
         const stake = parseFloat(document.getElementById("stakeInput").value);
         if (!stake || stake <= 0 || stake > user.balance) {
           showToast("Importo non valido o saldo insufficiente");
@@ -1156,13 +970,13 @@
         }).join("");
       }
 
-      function createOddButtonElement(ev, marketTitle, item, locked) {
+      function createOddButtonElement(ev, marketTitle, item, disabled) {
         const btn = document.createElement("button");
         const active = slip.some(function(s) { return s.eventId === ev.id && s.pick === item.code; });
         btn.type = "button";
         btn.className = "odd-btn" + (active ? " selected" : "");
-        btn.disabled = !!locked;
-        btn.innerHTML = item.label + '<span class="odd-val">' + item.odds.toFixed(2) + '</span>';
+        btn.disabled = !!disabled;
+        btn.innerHTML = item.label + '<span class="odd-val">' + Number(item.odds).toFixed(2) + '</span>';
         btn.addEventListener("click", function(e) {
           e.stopPropagation();
           togglePick(ev, marketTitle, item);
@@ -1170,236 +984,37 @@
         return btn;
       }
 
-      function getStatusInfo(ev, now, setNum) {
-        if (ev.mode === "virtual") {
-          const isStarted = now >= ev.startTime;
-          if (!isStarted) {
-            const toKickoff = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-            return {
-              locked: false,
-              html: '<span class="badge virtual">VIRTUAL #' + setNum + ' · INIZIO ' + formatClock(toKickoff) + '</span> ' +
-                    '<span class="badge">PUNTATE APERTE</span>'
-            };
-          } else {
-            const remPlay = Math.max(0, Math.ceil((ev.endTime - now) / 1000));
-            return {
-              locked: true,
-              html: '<span class="badge live">IN CORSO · FINE ' + formatClock(remPlay) + '</span> ' +
-                    '<span class="badge lost">CHIUSE</span>'
-            };
-          }
+      function getMatchBadge(ev, nowMs) {
+        if (FINISHED_STATUSES.includes(ev.statusShort)) {
+          return { finished: true, html: '<span class="badge ft">' + ev.statusShort + '</span>' };
         }
-        if (ev.mode === "live") {
-          const min = getRealMatchMinute(ev, now);
-          const rem = Math.max(0, Math.ceil((ev.endTime - now) / 1000));
-          const locked = now >= ev.bettingClosesAt;
-          return {
-            locked: locked,
-            html: '<span class="badge live">LIVE ' + min + '\' · FINE ' + formatClock(rem) + '</span> ' +
-              (locked ? '<span class="badge lost">CHIUSE</span>' : '')
-          };
+        if (isMatchLiveNow(ev, nowMs)) {
+          const min = getCurrentMinute(ev, nowMs);
+          const label = ev.statusShort === "HT" ? "LIVE HT" : "LIVE " + min + "'";
+          return { finished: false, html: '<span class="badge live">' + label + '</span>' };
         }
-        const startsIn = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-        return {
-          locked: false,
-          html: '<span class="badge">90M · INIZIO ' + formatClock(startsIn) + '</span>'
-        };
+        const dt = ev.startTime ? new Date(ev.startTime).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "NS";
+        return { finished: false, html: '<span class="badge">' + dt + '</span>' };
       }
 
-      function getTopMatchesNow(now) {
-        const realPool = state.events.filter(function(e) {
-          return (e.mode === "live" || e.mode === "prematch") && !e.settled;
-        });
-        realPool.sort(function(a, b) {
-          const aLive = a.mode === "live" ? 0 : 1;
-          const bLive = b.mode === "live" ? 0 : 1;
-          if (aLive !== bLive) return aLive - bLive;
-          const aOdds = ((a.markets && a.markets["1X2"] && a.markets["1X2"][0]) ? a.markets["1X2"][0].odds : 2.5);
-          const bOdds = ((b.markets && b.markets["1X2"] && b.markets["1X2"][0]) ? b.markets["1X2"][0].odds : 2.5);
-          return Math.abs(aOdds - 2.15) - Math.abs(bOdds - 2.15);
-        });
-        return realPool.slice(0, 6);
-      }
+      function getFilteredMatches(nowMs) {
+        const qEl = document.getElementById("searchMatchInput");
+        const q = ((qEl && qEl.value) || "").trim().toLowerCase();
 
-      function renderHistoryView(area, user, now) {
-        if (!user.bets || user.bets.length === 0) {
-          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina giocata finora.</p></div>';
-          return;
-        }
-
-        area.innerHTML = "";
-        user.bets.forEach(function(b) {
-          const stBadge = b.status === "won" ? '<span class="badge won">VINTA</span>'
-            : b.status === "lost" ? '<span class="badge lost">PERSA</span>'
-            : b.status === "cashed_out" ? '<span class="badge won">CASH OUT (' + Number(b.cashOutAmount || 0).toFixed(2) + ' €)</span>'
-            : '<span class="badge pending">IN CORSO</span>';
-
-          const coInfo = b.status === "pending" ? computeCashOutValue(b, now) : { available: false, amount: 0, reason: "" };
-
-          const rows = (b.selections || []).map(function(s) {
-            const liveEv = state.events.find(function(e) { return e.id === s.eventId; });
-            let scoreInfo = "";
-            let timingInfo = "";
-            let outBadge = '<span class="badge pending">IN CORSO</span>';
-
-            if (s.outcome === "won") {
-              outBadge = '<span class="badge won">VINTA</span>';
-              if (s.finalScore) scoreInfo = " (" + s.finalScore + ")";
-            } else if (s.outcome === "lost") {
-              outBadge = '<span class="badge lost">PERSA</span>';
-              if (s.finalScore) scoreInfo = " (" + s.finalScore + ")";
-            } else if (liveEv && !liveEv.settled) {
-              const curScore = (liveEv.homeScore || 0) + "-" + (liveEv.awayScore || 0);
-              if (liveEv.mode === "virtual") {
-                if (now < liveEv.startTime) {
-                  timingInfo = " · Inizia tra " + formatClock(Math.max(0, Math.ceil((liveEv.startTime - now) / 1000)));
-                  outBadge = '<span class="badge pending">VIRTUAL · NO CASH OUT</span>';
-                } else {
-                  scoreInfo = " · Live " + curScore;
-                  timingInfo = " · Fine " + formatClock(Math.max(0, Math.ceil((liveEv.endTime - now) / 1000)));
-                  outBadge = evaluateCode(liveEv, s.pick)
-                    ? '<span class="badge won">IN CORSO · PRESO ORA</span>'
-                    : '<span class="badge lost">IN CORSO · NO ORA</span>';
-                }
-              } else if (liveEv.mode === "live") {
-                scoreInfo = " · Live " + curScore;
-                timingInfo = " · " + getRealMatchMinute(liveEv, now) + "'";
-                outBadge = evaluateCode(liveEv, s.pick)
-                  ? '<span class="badge won">IN CORSO · PRESO ORA</span>'
-                  : '<span class="badge lost">IN CORSO · NO ORA</span>';
-              } else {
-                timingInfo = " · Pre-match " + formatClock(Math.max(0, Math.ceil((liveEv.startTime - now) / 1000)));
-                outBadge = '<span class="badge pending">IN ATTESA</span>';
-              }
-            } else if (s.finalScore) {
-              scoreInfo = " (" + s.finalScore + ")";
-            }
-
-            return '<div class="sel-item row"><div><div><strong>' + s.matchLabel + '</strong>' + scoreInfo + '<span class="muted">' + timingInfo + '</span></div><div class="muted">' + s.marketLabel + ' · ' + s.pickLabel + ' · Quota ' + s.odds.toFixed(2) + '</div></div>' + outBadge + '</div>';
-          }).join("");
-
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML =
-            '<div class="row"><div><strong>Schedina</strong> · <span class="muted">' + b.createdAt + '</span></div>' + stBadge + '</div>' +
-            '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + b.stake.toFixed(2) + ' €</strong> · Quota: <strong>' + b.totalOdds.toFixed(2) + '</strong> · Vincita: <strong>' + b.payout.toFixed(2) + ' €</strong></div>' +
-            rows;
-
-          if (b.status === "pending") {
-            const foot = document.createElement("div");
-            foot.className = "row";
-            foot.style.marginTop = "10px";
-            foot.style.paddingTop = "10px";
-            foot.style.borderTop = "1px solid var(--border)";
-
-            const coBtn = document.createElement("button");
-            coBtn.type = "button";
-            coBtn.className = "cashout-btn";
-            coBtn.disabled = !coInfo.available;
-            coBtn.textContent = coInfo.available
-              ? "Cash Out · Incassa " + coInfo.amount.toFixed(2) + " €"
-              : "Cash Out non disponibile (" + coInfo.reason + ")";
-            coBtn.addEventListener("click", function() {
-              executeCashOut(b.id);
-            });
-            foot.appendChild(coBtn);
-            card.appendChild(foot);
-          }
-
-          area.appendChild(card);
+        return state.events.filter(function(ev) {
+          const live = isMatchLiveNow(ev, nowMs);
+          if (activeTab === "live" && !live) return false;
+          if (activeTab === "prematch" && (live || FINISHED_STATUSES.includes(ev.statusShort))) return false;
+          if (!q) return true;
+          return (
+            ev.league.toLowerCase().includes(q) ||
+            ev.homeTeam.toLowerCase().includes(q) ||
+            ev.awayTeam.toLowerCase().includes(q)
+          );
         });
       }
 
-      function getCombinedLeaderboardUsers() {
-        const map = {};
-        cloudLeaderboard.forEach(function(item) {
-          map[item.username] = {
-            username: item.username,
-            balance: Number(item.balance) || 0,
-            wins: Number(item.wins) || 0,
-            totalBets: Number(item.totalBets) || 0
-          };
-        });
-        Object.keys(state.users).forEach(function(uname) {
-          const u = state.users[uname];
-          map[u.username] = {
-            username: u.username,
-            balance: typeof u.balance === "number" ? u.balance : 0,
-            wins: getUserWinsCount(u),
-            totalBets: getUserTotalBetsCount(u)
-          };
-        });
-        return Object.keys(map).map(function(k) { return map[k]; });
-      }
-
-      function renderRankingView(area, currentUser) {
-        const usersList = getCombinedLeaderboardUsers();
-
-        usersList.sort(function(a, b) {
-          if (rankingSort === "wins") {
-            if (b.wins !== a.wins) return b.wins - a.wins;
-            return b.balance - a.balance;
-          }
-          if (b.balance !== a.balance) return b.balance - a.balance;
-          return b.wins - a.wins;
-        });
-
-        const topCard = document.createElement("div");
-        topCard.className = "card";
-        topCard.innerHTML =
-          '<div class="row">' +
-            '<div><strong>Classifica Giocatori</strong><div class="muted">' +
-              (supabaseClient ? "Sincronizzata con database cloud · " : "Locale · ") +
-              (rankingSort === "wins" ? "più vittorie" : "più soldi") +
-            '</div></div>' +
-            '<div class="row" style="gap:6px;">' +
-              '<button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortByMoneyBtn">Più Soldi</button>' +
-              '<button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortByWinsBtn">Più Vittorie</button>' +
-            '</div>' +
-          '</div>';
-
-        if (usersList.length === 0) {
-          topCard.innerHTML += '<p class="muted" style="margin-bottom:0;">Nessun giocatore presente.</p>';
-          area.appendChild(topCard);
-        } else {
-          usersList.forEach(function(item, idx) {
-            const isMe = currentUser && item.username === currentUser.username;
-            const row = document.createElement("div");
-            row.className = "rank-row";
-            row.innerHTML =
-              '<div>' +
-                '<span class="rank-pos">#' + (idx + 1) + '</span>' +
-                '<strong>' + item.username + '</strong> ' +
-                (isMe ? '<span class="badge virtual">TU</span>' : '') +
-                '<div class="muted" style="margin-top:3px;">Schedine giocate: ' + item.totalBets + '</div>' +
-              '</div>' +
-              '<div style="text-align:right;">' +
-                '<div style="font-weight:900;color:var(--blue-dark);">' + formatMoneyCompact(item.balance) + '</div>' +
-                '<div class="scale-sub">' + formatScaleLabel(item.balance) + '</div>' +
-                '<div class="muted">Vittorie: <strong style="color:var(--text);">' + item.wins + '</strong></div>' +
-              '</div>';
-            topCard.appendChild(row);
-          });
-          area.appendChild(topCard);
-        }
-
-        const moneyBtn = document.getElementById("sortByMoneyBtn");
-        const winsBtn = document.getElementById("sortByWinsBtn");
-        if (moneyBtn) {
-          moneyBtn.addEventListener("click", function() {
-            rankingSort = "balance";
-            renderViews();
-          });
-        }
-        if (winsBtn) {
-          winsBtn.addEventListener("click", function() {
-            rankingSort = "wins";
-            renderViews();
-          });
-        }
-      }
-
-      function renderDetailView(ev, now, setNum) {
+      function renderDetailView(ev, nowMs) {
         const detail = document.getElementById("matchDetailView");
         detail.innerHTML = "";
 
@@ -1413,56 +1028,128 @@
         });
         detail.appendChild(backBtn);
 
-        const info = getStatusInfo(ev, now, setNum);
-        const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
+        const badgeInfo = getMatchBadge(ev, nowMs);
+        const mk = computeDynamicMarkets(ev, nowMs);
 
         const headCard = document.createElement("div");
         headCard.className = "card";
         headCard.innerHTML =
-          '<div class="row"><span class="muted">' + ev.league + '</span><div>' + info.html + '</div></div>' +
+          '<div class="row"><span class="muted">' + ev.league + '</span><div>' + badgeInfo.html + '</div></div>' +
           '<div class="row" style="margin-top:12px;">' +
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.homeTeam + '</div>' +
             '<div class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</div>' +
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.awayTeam + '</div>' +
           '</div>' +
           '<div class="muted" style="margin-top:8px;">' +
-            (info.locked ? "Scommesse chiuse per questo match." : "Seleziona una o più quote nei mercati qui sotto.") +
+            (badgeInfo.finished ? "Partita terminata." : "Pronostici aperti · Quote aggiornate sull'andamento del match.") +
           '</div>';
         detail.appendChild(headCard);
 
-        const groups = [
-          { title: "Esito Finale (1X2)", cols: "odds-grid", items: m["1X2"] },
-          { title: "Doppia Chance", cols: "odds-grid", items: m.DC },
-          { title: "Gol / NoGol", cols: "odds-grid-2", items: m.GG_NG },
-          { title: "Under / Over 1.5", cols: "odds-grid-2", items: m.OU_15 },
-          { title: "Under / Over 2.5", cols: "odds-grid-2", items: m.OU_25 },
-          { title: "Under / Over 3.5", cols: "odds-grid-2", items: m.OU_35 },
-          { title: "Casa Under / Over 0.5", cols: "odds-grid-2", items: m.HOME_OU_05 },
-          { title: "Casa Under / Over 1.5", cols: "odds-grid-2", items: m.HOME_OU_15 },
-          { title: "Ospite Under / Over 0.5", cols: "odds-grid-2", items: m.AWAY_OU_05 },
-          { title: "Ospite Under / Over 1.5", cols: "odds-grid-2", items: m.AWAY_OU_15 },
-          { title: "1° Tempo (1X2)", cols: "odds-grid", items: m.HT_1X2 },
-          { title: "2° Tempo (1X2)", cols: "odds-grid", items: m.ST_1X2 },
-          { title: "Pari / Dispari Gol", cols: "odds-grid-2", items: m.PARI_DISPARI },
-          { title: "Risultati Esatti", cols: "odds-grid", items: m.CS }
+        const sections = [
+          { title: "Esito Finale (1X2)", cols: "odds-grid", items: mk["1X2"] },
+          { title: "Doppia Chance", cols: "odds-grid", items: mk.DC },
+          { title: "Gol / NoGol (GG / NG)", cols: "odds-grid-2", items: mk.GG_NG },
+          { title: "Under / Over 0.5", cols: "odds-grid-2", items: mk.OU_05 },
+          { title: "Under / Over 1.5", cols: "odds-grid-2", items: mk.OU_15 },
+          { title: "Under / Over 2.5", cols: "odds-grid-2", items: mk.OU_25 },
+          { title: "Under / Over 3.5", cols: "odds-grid-2", items: mk.OU_35 },
+          { title: "Under / Over 4.5", cols: "odds-grid-2", items: mk.OU_45 },
+          { title: "Under / Over 5.5", cols: "odds-grid-2", items: mk.OU_55 },
+          { title: "Under / Over 6.5", cols: "odds-grid-2", items: mk.OU_65 },
+          { title: "Casa Over / Under 0.5", cols: "odds-grid-2", items: mk.HOME_OU_05 },
+          { title: "Casa Over / Under 1.5", cols: "odds-grid-2", items: mk.HOME_OU_15 },
+          { title: "Casa Over / Under 2.5", cols: "odds-grid-2", items: mk.HOME_OU_25 },
+          { title: "Ospite Over / Under 0.5", cols: "odds-grid-2", items: mk.AWAY_OU_05 },
+          { title: "Ospite Over / Under 1.5", cols: "odds-grid-2", items: mk.AWAY_OU_15 },
+          { title: "Ospite Over / Under 2.5", cols: "odds-grid-2", items: mk.AWAY_OU_25 },
+          { title: "Pari / Dispari Gol", cols: "odds-grid-2", items: mk.PARI_DISPARI },
+          { title: "Risultati Esatti", cols: "odds-grid", items: mk.CS }
         ];
 
-        groups.forEach(function(g) {
-          const sec = document.createElement("div");
-          sec.className = "market-section";
+        sections.forEach(function(sec) {
+          const box = document.createElement("div");
+          box.className = "market-section";
           const t = document.createElement("div");
           t.className = "market-title";
-          t.textContent = g.title;
-          sec.appendChild(t);
+          t.textContent = sec.title;
+          box.appendChild(t);
 
           const grid = document.createElement("div");
-          grid.className = g.cols;
-          (g.items || []).forEach(function(it) {
-            grid.appendChild(createOddButtonElement(ev, g.title, it, info.locked));
+          grid.className = sec.cols;
+          (sec.items || []).forEach(function(it) {
+            grid.appendChild(createOddButtonElement(ev, sec.title, it, badgeInfo.finished));
           });
-          sec.appendChild(grid);
-          detail.appendChild(sec);
+          box.appendChild(grid);
+          detail.appendChild(box);
         });
+      }
+
+      function renderHistoryView(area, user, nowMs) {
+        if (!user.bets || user.bets.length === 0) {
+          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina giocata finora.</p></div>';
+          return;
+        }
+        area.innerHTML = "";
+        user.bets.forEach(function(b) {
+          const stBadge = b.status === "won" ? '<span class="badge won">VINTA</span>'
+            : b.status === "lost" ? '<span class="badge lost">PERSA</span>'
+            : '<span class="badge pending">IN CORSO</span>';
+
+          const rows = (b.selections || []).map(function(s) {
+            const ev = state.events.find(function(e) { return e.id === s.eventId; });
+            let liveScore = "";
+            if (ev) liveScore = " · " + ev.homeScore + "-" + ev.awayScore;
+            return '<div class="sel-item row"><div><strong>' + s.matchLabel + '</strong>' + liveScore + '<div class="muted">' + s.marketLabel + ' · ' + s.pickLabel + ' · Quota ' + Number(s.odds).toFixed(2) + '</div></div><span class="badge ' + s.outcome + '">' + s.outcome.toUpperCase() + '</span></div>';
+          }).join("");
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML =
+            '<div class="row"><div><strong>Schedina</strong> · <span class="muted">' + b.createdAt + '</span></div>' + stBadge + '</div>' +
+            '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + b.stake.toFixed(2) + ' €</strong> · Quota: <strong>' + b.totalOdds.toFixed(2) + '</strong> · Vincita: <strong>' + b.payout.toFixed(2) + ' €</strong></div>' +
+            rows;
+          area.appendChild(card);
+        });
+      }
+
+      function renderRankingView(area, currentUser) {
+        const map = {};
+        cloudLeaderboard.forEach(function(item) {
+          map[item.username] = item;
+        });
+        Object.keys(state.users).forEach(function(uname) {
+          const u = state.users[uname];
+          map[u.username] = {
+            username: u.username,
+            balance: Number(u.balance) || 0,
+            wins: getUserWinsCount(u),
+            totalBets: getUserTotalBetsCount(u)
+          };
+        });
+        const list = Object.keys(map).map(function(k) { return map[k]; });
+        list.sort(function(a, b) {
+          if (rankingSort === "wins") return (b.wins - a.wins) || (b.balance - a.balance);
+          return (b.balance - a.balance) || (b.wins - a.wins);
+        });
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="row"><div><strong>Classifica Giocatori</strong></div><div class="row" style="gap:6px;"><button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortMoney">Più Soldi</button><button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortWins">Più Vittorie</button></div></div>';
+
+        list.forEach(function(item, idx) {
+          const isMe = currentUser && item.username === currentUser.username;
+          const row = document.createElement("div");
+          row.className = "rank-row";
+          row.innerHTML = '<div><span class="rank-pos">#' + (idx + 1) + '</span><strong>' + item.username + '</strong> ' + (isMe ? '<span class="badge">TU</span>' : '') + '</div><div style="text-align:right;"><strong>' + Number(item.balance).toFixed(2) + ' €</strong><div class="muted">Vittorie: ' + item.wins + '</div></div>';
+          card.appendChild(row);
+        });
+        area.appendChild(card);
+
+        const mBtn = document.getElementById("sortMoney");
+        const wBtn = document.getElementById("sortWins");
+        if (mBtn) mBtn.addEventListener("click", function() { rankingSort = "balance"; renderViews(); });
+        if (wBtn) wBtn.addEventListener("click", function() { rankingSort = "wins"; renderViews(); });
       }
 
       function renderHeader() {
@@ -1471,40 +1158,11 @@
         if (dbEl) {
           dbEl.textContent = supabaseClient
             ? "Database cloud: connesso (classifica condivisa attiva)"
-            : "Database cloud: locale (incolla la chiave Supabase per altri dispositivi)";
+            : "Database cloud: locale";
         }
         document.getElementById("headerRight").innerHTML = user
-          ? '<div class="wallet-pill">' +
-              '<span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span>' +
-              '<span class="wallet-scale">' + formatScaleLabel(user.balance) + '</span>' +
-            '</div>'
+          ? '<div class="wallet-pill"><span class="wallet-amount">' + Number(user.balance).toFixed(2) + ' €</span><span class="wallet-scale">Saldo disponibile</span></div>'
           : '<span class="muted">1.000€ + 1.000€/gg</span>';
-      }
-
-      function renderMatchCardList(area, list, now, setNum) {
-        list.forEach(function(ev) {
-          const info = getStatusInfo(ev, now, setNum);
-          const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
-
-          const card = document.createElement("div");
-          card.className = "match-card match-card-clickable";
-          card.addEventListener("click", function() {
-            selectedMatchId = ev.id;
-            renderViews();
-          });
-
-          card.innerHTML =
-            '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + info.html + '<span class="open-page-link">' + (info.locked ? 'Guarda match →' : 'Apri mercati →') + '</span></div></div>' +
-            '<div class="teams row"><span>' + ev.homeTeam + '</span><span>' + ev.homeScore + ' - ' + ev.awayScore + '</span><span>' + ev.awayTeam + '</span></div>';
-
-          const grid = document.createElement("div");
-          grid.className = "odds-grid";
-          (m["1X2"] || []).forEach(function(it) {
-            grid.appendChild(createOddButtonElement(ev, "1X2", it, info.locked));
-          });
-          card.appendChild(grid);
-          area.appendChild(card);
-        });
       }
 
       function renderViews() {
@@ -1515,23 +1173,20 @@
           btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
         });
 
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        const activeRealCount = state.events.filter(function(e) { return (e.mode === "live" || e.mode === "prematch") && !e.settled; });
-        const setNum = state.virtualSetNumber || 1;
-        const now = Date.now();
-
+        const nowMs = Date.now();
+        const liveCount = state.events.filter(function(e) { return isMatchLiveNow(e, nowMs); }).length;
         document.getElementById("hourlyStat").textContent =
-          "Virtual #" + setNum + ": " + activeVirtuals.length + "/10 (3m+1m) · Reali: " + activeRealCount.length + "/50";
+          "Partite caricate: " + state.events.length + " · Live ora: " + liveCount;
 
         const listView = document.getElementById("listView");
         const detailView = document.getElementById("matchDetailView");
 
         if (selectedMatchId) {
-          const ev = state.events.find(function(e) { return e.id === selectedMatchId && !e.settled; });
+          const ev = state.events.find(function(e) { return e.id === selectedMatchId; });
           if (ev) {
             listView.style.display = "none";
             detailView.style.display = "block";
-            renderDetailView(ev, now, setNum);
+            renderDetailView(ev, nowMs);
             return;
           }
           selectedMatchId = null;
@@ -1542,56 +1197,45 @@
         const area = document.getElementById("contentArea");
         area.innerHTML = "";
 
-        if (activeTab === "ranking") {
-          renderRankingView(area, user);
+        if (activeTab === "ranking") { renderRankingView(area, user); return; }
+        if (activeTab === "history") { renderHistoryView(area, user, nowMs); return; }
+
+        const matches = getFilteredMatches(nowMs);
+        if (matches.length === 0) {
+          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna partita trovata. Inserisci la chiave API-Football e premi "Carica Tutte le Partite".</p></div>';
           return;
         }
 
-        if (activeTab === "history") {
-          renderHistoryView(area, user, now);
-          return;
-        }
+        matches.forEach(function(ev) {
+          const badgeInfo = getMatchBadge(ev, nowMs);
+          const mk = computeDynamicMarkets(ev, nowMs);
 
-        if (activeTab === "top") {
-          const topList = getTopMatchesNow(now);
-          const banner = document.createElement("div");
-          banner.className = "card row";
-          banner.innerHTML =
-            '<div><strong>Migliori Match di Ora</strong><div class="muted">Selezione in evidenza per la fascia oraria corrente · Cash out attivo sui match reali</div></div>' +
-            '<span class="badge virtual">TOP ' + topList.length + '</span>';
-          area.appendChild(banner);
-          renderMatchCardList(area, topList, now, setNum);
-          return;
-        }
+          const card = document.createElement("div");
+          card.className = "match-card match-card-clickable";
+          card.addEventListener("click", function() {
+            selectedMatchId = ev.id;
+            renderViews();
+          });
 
-        const firstVirt = activeVirtuals[0];
-        const vStarted = firstVirt ? now >= firstVirt.startTime : false;
-        const vTimerClock = firstVirt
-          ? formatClock(Math.max(0, Math.ceil(((vStarted ? firstVirt.endTime : firstVirt.startTime) - now) / 1000)))
-          : "03:00";
+          card.innerHTML =
+            '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + badgeInfo.html + '<span class="open-page-link">Tutti i mercati (0.5-6.5 / GG) →</span></div></div>' +
+            '<div class="teams row"><span>' + ev.homeTeam + '</span><span>' + ev.homeScore + ' - ' + ev.awayScore + '</span><span>' + ev.awayTeam + '</span></div>';
 
-        const filtered = state.events.filter(function(e) { return e.mode === activeTab && !e.settled; });
+          const g1x2 = document.createElement("div");
+          g1x2.className = "odds-grid";
+          (mk["1X2"] || []).forEach(function(it) {
+            g1x2.appendChild(createOddButtonElement(ev, "1X2", it, badgeInfo.finished));
+          });
+          card.appendChild(g1x2);
 
-        const summary = document.createElement("div");
-        summary.className = "card row";
-        summary.innerHTML =
-          '<div><strong>' +
-            (activeTab === "virtual"
-              ? (vStarted
-                  ? "Virtual #" + setNum + " — PARTITE IN CORSO (scommesse chiuse · fine tra " + vTimerClock + ")"
-                  : "Virtual #" + setNum + " — PUNTATE APERTE (inizio partite tra " + vTimerClock + ")")
-              : (activeTab === "live"
-                ? "Reali Live (90m) — " + filtered.length + " in campo su " + activeRealCount.length + "/50 reali"
-                : "Reali Pre-Match (90m) — " + filtered.length + " in attesa su " + activeRealCount.length + "/50 reali")) +
-          '</strong><div class="muted">' +
-            (activeTab === "virtual"
-              ? "I virtuali non hanno Cash Out. Clicca su una partita per aprire tutti i mercati."
-              : "Clicca su una partita per aprire tutti i mercati, inclusi Under/Over Casa e Ospite.") +
-          '</div></div>' +
-          '<span class="badge">' + filtered.length + ' match</span>';
-        area.appendChild(summary);
+          const gQuick = document.createElement("div");
+          gQuick.className = "odds-grid-2";
+          if (mk.GG_NG && mk.GG_NG[0]) gQuick.appendChild(createOddButtonElement(ev, "Gol / NoGol", mk.GG_NG[0], badgeInfo.finished));
+          if (mk.OU_25 && mk.OU_25[0]) gQuick.appendChild(createOddButtonElement(ev, "Under / Over 2.5", mk.OU_25[0], badgeInfo.finished));
+          card.appendChild(gQuick);
 
-        renderMatchCardList(area, filtered, now, setNum);
+          area.appendChild(card);
+        });
       }
 
       function renderAll() {
@@ -1610,31 +1254,41 @@
         }
       }
 
+      document.getElementById("authBtn").addEventListener("click", function() {
+        const u = document.getElementById("authUser").value.trim();
+        const p = document.getElementById("authPass").value;
+        if (!u || !p) { showToast("Inserisci username e password"); return; }
+        if (!state.users[u]) {
+          state.users[u] = { username: u, password: p, balance: 1000, lastBonusDate: todayKey(), bets: [] };
+        } else if (state.users[u].password !== p) {
+          showToast("Password errata");
+          return;
+        } else {
+          applyDailyBonus(state.users[u]);
+        }
+        state.currentUser = u;
+        saveState();
+        syncUserToCloud(state.users[u]);
+        renderAll();
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", function() {
+        state.currentUser = null;
+        selectedMatchId = null;
+        slip = [];
+        saveState();
+        renderAll();
+      });
+
       document.getElementById("brandLogo").addEventListener("click", function() {
-        activeTab = "top";
+        activeTab = "all";
         selectedMatchId = null;
         renderViews();
       });
+
       document.getElementById("btnMenuToggle").addEventListener("click", function() {
         document.getElementById("sidebarNav").classList.toggle("open-mobile");
       });
-      document.getElementById("authBtn").addEventListener("click", loginOrRegister);
-      document.getElementById("btnLogout").addEventListener("click", logout);
-      document.getElementById("btnBackupToggle").addEventListener("click", function() {
-        const box = document.getElementById("backupBox");
-        const open = box.style.display === "none";
-        box.style.display = open ? "block" : "none";
-        if (open) exportBackup(false);
-      });
-      document.getElementById("btnExportBackup").addEventListener("click", function() { exportBackup(true); });
-      document.getElementById("btnImportBackup").addEventListener("click", importBackup);
-      document.getElementById("btnClearSlip").addEventListener("click", function() {
-        slip = [];
-        renderViews();
-        updateSlipUI();
-      });
-      document.getElementById("btnPlaceBet").addEventListener("click", placeBet);
-      document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
 
       document.querySelectorAll(".side-btn").forEach(function(btn) {
         btn.addEventListener("click", function() {
@@ -1645,20 +1299,50 @@
         });
       });
 
-      try {
-        renderAll();
-        fetchCloudLeaderboard().then(function() {
-          if (getUser()) renderViews();
-        });
-        setInterval(tickSimulation, 1000);
-        setInterval(function() {
-          fetchCloudLeaderboard().then(function() {
-            if (getUser() && activeTab === "ranking") renderViews();
-          });
-        }, 15000);
-      } catch (err) {
-        document.body.innerHTML = '<div style="padding:20px;font-family:sans-serif;color:#0f172a;background:#eef4ff;min-height:100vh;"><h3>Errore avvio BetForFun</h3><p>' + (err && err.message ? err.message : err) + '</p></div>';
-      }
+      document.getElementById("btnLoadFixtures").addEventListener("click", function() {
+        loadAllRealFixtures(false);
+      });
+
+      document.getElementById("btnLoadOdds").addEventListener("click", fetchRealOddsForFirstMatches);
+
+      document.getElementById("btnAutoLive").addEventListener("click", function() {
+        const b = document.getElementById("btnAutoLive");
+        if (autoLiveTimer) {
+          clearInterval(autoLiveTimer);
+          autoLiveTimer = null;
+          b.textContent = "Auto-Live: OFF";
+          showToast("Auto-Live disattivato");
+        } else {
+          autoLiveTimer = setInterval(function() {
+            loadAllRealFixtures(true);
+          }, 60000);
+          b.textContent = "Auto-Live: 60s";
+          showToast("Auto-Live attivo ogni 60s");
+        }
+      });
+
+      document.getElementById("searchMatchInput").addEventListener("input", renderViews);
+      document.getElementById("btnClearSlip").addEventListener("click", function() {
+        slip = [];
+        renderViews();
+        updateSlipUI();
+      });
+      document.getElementById("btnPlaceBet").addEventListener("click", placeBet);
+      document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
+
+      setInterval(function() {
+        settleFinishedMatches();
+        if (getUser()) {
+          renderHeader();
+          renderViews();
+          updateSlipUI();
+        }
+      }, 5000);
+
+      renderAll();
+      fetchCloudLeaderboard().then(function() {
+        if (getUser()) renderViews();
+      });
     })();
   </script>
 </body>
