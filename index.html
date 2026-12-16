@@ -175,6 +175,7 @@
       color: var(--blue-dark);
     }
     .badge.live { background: #fee2e2; color: var(--danger); }
+    .badge.virtual { background: #dbeafe; color: var(--blue); }
     .badge.ft { background: #e2e8f0; color: #334155; }
     .badge.won { background: #ccfbf1; color: var(--ok); }
     .badge.lost { background: #fee2e2; color: var(--danger); }
@@ -348,7 +349,7 @@
         <div class="row">
           <div>
             <div>Ciao, <strong id="userLabel"></strong></div>
-            <div id="hourlyStat" class="muted">Partite reali dal mondo · Quote dinamiche</div>
+            <div id="hourlyStat" class="muted">Virtuali (3m+1m) attivi · Reali su richiesta API</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
           <div class="row" style="gap:6px;">
@@ -359,23 +360,24 @@
 
       <div class="card">
         <div class="row" style="gap:8px;margin-bottom:8px;">
-          <input id="apiKeyInput" type="password" placeholder="Chiave API-Football (x-apisports-key)" style="margin:0;flex:1;min-width:200px;" />
+          <input id="apiKeyInput" type="password" placeholder="Chiave API-Football (x-apisports-key) per partite reali" style="margin:0;flex:1;min-width:200px;" />
           <input id="dateInput" type="date" style="margin:0;width:155px;" />
-          <button type="button" class="primary" id="btnLoadFixtures" style="width:auto;padding:10px 14px;">Carica Tutte le Partite</button>
+          <button type="button" class="primary" id="btnLoadFixtures" style="width:auto;padding:10px 14px;">Carica Reali API</button>
           <button type="button" class="secondary" id="btnAutoLive">Auto-Live: OFF</button>
         </div>
         <div class="row" style="gap:8px;">
-          <input id="searchMatchInput" type="text" placeholder="Filtra per campionato o squadra (lascia vuoto per vederle tutte)..." style="margin:0;flex:1;" />
-          <button type="button" class="secondary" id="btnLoadOdds">Aggiorna Quote API (Primi 15)</button>
+          <input id="searchMatchInput" type="text" placeholder="Filtra per campionato o squadra..." style="margin:0;flex:1;" />
+          <button type="button" class="secondary" id="btnLoadOdds">Quote API (Primi 15)</button>
         </div>
       </div>
 
       <div class="app-layout">
         <aside id="sidebarNav" class="sidebar">
           <div class="side-title">Sezioni</div>
-          <button type="button" class="side-btn active" data-tab="all"><span>Tutte le Partite</span></button>
-          <button type="button" class="side-btn" data-tab="live"><span>Live</span></button>
-          <button type="button" class="side-btn" data-tab="prematch"><span>Da Iniziare</span></button>
+          <button type="button" class="side-btn active" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
+          <button type="button" class="side-btn" data-tab="all"><span>Tutte le Reali</span></button>
+          <button type="button" class="side-btn" data-tab="live"><span>Live Reali</span></button>
+          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match Reali</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
         </aside>
@@ -410,7 +412,17 @@
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
       const API_BASE = "https://v3.football.api-sports.io";
-      const STORAGE_KEY = "betforfun_real_world_v1";
+      const STORAGE_KEY = "betforfun_virtual_and_real_v1";
+
+      const VIRTUAL_PREMATCH_SEC = 180;
+      const VIRTUAL_PLAY_SEC = 60;
+      const VIRTUALS_PER_SET = 10;
+
+      const VIRTUAL_TEAMS = [
+        "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
+        "Bologna", "Torino", "Genoa", "Udinese", "Real Madrid", "Barcellona", "Manchester City",
+        "Arsenal", "Liverpool", "Bayern Monaco", "Borussia Dortmund", "PSG"
+      ];
 
       const LIVE_STATUSES = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"];
       const FINISHED_STATUSES = ["FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO"];
@@ -429,7 +441,7 @@
       }
 
       let state = loadState();
-      let activeTab = "all";
+      let activeTab = "virtual";
       let rankingSort = "balance";
       let selectedMatchId = null;
       let slip = [];
@@ -440,11 +452,46 @@
         dateEl.value = new Date().toISOString().slice(0, 10);
       }
 
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }
+
+      function createVirtualSet(nowMs, setNum) {
+        const out = [];
+        const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
+        const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
+        for (let i = 0; i < VIRTUALS_PER_SET; i++) {
+          const i1 = (i * 2 + setNum) % VIRTUAL_TEAMS.length;
+          const i2 = (i1 + 1 + (i % (VIRTUAL_TEAMS.length - 1))) % VIRTUAL_TEAMS.length;
+          const home = VIRTUAL_TEAMS[i1];
+          const away = VIRTUAL_TEAMS[i2 === i1 ? (i1 + 1) % VIRTUAL_TEAMS.length : i2];
+          out.push({
+            id: "v-" + setNum + "-" + nowMs + "-" + i,
+            mode: "virtual",
+            setNumber: setNum,
+            league: "Virtual #" + setNum + " · Match " + (i + 1) + "/10",
+            homeTeam: home,
+            awayTeam: away,
+            startTime: kickoffMs,
+            endTime: endMs,
+            statusShort: "NS",
+            elapsed: null,
+            homeScore: 0,
+            awayScore: 0,
+            settled: false
+          });
+        }
+        return out;
+      }
+
       function freshState() {
+        const now = Date.now();
         return {
           currentUser: null,
           users: {},
-          events: []
+          virtualSetNumber: 1,
+          events: createVirtualSet(now, 1)
         };
       }
 
@@ -548,19 +595,33 @@
 
       function isMatchLiveNow(ev, nowMs) {
         if (!ev) return false;
+        if (ev.mode === "virtual") {
+          return !ev.settled && nowMs >= ev.startTime && nowMs < ev.endTime;
+        }
         if (FINISHED_STATUSES.includes(ev.statusShort)) return false;
         if (LIVE_STATUSES.includes(ev.statusShort)) return true;
         if (ev.startTime && nowMs >= ev.startTime) return true;
         return false;
       }
 
+      function isMatchBettingLocked(ev, nowMs) {
+        if (!ev) return true;
+        if (ev.mode === "virtual") {
+          return ev.settled || nowMs >= ev.startTime;
+        }
+        return FINISHED_STATUSES.includes(ev.statusShort);
+      }
+
       function getCurrentMinute(ev, nowMs) {
+        if (ev.mode === "virtual") {
+          if (nowMs < ev.startTime) return 0;
+          return Math.min(90, Math.max(1, Math.floor(((nowMs - ev.startTime) / (VIRTUAL_PLAY_SEC * 1000)) * 90) + 1));
+        }
         if (ev.elapsed != null && !isNaN(Number(ev.elapsed))) {
           return Math.min(90, Math.max(1, Number(ev.elapsed)));
         }
         if (ev.startTime && nowMs >= ev.startTime) {
-          const elapsedMin = Math.floor((nowMs - ev.startTime) / 60000) + 1;
-          return Math.min(90, Math.max(1, elapsedMin));
+          return Math.min(90, Math.max(1, Math.floor((nowMs - ev.startTime) / 60000) + 1));
         }
         return 0;
       }
@@ -707,8 +768,7 @@
             if (name.includes("goals over/under")) {
               const tempByLine = {};
               (bet.values || []).forEach(function(v) {
-                const rawVal = String(v.value || "");
-                const parts = rawVal.split(" ");
+                const parts = String(v.value || "").split(" ");
                 if (parts.length === 2) {
                   const dir = parts[0];
                   const line = parts[1];
@@ -743,10 +803,7 @@
         }
 
         const btn = document.getElementById("btnLoadFixtures");
-        if (!isBackground && btn) {
-          btn.disabled = true;
-          btn.textContent = "Caricamento...";
-        }
+        if (!isBackground && btn) { btn.disabled = true; btn.textContent = "Caricamento..."; }
 
         try {
           const res = await fetch(API_BASE + "/fixtures?date=" + encodeURIComponent(day), {
@@ -760,48 +817,44 @@
           }
 
           const prevMap = {};
-          state.events.forEach(function(ev) { prevMap[ev.fixtureId] = ev; });
+          state.events.forEach(function(ev) { if (ev.fixtureId) prevMap[ev.fixtureId] = ev; });
+          const virtuals = state.events.filter(function(ev) { return ev.mode === "virtual"; });
 
-          state.events = (data.response || []).map(function(item) {
+          const realEvents = (data.response || []).map(function(item) {
             const fx = item.fixture || {};
             const lg = item.league || {};
             const tm = item.teams || {};
             const gl = item.goals || {};
             const fid = fx.id || Math.random().toString(36).slice(2, 9);
             const prev = prevMap[fid];
-            const homeScore = gl.home != null ? Number(gl.home) : 0;
-            const awayScore = gl.away != null ? Number(gl.away) : 0;
             const statusShort = (fx.status && fx.status.short) || "NS";
 
             return {
               id: "fx-" + fid,
               fixtureId: fid,
+              mode: "real",
               league: ((lg.country ? lg.country + " · " : "") + (lg.name || "Campionato")),
               homeTeam: (tm.home && tm.home.name) || "Casa",
               awayTeam: (tm.away && tm.away.name) || "Ospite",
               startTime: fx.timestamp ? fx.timestamp * 1000 : Date.now(),
               statusShort: statusShort,
               elapsed: fx.status && fx.status.elapsed != null ? Number(fx.status.elapsed) : null,
-              homeScore: homeScore,
-              awayScore: awayScore,
+              homeScore: gl.home != null ? Number(gl.home) : 0,
+              awayScore: gl.away != null ? Number(gl.away) : 0,
               apiOdds1X2: prev ? prev.apiOdds1X2 : null,
               apiOddsOU: prev ? prev.apiOddsOU : null,
               settled: FINISHED_STATUSES.includes(statusShort)
             };
           });
 
+          state.events = virtuals.concat(realEvents);
           saveState();
           renderAll();
-          if (!isBackground) {
-            showToast("Caricate " + state.events.length + " partite del " + day);
-          }
+          if (!isBackground) showToast("Caricate " + realEvents.length + " partite reali");
         } catch (err) {
           showToast("Errore API: " + (err && err.message ? err.message : err));
         } finally {
-          if (!isBackground && btn) {
-            btn.disabled = false;
-            btn.textContent = "Carica Tutte le Partite";
-          }
+          if (!isBackground && btn) { btn.disabled = false; btn.textContent = "Carica Reali API"; }
         }
       }
 
@@ -809,13 +862,14 @@
         const keyInput = document.getElementById("apiKeyInput");
         const key = (keyInput && keyInput.value.trim()) || "";
         if (!key) { showToast("Inserisci la chiave API-Football"); return; }
-        if (state.events.length === 0) { showToast("Prima carica le partite"); return; }
+        const realList = state.events.filter(function(ev) { return ev.mode === "real" && ev.fixtureId; });
+        if (realList.length === 0) { showToast("Prima carica le partite reali"); return; }
 
         const btn = document.getElementById("btnLoadOdds");
-        if (btn) { btn.disabled = true; btn.textContent = "Aggiornamento quote..."; }
+        if (btn) { btn.disabled = true; btn.textContent = "Quote..."; }
 
         let updated = 0;
-        const targets = state.events.slice(0, 15);
+        const targets = realList.slice(0, 15);
         for (let i = 0; i < targets.length; i++) {
           const ev = targets[i];
           try {
@@ -837,7 +891,7 @@
 
         saveState();
         renderViews();
-        if (btn) { btn.disabled = false; btn.textContent = "Aggiorna Quote API (Primi 15)"; }
+        if (btn) { btn.disabled = false; btn.textContent = "Quote API (Primi 15)"; }
         showToast("Quote API aggiornate su " + updated + " match");
       }
 
@@ -868,45 +922,89 @@
         return false;
       }
 
-      function settleFinishedMatches() {
-        let changed = false;
-        state.events.forEach(function(ev) {
-          if (FINISHED_STATUSES.includes(ev.statusShort) && !ev.settled) {
-            ev.settled = true;
-            changed = true;
-            const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
-            Object.keys(state.users).forEach(function(uname) {
-              const u = state.users[uname];
-              let uChanged = false;
-              (u.bets || []).forEach(function(bet) {
-                let touched = false;
-                (bet.selections || []).forEach(function(sel) {
-                  if (sel.eventId === ev.id && sel.outcome === "pending") {
-                    sel.finalScore = scoreText;
-                    sel.outcome = evaluatePick(ev, sel.pick) ? "won" : "lost";
-                    touched = true;
-                  }
-                });
-                if (touched && bet.status === "pending") {
-                  uChanged = true;
-                  if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
-                    bet.status = "lost";
-                  } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
-                    bet.status = "won";
-                    u.balance = +(u.balance + bet.payout).toFixed(2);
-                  }
-                }
-              });
-              if (uChanged) syncUserToCloud(u);
+      function settleEvent(ev) {
+        const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
+        Object.keys(state.users).forEach(function(uname) {
+          const u = state.users[uname];
+          let uChanged = false;
+          (u.bets || []).forEach(function(bet) {
+            let touched = false;
+            (bet.selections || []).forEach(function(sel) {
+              if (sel.eventId === ev.id && sel.outcome === "pending") {
+                sel.finalScore = scoreText;
+                sel.outcome = evaluatePick(ev, sel.pick) ? "won" : "lost";
+                touched = true;
+              }
             });
+            if (touched && bet.status === "pending") {
+              uChanged = true;
+              if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
+                bet.status = "lost";
+              } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
+                bet.status = "won";
+                u.balance = +(u.balance + bet.payout).toFixed(2);
+              }
+            }
+          });
+          if (uChanged) syncUserToCloud(u);
+        });
+      }
+
+      function tickCycle(nowMs) {
+        let changed = false;
+
+        state.events.forEach(function(ev) {
+          if (ev.mode === "virtual" && !ev.settled) {
+            if (nowMs >= ev.startTime) {
+              const el = Math.floor((nowMs - ev.startTime) / 1000);
+              if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) {
+                ev.homeScore = 1; changed = true;
+              }
+              if (el >= 28 && ev.awayScore === 0 && Math.random() < 0.25) {
+                ev.awayScore = 1; changed = true;
+              }
+              if (el >= 40 && Math.random() < 0.14) {
+                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
+                changed = true;
+              }
+            }
+            if (nowMs >= ev.endTime) {
+              if (ev.homeScore === ev.awayScore && Math.random() < 0.55) {
+                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
+              }
+              ev.settled = true;
+              settleEvent(ev);
+              changed = true;
+            }
+          } else if (ev.mode === "real" && !ev.settled && FINISHED_STATUSES.includes(ev.statusShort)) {
+            ev.settled = true;
+            settleEvent(ev);
+            changed = true;
           }
         });
+
+        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
+        if (activeVirtuals.length === 0) {
+          state.virtualSetNumber = (state.virtualSetNumber || 1) + 1;
+          const nextSet = createVirtualSet(nowMs, state.virtualSetNumber);
+          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
+          changed = true;
+        }
+
+        slip = slip.filter(function(s) {
+          const ev = state.events.find(function(e) { return e.id === s.eventId; });
+          if (!ev) return false;
+          if (ev.mode === "virtual") return !ev.settled && nowMs < ev.startTime;
+          return !FINISHED_STATUSES.includes(ev.statusShort);
+        });
+
         if (changed) saveState();
       }
 
       function togglePick(ev, marketTitle, item) {
-        if (!ev || FINISHED_STATUSES.includes(ev.statusShort)) {
-          showToast("Partita conclusa");
+        const nowMs = Date.now();
+        if (!ev || isMatchBettingLocked(ev, nowMs)) {
+          showToast(ev && ev.mode === "virtual" ? "Virtuale iniziato: puntate chiuse" : "Partita conclusa");
           return;
         }
         const idx = slip.findIndex(function(s) { return s.eventId === ev.id && s.pick === item.code; });
@@ -985,16 +1083,24 @@
       }
 
       function getMatchBadge(ev, nowMs) {
+        if (ev.mode === "virtual") {
+          if (nowMs < ev.startTime) {
+            return { locked: false, finished: false, html: '<span class="badge virtual">VIRTUAL · INIZIO ' + formatClock((ev.startTime - nowMs) / 1000) + '</span>' };
+          }
+          if (!ev.settled) {
+            return { locked: true, finished: false, html: '<span class="badge live">IN CORSO · FINE ' + formatClock((ev.endTime - nowMs) / 1000) + '</span>' };
+          }
+          return { locked: true, finished: true, html: '<span class="badge ft">TERMINATA</span>' };
+        }
         if (FINISHED_STATUSES.includes(ev.statusShort)) {
-          return { finished: true, html: '<span class="badge ft">' + ev.statusShort + '</span>' };
+          return { locked: true, finished: true, html: '<span class="badge ft">' + ev.statusShort + '</span>' };
         }
         if (isMatchLiveNow(ev, nowMs)) {
           const min = getCurrentMinute(ev, nowMs);
-          const label = ev.statusShort === "HT" ? "LIVE HT" : "LIVE " + min + "'";
-          return { finished: false, html: '<span class="badge live">' + label + '</span>' };
+          return { locked: false, finished: false, html: '<span class="badge live">LIVE ' + (ev.statusShort === "HT" ? "HT" : min + "'") + '</span>' };
         }
         const dt = ev.startTime ? new Date(ev.startTime).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "NS";
-        return { finished: false, html: '<span class="badge">' + dt + '</span>' };
+        return { locked: false, finished: false, html: '<span class="badge">' + dt + '</span>' };
       }
 
       function getFilteredMatches(nowMs) {
@@ -1002,9 +1108,14 @@
         const q = ((qEl && qEl.value) || "").trim().toLowerCase();
 
         return state.events.filter(function(ev) {
-          const live = isMatchLiveNow(ev, nowMs);
-          if (activeTab === "live" && !live) return false;
-          if (activeTab === "prematch" && (live || FINISHED_STATUSES.includes(ev.statusShort))) return false;
+          if (activeTab === "virtual") {
+            if (ev.mode !== "virtual" || ev.settled) return false;
+          } else {
+            if (ev.mode !== "real") return false;
+            const live = isMatchLiveNow(ev, nowMs);
+            if (activeTab === "live" && !live) return false;
+            if (activeTab === "prematch" && (live || FINISHED_STATUSES.includes(ev.statusShort))) return false;
+          }
           if (!q) return true;
           return (
             ev.league.toLowerCase().includes(q) ||
@@ -1039,9 +1150,6 @@
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.homeTeam + '</div>' +
             '<div class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</div>' +
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.awayTeam + '</div>' +
-          '</div>' +
-          '<div class="muted" style="margin-top:8px;">' +
-            (badgeInfo.finished ? "Partita terminata." : "Pronostici aperti · Quote aggiornate sull'andamento del match.") +
           '</div>';
         detail.appendChild(headCard);
 
@@ -1077,14 +1185,14 @@
           const grid = document.createElement("div");
           grid.className = sec.cols;
           (sec.items || []).forEach(function(it) {
-            grid.appendChild(createOddButtonElement(ev, sec.title, it, badgeInfo.finished));
+            grid.appendChild(createOddButtonElement(ev, sec.title, it, badgeInfo.locked));
           });
           box.appendChild(grid);
           detail.appendChild(box);
         });
       }
 
-      function renderHistoryView(area, user, nowMs) {
+      function renderHistoryView(area, user) {
         if (!user.bets || user.bets.length === 0) {
           area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina giocata finora.</p></div>';
           return;
@@ -1097,8 +1205,7 @@
 
           const rows = (b.selections || []).map(function(s) {
             const ev = state.events.find(function(e) { return e.id === s.eventId; });
-            let liveScore = "";
-            if (ev) liveScore = " · " + ev.homeScore + "-" + ev.awayScore;
+            const liveScore = ev ? " · " + ev.homeScore + "-" + ev.awayScore : "";
             return '<div class="sel-item row"><div><strong>' + s.matchLabel + '</strong>' + liveScore + '<div class="muted">' + s.marketLabel + ' · ' + s.pickLabel + ' · Quota ' + Number(s.odds).toFixed(2) + '</div></div><span class="badge ' + s.outcome + '">' + s.outcome.toUpperCase() + '</span></div>';
           }).join("");
 
@@ -1114,9 +1221,7 @@
 
       function renderRankingView(area, currentUser) {
         const map = {};
-        cloudLeaderboard.forEach(function(item) {
-          map[item.username] = item;
-        });
+        cloudLeaderboard.forEach(function(item) { map[item.username] = item; });
         Object.keys(state.users).forEach(function(uname) {
           const u = state.users[uname];
           map[u.username] = {
@@ -1174,9 +1279,10 @@
         });
 
         const nowMs = Date.now();
-        const liveCount = state.events.filter(function(e) { return isMatchLiveNow(e, nowMs); }).length;
+        const virtualCount = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; }).length;
+        const realCount = state.events.filter(function(e) { return e.mode === "real"; }).length;
         document.getElementById("hourlyStat").textContent =
-          "Partite caricate: " + state.events.length + " · Live ora: " + liveCount;
+          "Virtuali: " + virtualCount + "/10 (3m+1m) · Reali caricate: " + realCount;
 
         const listView = document.getElementById("listView");
         const detailView = document.getElementById("matchDetailView");
@@ -1198,11 +1304,11 @@
         area.innerHTML = "";
 
         if (activeTab === "ranking") { renderRankingView(area, user); return; }
-        if (activeTab === "history") { renderHistoryView(area, user, nowMs); return; }
+        if (activeTab === "history") { renderHistoryView(area, user); return; }
 
         const matches = getFilteredMatches(nowMs);
         if (matches.length === 0) {
-          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna partita trovata. Inserisci la chiave API-Football e premi "Carica Tutte le Partite".</p></div>';
+          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna partita in questa sezione. Per le reali inserisci la chiave API-Football e premi "Carica Reali API", oppure apri "Virtuali (3m+1m)".</p></div>';
           return;
         }
 
@@ -1224,14 +1330,14 @@
           const g1x2 = document.createElement("div");
           g1x2.className = "odds-grid";
           (mk["1X2"] || []).forEach(function(it) {
-            g1x2.appendChild(createOddButtonElement(ev, "1X2", it, badgeInfo.finished));
+            g1x2.appendChild(createOddButtonElement(ev, "1X2", it, badgeInfo.locked));
           });
           card.appendChild(g1x2);
 
           const gQuick = document.createElement("div");
           gQuick.className = "odds-grid-2";
-          if (mk.GG_NG && mk.GG_NG[0]) gQuick.appendChild(createOddButtonElement(ev, "Gol / NoGol", mk.GG_NG[0], badgeInfo.finished));
-          if (mk.OU_25 && mk.OU_25[0]) gQuick.appendChild(createOddButtonElement(ev, "Under / Over 2.5", mk.OU_25[0], badgeInfo.finished));
+          if (mk.GG_NG && mk.GG_NG[0]) gQuick.appendChild(createOddButtonElement(ev, "Gol / NoGol", mk.GG_NG[0], badgeInfo.locked));
+          if (mk.OU_25 && mk.OU_25[0]) gQuick.appendChild(createOddButtonElement(ev, "Under / Over 2.5", mk.OU_25[0], badgeInfo.locked));
           card.appendChild(gQuick);
 
           area.appendChild(card);
@@ -1281,7 +1387,7 @@
       });
 
       document.getElementById("brandLogo").addEventListener("click", function() {
-        activeTab = "all";
+        activeTab = "virtual";
         selectedMatchId = null;
         renderViews();
       });
@@ -1331,14 +1437,15 @@
       document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
 
       setInterval(function() {
-        settleFinishedMatches();
+        tickCycle(Date.now());
         if (getUser()) {
           renderHeader();
           renderViews();
           updateSlipUI();
         }
-      }, 5000);
+      }, 1000);
 
+      tickCycle(Date.now());
       renderAll();
       fetchCloudLeaderboard().then(function() {
         if (getUser()) renderViews();
