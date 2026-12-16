@@ -44,15 +44,72 @@
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+    .brand-snow-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 10px 4px 2px;
+      cursor: pointer;
+      user-select: none;
     }
     .brand {
+      position: relative;
+      z-index: 2;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.22rem;
       color: var(--blue-dark);
-      cursor: pointer;
+      line-height: 1;
+      letter-spacing: -0.02em;
     }
     .brand span { color: var(--blue); }
+    .brand-n-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .santa-hat {
+      position: absolute;
+      top: -15px;
+      right: -11px;
+      width: 28px;
+      height: 22px;
+      z-index: 3;
+      pointer-events: none;
+      transform: rotate(10deg);
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.22));
+    }
+    .snow-layer {
+      position: absolute;
+      inset: 6px -4px -18px -4px;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -8px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 3px rgba(29, 78, 216, 0.55);
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -6px, 0);
+        opacity: 0.95;
+      }
+      50% {
+        transform: translate3d(var(--drift, 4px), 13px, 0);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 4px) * -0.5), 28px, 0);
+        opacity: 0;
+      }
+    }
     .wallet-pill {
       background: #ffffff;
       border: 2px solid var(--blue);
@@ -330,7 +387,28 @@
   <header>
     <div class="brand-wrap">
       <button type="button" class="secondary menu-toggle-btn" id="btnMenuToggle">☰ Menu</button>
-      <div class="brand" id="brandLogo">Bet<span>ForFun</span></div>
+      <div class="brand-snow-box" id="brandLogo">
+        <div class="brand">Bet<span>ForFu</span><span class="brand-n-wrap">n<svg class="santa-hat" viewBox="0 0 64 50" aria-hidden="true">
+          <defs>
+            <linearGradient id="plushRed" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ef4444" />
+              <stop offset="55%" stop-color="#dc2626" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+            <pattern id="plushFur" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r="1.3" fill="#ffffff" />
+              <circle cx="4.5" cy="2" r="1.4" fill="#f8fafc" />
+              <circle cx="2.5" cy="4.5" r="1.2" fill="#f1f5f9" />
+              <circle cx="5" cy="4.8" r="1.1" fill="#ffffff" />
+            </pattern>
+          </defs>
+          <path d="M12 36 C16 14, 34 6, 51 18 C54 20, 56 23, 57 25 L48 28 C44 19, 30 16, 20 36 Z" fill="url(#plushRed)" />
+          <path d="M23 22 C33 17, 43 19, 49 26" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55" />
+          <rect x="8" y="34" width="38" height="10" rx="5" fill="url(#plushFur)" stroke="#e2e8f0" stroke-width="0.8" />
+          <circle cx="57" cy="25" r="6.2" fill="url(#plushFur)" stroke="#e2e8f0" stroke-width="0.8" />
+        </svg></span></div>
+        <div class="snow-layer" id="brandSnow"></div>
+      </div>
     </div>
     <div id="headerRight" class="row"></div>
   </header>
@@ -349,7 +427,7 @@
         <div class="row">
           <div>
             <div>Ciao, <strong id="userLabel"></strong></div>
-            <div id="hourlyStat" class="muted">Virtuali (3m+1m) attivi · Reali su richiesta API</div>
+            <div id="hourlyStat" class="muted">Partite sincronizzate per tutti</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
           <div class="row" style="gap:6px;">
@@ -359,25 +437,16 @@
       </div>
 
       <div class="card">
-        <div class="row" style="gap:8px;margin-bottom:8px;">
-          <input id="apiKeyInput" type="password" placeholder="Chiave API-Football (x-apisports-key) per partite reali" style="margin:0;flex:1;min-width:200px;" />
-          <input id="dateInput" type="date" style="margin:0;width:155px;" />
-          <button type="button" class="primary" id="btnLoadFixtures" style="width:auto;padding:10px 14px;">Carica Reali API</button>
-          <button type="button" class="secondary" id="btnAutoLive">Auto-Live: OFF</button>
-        </div>
-        <div class="row" style="gap:8px;">
-          <input id="searchMatchInput" type="text" placeholder="Filtra per campionato o squadra..." style="margin:0;flex:1;" />
-          <button type="button" class="secondary" id="btnLoadOdds">Quote API (Primi 15)</button>
-        </div>
+        <input id="searchMatchInput" type="text" placeholder="Cerca campionato o squadra..." style="margin:0;" />
       </div>
 
       <div class="app-layout">
         <aside id="sidebarNav" class="sidebar">
           <div class="side-title">Sezioni</div>
           <button type="button" class="side-btn active" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
-          <button type="button" class="side-btn" data-tab="all"><span>Tutte le Reali</span></button>
-          <button type="button" class="side-btn" data-tab="live"><span>Live Reali</span></button>
-          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match Reali</span></button>
+          <button type="button" class="side-btn" data-tab="all"><span>Tutte le Partite (90')</span></button>
+          <button type="button" class="side-btn" data-tab="live"><span>Live 90'</span></button>
+          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match 90'</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
         </aside>
@@ -411,21 +480,29 @@
       const SUPABASE_URL = "https://wxpwzoppeqrngmfgfwea.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
-      const API_BASE = "https://v3.football.api-sports.io";
-      const STORAGE_KEY = "betforfun_virtual_and_real_v2";
+      const STORAGE_KEY = "betforfun_synced_90_virtual_v1";
 
+      const EPOCH_MS = Date.UTC(2026, 0, 1, 0, 0, 0, 0);
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
+      const VIRTUAL_CYCLE_SEC = VIRTUAL_PREMATCH_SEC + VIRTUAL_PLAY_SEC;
       const VIRTUALS_PER_SET = 10;
 
-      const VIRTUAL_TEAMS = [
+      const MATCH_90_DURATION_SEC = 90 * 60;
+      const SLOT_90_INTERVAL_SEC = 15 * 60;
+      const ACTIVE_90_MATCHES = 12;
+
+      const TEAMS = [
         "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
         "Bologna", "Torino", "Genoa", "Udinese", "Real Madrid", "Barcellona", "Manchester City",
-        "Arsenal", "Liverpool", "Bayern Monaco", "Borussia Dortmund", "PSG"
+        "Arsenal", "Liverpool", "Bayern Monaco", "Borussia Dortmund", "PSG", "Porto", "Benfica",
+        "Ajax", "Marsiglia"
       ];
 
-      const LIVE_STATUSES = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"];
-      const FINISHED_STATUSES = ["FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO"];
+      const LEAGUES = [
+        "Serie A", "Champions League", "Premier League", "La Liga", "Bundesliga", "Ligue 1"
+      ];
+
       const OU_LINES = ["0.5", "1.5", "2.5", "3.5", "4.5", "5.5", "6.5"];
 
       let supabaseClient = null;
@@ -445,63 +522,159 @@
       let rankingSort = "balance";
       let selectedMatchId = null;
       let slip = [];
-      let autoLiveTimer = null;
 
-      const dateEl = document.getElementById("dateInput");
-      if (dateEl && !dateEl.value) {
-        dateEl.value = new Date().toISOString().slice(0, 10);
+      function initLogoSnow() {
+        const snowEl = document.getElementById("brandSnow");
+        if (!snowEl) return;
+        snowEl.innerHTML = "";
+        const flakes = [
+          { left: "6%", size: 3, dur: "2.2s", delay: "0.0s", drift: "3px" },
+          { left: "16%", size: 4, dur: "2.7s", delay: "-0.8s", drift: "-3px" },
+          { left: "26%", size: 2.5, dur: "2.1s", delay: "-1.4s", drift: "4px" },
+          { left: "37%", size: 4, dur: "2.9s", delay: "-0.5s", drift: "-4px" },
+          { left: "48%", size: 3, dur: "2.4s", delay: "-1.1s", drift: "3px" },
+          { left: "59%", size: 4, dur: "2.6s", delay: "-1.7s", drift: "-3px" },
+          { left: "70%", size: 2.5, dur: "2.0s", delay: "-0.4s", drift: "3px" },
+          { left: "81%", size: 4, dur: "2.8s", delay: "-1.2s", drift: "-4px" },
+          { left: "91%", size: 3, dur: "2.3s", delay: "-0.7s", drift: "2px" }
+        ];
+        flakes.forEach(function(f) {
+          const dot = document.createElement("span");
+          dot.className = "snowflake";
+          dot.style.left = f.left;
+          dot.style.width = f.size + "px";
+          dot.style.height = f.size + "px";
+          dot.style.animationDuration = f.dur;
+          dot.style.animationDelay = f.delay;
+          dot.style.setProperty("--drift", f.drift);
+          snowEl.appendChild(dot);
+        });
       }
 
-      function formatClock(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      function seededRandom(seed) {
+        let x = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+        x ^= x >>> 13;
+        x = Math.imul(x, 0xc2b2ae35) >>> 0;
+        x ^= x >>> 16;
+        return (x >>> 0) / 4294967296;
       }
 
-      function createVirtualSet(nowMs, setNum) {
-        const out = [];
-        const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
+      function pickPair(seed, slotIndex) {
+        const i1 = Math.floor(seededRandom(seed + slotIndex * 17 + 3) * TEAMS.length);
+        let i2 = Math.floor(seededRandom(seed + slotIndex * 31 + 11) * (TEAMS.length - 1));
+        if (i2 >= i1) i2 += 1;
+        return { home: TEAMS[i1], away: TEAMS[i2] };
+      }
+
+      function computeGlobalScoreAtProgress(seed, slotIndex, progress01) {
+        const p = Math.max(0, Math.min(1, progress01));
+        const homeRate = 0.8 + seededRandom(seed + slotIndex * 101 + 7) * 1.6;
+        const awayRate = 0.7 + seededRandom(seed + slotIndex * 131 + 13) * 1.5;
+
+        let homeScore = 0;
+        let awayScore = 0;
+        const steps = 18;
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          if (t <= p) {
+            if (seededRandom(seed + slotIndex * 500 + s * 19) < (homeRate / steps)) {
+              homeScore += 1;
+            }
+            if (seededRandom(seed + slotIndex * 700 + s * 23) < (awayRate / steps)) {
+              awayScore += 1;
+            }
+          }
+        }
+        return { homeScore: homeScore, awayScore: awayScore };
+      }
+
+      function buildSyncedVirtualEvents(nowMs) {
+        const elapsedTotalSec = Math.max(0, Math.floor((nowMs - EPOCH_MS) / 1000));
+        const cycleIdx = Math.floor(elapsedTotalSec / VIRTUAL_CYCLE_SEC);
+        const intoCycleSec = elapsedTotalSec % VIRTUAL_CYCLE_SEC;
+        const cycleStartMs = EPOCH_MS + cycleIdx * VIRTUAL_CYCLE_SEC * 1000;
+        const kickoffMs = cycleStartMs + VIRTUAL_PREMATCH_SEC * 1000;
         const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
+
+        const isPlaying = intoCycleSec >= VIRTUAL_PREMATCH_SEC;
+        const playProgress = isPlaying ? ((intoCycleSec - VIRTUAL_PREMATCH_SEC) / VIRTUAL_PLAY_SEC) : 0;
+
+        const events = [];
         for (let i = 0; i < VIRTUALS_PER_SET; i++) {
-          const i1 = (i * 2 + setNum) % VIRTUAL_TEAMS.length;
-          const i2 = (i1 + 1 + (i % (VIRTUAL_TEAMS.length - 1))) % VIRTUAL_TEAMS.length;
-          const home = VIRTUAL_TEAMS[i1];
-          const away = VIRTUAL_TEAMS[i2 === i1 ? (i1 + 1) % VIRTUAL_TEAMS.length : i2];
-          out.push({
-            id: "v-" + setNum + "-" + nowMs + "-" + i,
+          const pair = pickPair(cycleIdx * 97 + 5000, i);
+          const sc = isPlaying ? computeGlobalScoreAtProgress(cycleIdx * 97 + 5000, i, playProgress) : { homeScore: 0, awayScore: 0 };
+          events.push({
+            id: "v-cycle-" + cycleIdx + "-" + i,
             mode: "virtual",
-            setNumber: setNum,
-            league: "Virtual #" + setNum + " · Match " + (i + 1) + "/10",
-            homeTeam: home,
-            awayTeam: away,
+            cycleIdx: cycleIdx,
+            league: "Virtual #" + (cycleIdx + 1) + " · Match " + (i + 1) + "/10",
+            homeTeam: pair.home,
+            awayTeam: pair.away,
             startTime: kickoffMs,
             endTime: endMs,
-            statusShort: "NS",
-            elapsed: null,
-            homeScore: 0,
-            awayScore: 0,
+            statusShort: isPlaying ? "LIVE" : "NS",
+            homeScore: sc.homeScore,
+            awayScore: sc.awayScore,
             settled: false
           });
         }
-        return out;
+        return { events: events, cycleIdx: cycleIdx, cycleStartMs: cycleStartMs, kickoffMs: kickoffMs, endMs: endMs };
       }
 
-      function ensureVirtualsPresent(nowMs) {
-        if (!Array.isArray(state.events)) state.events = [];
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        if (activeVirtuals.length === 0) {
-          state.virtualSetNumber = (state.virtualSetNumber || 0) + 1;
-          const nextSet = createVirtualSet(nowMs, state.virtualSetNumber);
-          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
+      function buildSynced90Events(nowMs) {
+        const elapsedTotalSec = Math.max(0, Math.floor((nowMs - EPOCH_MS) / 1000));
+        const currentSlot = Math.floor(elapsedTotalSec / SLOT_90_INTERVAL_SEC);
+        const events = [];
+
+        for (let offset = -4; offset < ACTIVE_90_MATCHES - 4; offset++) {
+          const slotIdx = currentSlot + offset;
+          if (slotIdx < 0) continue;
+          const seed = slotIdx * 313 + 90000;
+          const startMs = EPOCH_MS + slotIdx * SLOT_90_INTERVAL_SEC * 1000;
+          const endMs = startMs + MATCH_90_DURATION_SEC * 1000;
+          const pair = pickPair(seed, offset + 10);
+          const league = LEAGUES[Math.floor(seededRandom(seed + 41) * LEAGUES.length)];
+
+          let statusShort = "NS";
+          let sc = { homeScore: 0, awayScore: 0 };
+
+          if (nowMs >= endMs) {
+            statusShort = "FT";
+            sc = computeGlobalScoreAtProgress(seed, offset + 10, 1);
+          } else if (nowMs >= startMs) {
+            statusShort = "LIVE";
+            const prog = (nowMs - startMs) / (MATCH_90_DURATION_SEC * 1000);
+            sc = computeGlobalScoreAtProgress(seed, offset + 10, prog);
+          }
+
+          events.push({
+            id: "m90-" + slotIdx + "-" + (offset + 10),
+            mode: "real90",
+            slotIdx: slotIdx,
+            league: league + " (90')",
+            homeTeam: pair.home,
+            awayTeam: pair.away,
+            startTime: startMs,
+            endTime: endMs,
+            statusShort: statusShort,
+            homeScore: sc.homeScore,
+            awayScore: sc.awayScore,
+            settled: statusShort === "FT"
+          });
         }
+
+        return events;
       }
 
       function freshState() {
         const now = Date.now();
+        const vPack = buildSyncedVirtualEvents(now);
+        const m90 = buildSynced90Events(now);
         return {
           currentUser: null,
           users: {},
-          virtualSetNumber: 1,
-          events: createVirtualSet(now, 1)
+          lastSettledSignature: "",
+          events: vPack.events.concat(m90)
         };
       }
 
@@ -510,7 +683,7 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.events) && parsed.users) {
+            if (parsed && parsed.users) {
               return parsed;
             }
           }
@@ -524,6 +697,11 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state));
         } catch (e) {}
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       }
 
       function showToast(msg) {
@@ -606,34 +784,28 @@
       function isMatchLiveNow(ev, nowMs) {
         if (!ev) return false;
         if (ev.mode === "virtual") {
-          return !ev.settled && nowMs >= ev.startTime && nowMs < ev.endTime;
+          return nowMs >= ev.startTime && nowMs < ev.endTime;
         }
-        if (FINISHED_STATUSES.includes(ev.statusShort)) return false;
-        if (LIVE_STATUSES.includes(ev.statusShort)) return true;
-        if (ev.startTime && nowMs >= ev.startTime) return true;
-        return false;
+        return nowMs >= ev.startTime && nowMs < ev.endTime;
+      }
+
+      function isMatchFinishedNow(ev, nowMs) {
+        if (!ev) return true;
+        return nowMs >= ev.endTime;
       }
 
       function isMatchBettingLocked(ev, nowMs) {
         if (!ev) return true;
         if (ev.mode === "virtual") {
-          return ev.settled || nowMs >= ev.startTime;
+          return nowMs >= ev.startTime;
         }
-        return FINISHED_STATUSES.includes(ev.statusShort);
+        return nowMs >= ev.endTime;
       }
 
-      function getCurrentMinute(ev, nowMs) {
-        if (ev.mode === "virtual") {
-          if (nowMs < ev.startTime) return 0;
-          return Math.min(90, Math.max(1, Math.floor(((nowMs - ev.startTime) / (VIRTUAL_PLAY_SEC * 1000)) * 90) + 1));
-        }
-        if (ev.elapsed != null && !isNaN(Number(ev.elapsed))) {
-          return Math.min(90, Math.max(1, Number(ev.elapsed)));
-        }
-        if (ev.startTime && nowMs >= ev.startTime) {
-          return Math.min(90, Math.max(1, Math.floor((nowMs - ev.startTime) / 60000) + 1));
-        }
-        return 0;
+      function getCurrentMinute90(ev, nowMs) {
+        if (nowMs < ev.startTime) return 0;
+        const ratio = Math.min(1, Math.max(0, (nowMs - ev.startTime) / (MATCH_90_DURATION_SEC * 1000)));
+        return Math.min(90, Math.max(1, Math.floor(ratio * 90) + 1));
       }
 
       function computeDynamicMarkets(ev, nowMs) {
@@ -642,12 +814,19 @@
         const tot = h + a;
         const diff = h - a;
         const isLive = isMatchLiveNow(ev, nowMs);
-        const min = isLive ? getCurrentMinute(ev, nowMs) : 0;
-        const timeFactor = isLive ? Math.min(1, min / 90) : 0;
 
-        const base1 = (ev.apiOdds1X2 && ev.apiOdds1X2.h) || 2.35;
-        const baseX = (ev.apiOdds1X2 && ev.apiOdds1X2.d) || 3.25;
-        const base2 = (ev.apiOdds1X2 && ev.apiOdds1X2.a) || 2.95;
+        let timeFactor = 0;
+        if (isLive) {
+          if (ev.mode === "virtual") {
+            timeFactor = Math.min(1, Math.max(0, (nowMs - ev.startTime) / (VIRTUAL_PLAY_SEC * 1000)));
+          } else {
+            timeFactor = Math.min(1, Math.max(0, (nowMs - ev.startTime) / (MATCH_90_DURATION_SEC * 1000)));
+          }
+        }
+
+        const base1 = 2.35;
+        const baseX = 3.25;
+        const base2 = 2.95;
 
         const odd1 = clampOdd(base1 * Math.exp(-diff * (0.45 + 0.45 * timeFactor)));
         const odd2 = clampOdd(base2 * Math.exp(diff * (0.45 + 0.45 * timeFactor)));
@@ -657,7 +836,6 @@
         const ouTotalMarkets = {};
         OU_LINES.forEach(function(lineStr) {
           const lineVal = parseFloat(lineStr);
-          const apiLineOdds = ev.apiOddsOU && ev.apiOddsOU[lineStr];
           const remainingGoalsNeeded = lineVal - tot;
 
           let overOdd;
@@ -667,8 +845,8 @@
             overOdd = 1.03;
             underOdd = 50.0;
           } else {
-            const baseOver = (apiLineOdds && apiLineOdds.over) || (1.25 + lineVal * 0.36);
-            const baseUnder = (apiLineOdds && apiLineOdds.under) || Math.max(1.12, 3.80 - lineVal * 0.42);
+            const baseOver = 1.25 + lineVal * 0.36;
+            const baseUnder = Math.max(1.12, 3.80 - lineVal * 0.42);
             const timePressure = 1 + timeFactor * (0.35 + remainingGoalsNeeded * 0.22);
             overOdd = clampOdd(baseOver * timePressure);
             underOdd = clampOdd(baseUnder / (1 + timeFactor * 0.22));
@@ -759,152 +937,6 @@
         }, ouTotalMarkets, homeOu, awayOu);
       }
 
-      function parseApiOdds(bookmakers) {
-        let odds1X2 = null;
-        const apiOddsOU = {};
-
-        (bookmakers || []).forEach(function(bm) {
-          (bm.bets || []).forEach(function(bet) {
-            const name = (bet.name || "").toLowerCase();
-            if (!odds1X2 && (name.includes("match winner") || name.includes("1x2"))) {
-              const map = {};
-              (bet.values || []).forEach(function(v) {
-                map[String(v.value)] = parseFloat(v.odd);
-              });
-              if (map["Home"] && map["Draw"] && map["Away"]) {
-                odds1X2 = { h: map["Home"], d: map["Draw"], a: map["Away"] };
-              }
-            }
-            if (name.includes("goals over/under")) {
-              const tempByLine = {};
-              (bet.values || []).forEach(function(v) {
-                const parts = String(v.value || "").split(" ");
-                if (parts.length === 2) {
-                  const dir = parts[0];
-                  const line = parts[1];
-                  const oddNum = parseFloat(v.odd);
-                  if (OU_LINES.includes(line) && !isNaN(oddNum)) {
-                    if (!tempByLine[line]) tempByLine[line] = {};
-                    if (dir === "Over") tempByLine[line].over = oddNum;
-                    if (dir === "Under") tempByLine[line].under = oddNum;
-                  }
-                }
-              });
-              Object.keys(tempByLine).forEach(function(line) {
-                if (tempByLine[line].over && tempByLine[line].under && !apiOddsOU[line]) {
-                  apiOddsOU[line] = tempByLine[line];
-                }
-              });
-            }
-          });
-        });
-
-        return { odds1X2: odds1X2, apiOddsOU: apiOddsOU };
-      }
-
-      async function loadAllRealFixtures(isBackground) {
-        const keyInput = document.getElementById("apiKeyInput");
-        const key = (keyInput && keyInput.value.trim()) || "";
-        const day = (dateEl && dateEl.value) || new Date().toISOString().slice(0, 10);
-
-        if (!key) {
-          if (!isBackground) showToast("Inserisci la chiave API-Football");
-          return;
-        }
-
-        const btn = document.getElementById("btnLoadFixtures");
-        if (!isBackground && btn) { btn.disabled = true; btn.textContent = "Caricamento..."; }
-
-        try {
-          const res = await fetch(API_BASE + "/fixtures?date=" + encodeURIComponent(day), {
-            method: "GET",
-            headers: { "x-apisports-key": key }
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          if (data.errors && Object.keys(data.errors).length > 0) {
-            throw new Error(String(Object.values(data.errors)[0]));
-          }
-
-          const prevMap = {};
-          state.events.forEach(function(ev) { if (ev.fixtureId) prevMap[ev.fixtureId] = ev; });
-          const virtuals = state.events.filter(function(ev) { return ev.mode === "virtual"; });
-
-          const realEvents = (data.response || []).map(function(item) {
-            const fx = item.fixture || {};
-            const lg = item.league || {};
-            const tm = item.teams || {};
-            const gl = item.goals || {};
-            const fid = fx.id || Math.random().toString(36).slice(2, 9);
-            const prev = prevMap[fid];
-            const statusShort = (fx.status && fx.status.short) || "NS";
-
-            return {
-              id: "fx-" + fid,
-              fixtureId: fid,
-              mode: "real",
-              league: ((lg.country ? lg.country + " · " : "") + (lg.name || "Campionato")),
-              homeTeam: (tm.home && tm.home.name) || "Casa",
-              awayTeam: (tm.away && tm.away.name) || "Ospite",
-              startTime: fx.timestamp ? fx.timestamp * 1000 : Date.now(),
-              statusShort: statusShort,
-              elapsed: fx.status && fx.status.elapsed != null ? Number(fx.status.elapsed) : null,
-              homeScore: gl.home != null ? Number(gl.home) : 0,
-              awayScore: gl.away != null ? Number(gl.away) : 0,
-              apiOdds1X2: prev ? prev.apiOdds1X2 : null,
-              apiOddsOU: prev ? prev.apiOddsOU : null,
-              settled: FINISHED_STATUSES.includes(statusShort)
-            };
-          });
-
-          state.events = virtuals.concat(realEvents);
-          saveState();
-          renderAll();
-          if (!isBackground) showToast("Caricate " + realEvents.length + " partite reali");
-        } catch (err) {
-          showToast("Errore API: " + (err && err.message ? err.message : err));
-        } finally {
-          if (!isBackground && btn) { btn.disabled = false; btn.textContent = "Carica Reali API"; }
-        }
-      }
-
-      async function fetchRealOddsForFirstMatches() {
-        const keyInput = document.getElementById("apiKeyInput");
-        const key = (keyInput && keyInput.value.trim()) || "";
-        if (!key) { showToast("Inserisci la chiave API-Football"); return; }
-        const realList = state.events.filter(function(ev) { return ev.mode === "real" && ev.fixtureId; });
-        if (realList.length === 0) { showToast("Prima carica le partite reali"); return; }
-
-        const btn = document.getElementById("btnLoadOdds");
-        if (btn) { btn.disabled = true; btn.textContent = "Quote..."; }
-
-        let updated = 0;
-        const targets = realList.slice(0, 15);
-        for (let i = 0; i < targets.length; i++) {
-          const ev = targets[i];
-          try {
-            const res = await fetch(API_BASE + "/odds?fixture=" + encodeURIComponent(ev.fixtureId), {
-              method: "GET",
-              headers: { "x-apisports-key": key }
-            });
-            if (!res.ok) continue;
-            const json = await res.json();
-            const first = (json.response && json.response[0]) || null;
-            if (first && Array.isArray(first.bookmakers)) {
-              const parsed = parseApiOdds(first.bookmakers);
-              if (parsed.odds1X2) ev.apiOdds1X2 = parsed.odds1X2;
-              if (parsed.apiOddsOU && Object.keys(parsed.apiOddsOU).length > 0) ev.apiOddsOU = parsed.apiOddsOU;
-              if (parsed.odds1X2 || (parsed.apiOddsOU && Object.keys(parsed.apiOddsOU).length > 0)) updated++;
-            }
-          } catch (e) {}
-        }
-
-        saveState();
-        renderViews();
-        if (btn) { btn.disabled = false; btn.textContent = "Quote API (Primi 15)"; }
-        showToast("Quote API aggiornate su " + updated + " match");
-      }
-
       function evaluatePick(ev, code) {
         const h = Number(ev.homeScore) || 0;
         const a = Number(ev.awayScore) || 0;
@@ -932,28 +964,43 @@
         return false;
       }
 
-      function settleEvent(ev) {
-        const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
+      function settleFinishedEvents(nowMs) {
+        const currentEvents = state.events || [];
         Object.keys(state.users).forEach(function(uname) {
           const u = state.users[uname];
           let uChanged = false;
           (u.bets || []).forEach(function(bet) {
-            let touched = false;
+            if (bet.status !== "pending") return;
+            let anyLost = false;
+            let allResolved = true;
+
             (bet.selections || []).forEach(function(sel) {
-              if (sel.eventId === ev.id && sel.outcome === "pending") {
-                sel.finalScore = scoreText;
+              if (sel.outcome !== "pending") {
+                if (sel.outcome === "lost") anyLost = true;
+                return;
+              }
+              const ev = currentEvents.find(function(e) { return e.id === sel.eventId; });
+              if (!ev) {
+                allResolved = false;
+                return;
+              }
+              if (isMatchFinishedNow(ev, nowMs)) {
+                sel.finalScore = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
                 sel.outcome = evaluatePick(ev, sel.pick) ? "won" : "lost";
-                touched = true;
+                uChanged = true;
+                if (sel.outcome === "lost") anyLost = true;
+              } else {
+                allResolved = false;
               }
             });
-            if (touched && bet.status === "pending") {
+
+            if (anyLost) {
+              bet.status = "lost";
               uChanged = true;
-              if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
-                bet.status = "lost";
-              } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
-                bet.status = "won";
-                u.balance = +(u.balance + bet.payout).toFixed(2);
-              }
+            } else if (allResolved) {
+              bet.status = "won";
+              u.balance = +(u.balance + bet.payout).toFixed(2);
+              uChanged = true;
             }
           });
           if (uChanged) syncUserToCloud(u);
@@ -961,54 +1008,19 @@
       }
 
       function tickCycle(nowMs) {
-        let changed = false;
+        const vPack = buildSyncedVirtualEvents(nowMs);
+        const m90 = buildSynced90Events(nowMs);
+        state.events = vPack.events.concat(m90);
 
-        state.events.forEach(function(ev) {
-          if (ev.mode === "virtual" && !ev.settled) {
-            if (nowMs >= ev.startTime) {
-              const el = Math.floor((nowMs - ev.startTime) / 1000);
-              if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.homeScore = 1; changed = true;
-              }
-              if (el >= 28 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.awayScore = 1; changed = true;
-              }
-              if (el >= 40 && Math.random() < 0.14) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
-                changed = true;
-              }
-            }
-            if (nowMs >= ev.endTime) {
-              if (ev.homeScore === ev.awayScore && Math.random() < 0.55) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
-              }
-              ev.settled = true;
-              settleEvent(ev);
-              changed = true;
-            }
-          } else if (ev.mode === "real" && !ev.settled && FINISHED_STATUSES.includes(ev.statusShort)) {
-            ev.settled = true;
-            settleEvent(ev);
-            changed = true;
-          }
-        });
-
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        if (activeVirtuals.length === 0) {
-          state.virtualSetNumber = (state.virtualSetNumber || 0) + 1;
-          const nextSet = createVirtualSet(nowMs, state.virtualSetNumber);
-          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
-          changed = true;
-        }
+        settleFinishedEvents(nowMs);
 
         slip = slip.filter(function(s) {
           const ev = state.events.find(function(e) { return e.id === s.eventId; });
           if (!ev) return false;
-          if (ev.mode === "virtual") return !ev.settled && nowMs < ev.startTime;
-          return !FINISHED_STATUSES.includes(ev.statusShort);
+          return !isMatchBettingLocked(ev, nowMs);
         });
 
-        if (changed) saveState();
+        saveState();
       }
 
       function togglePick(ev, marketTitle, item) {
@@ -1097,19 +1109,19 @@
           if (nowMs < ev.startTime) {
             return { locked: false, finished: false, html: '<span class="badge virtual">VIRTUAL · INIZIO ' + formatClock((ev.startTime - nowMs) / 1000) + '</span>' };
           }
-          if (!ev.settled) {
+          if (nowMs < ev.endTime) {
             return { locked: true, finished: false, html: '<span class="badge live">IN CORSO · FINE ' + formatClock((ev.endTime - nowMs) / 1000) + '</span>' };
           }
           return { locked: true, finished: true, html: '<span class="badge ft">TERMINATA</span>' };
         }
-        if (FINISHED_STATUSES.includes(ev.statusShort)) {
-          return { locked: true, finished: true, html: '<span class="badge ft">' + ev.statusShort + '</span>' };
+        if (nowMs >= ev.endTime) {
+          return { locked: true, finished: true, html: '<span class="badge ft">FT</span>' };
         }
-        if (isMatchLiveNow(ev, nowMs)) {
-          const min = getCurrentMinute(ev, nowMs);
-          return { locked: false, finished: false, html: '<span class="badge live">LIVE ' + (ev.statusShort === "HT" ? "HT" : min + "'") + '</span>' };
+        if (nowMs >= ev.startTime) {
+          const min = getCurrentMinute90(ev, nowMs);
+          return { locked: false, finished: false, html: '<span class="badge live">LIVE ' + min + '\'</span>' };
         }
-        const dt = ev.startTime ? new Date(ev.startTime).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "NS";
+        const dt = new Date(ev.startTime).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
         return { locked: false, finished: false, html: '<span class="badge">' + dt + '</span>' };
       }
 
@@ -1119,12 +1131,12 @@
 
         return state.events.filter(function(ev) {
           if (activeTab === "virtual") {
-            if (ev.mode !== "virtual" || ev.settled) return false;
+            if (ev.mode !== "virtual") return false;
           } else {
-            if (ev.mode !== "real") return false;
+            if (ev.mode !== "real90") return false;
             const live = isMatchLiveNow(ev, nowMs);
             if (activeTab === "live" && !live) return false;
-            if (activeTab === "prematch" && (live || FINISHED_STATUSES.includes(ev.statusShort))) return false;
+            if (activeTab === "prematch" && (live || isMatchFinishedNow(ev, nowMs))) return false;
           }
           if (!q) return true;
           return (
@@ -1285,16 +1297,13 @@
         if (!user) return;
 
         const nowMs = Date.now();
-        ensureVirtualsPresent(nowMs);
-
         document.querySelectorAll(".side-btn").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
         });
 
-        const virtualCount = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; }).length;
-        const realCount = state.events.filter(function(e) { return e.mode === "real"; }).length;
+        const live90Count = state.events.filter(function(e) { return e.mode === "real90" && isMatchLiveNow(e, nowMs); }).length;
         document.getElementById("hourlyStat").textContent =
-          "Virtuali: " + virtualCount + "/10 (3m+1m) · Reali caricate: " + realCount;
+          "Virtuali (3m+1m): 10 · Partite 90' live ora: " + live90Count + " · Ora globale sincronizzata";
 
         const listView = document.getElementById("listView");
         const detailView = document.getElementById("matchDetailView");
@@ -1320,7 +1329,7 @@
 
         const matches = getFilteredMatches(nowMs);
         if (matches.length === 0) {
-          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna partita in questa sezione. Per le reali inserisci la chiave API-Football e premi "Carica Reali API", oppure apri "Virtuali (3m+1m)".</p></div>';
+          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna partita trovata con questo filtro.</p></div>';
           return;
         }
 
@@ -1367,7 +1376,6 @@
           document.getElementById("authBox").style.display = "none";
           document.getElementById("appBox").style.display = "block";
           document.getElementById("userLabel").textContent = user.username;
-          activeTab = "virtual";
           renderViews();
           updateSlipUI();
         }
@@ -1418,28 +1426,6 @@
         });
       });
 
-      document.getElementById("btnLoadFixtures").addEventListener("click", function() {
-        loadAllRealFixtures(false);
-      });
-
-      document.getElementById("btnLoadOdds").addEventListener("click", fetchRealOddsForFirstMatches);
-
-      document.getElementById("btnAutoLive").addEventListener("click", function() {
-        const b = document.getElementById("btnAutoLive");
-        if (autoLiveTimer) {
-          clearInterval(autoLiveTimer);
-          autoLiveTimer = null;
-          b.textContent = "Auto-Live: OFF";
-          showToast("Auto-Live disattivato");
-        } else {
-          autoLiveTimer = setInterval(function() {
-            loadAllRealFixtures(true);
-          }, 60000);
-          b.textContent = "Auto-Live: 60s";
-          showToast("Auto-Live attivo ogni 60s");
-        }
-      });
-
       document.getElementById("searchMatchInput").addEventListener("input", renderViews);
       document.getElementById("btnClearSlip").addEventListener("click", function() {
         slip = [];
@@ -1448,6 +1434,8 @@
       });
       document.getElementById("btnPlaceBet").addEventListener("click", placeBet);
       document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
+
+      initLogoSnow();
 
       setInterval(function() {
         tickCycle(Date.now());
