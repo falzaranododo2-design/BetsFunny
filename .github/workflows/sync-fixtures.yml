@@ -20,4 +20,4 @@ jobs:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           COMPETITIONS: "SA,CL,PL,PD,FL1,BL1,DED,PPL,ELC,WC"
           DATE_TO: "2027-07-31"
-        run: node scripts/sync-fixtures.mjs
+        run: node script/sync-fixtures.mjs
