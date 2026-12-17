@@ -218,9 +218,7 @@
       color: #ffffff;
       border-color: var(--blue);
     }
-    .side-btn:not(.active):hover {
-      background: var(--surface-2);
-    }
+    .side-btn:not(.active):hover { background: var(--surface-2); }
     .menu-toggle-btn { display: none; }
     @media (max-width: 780px) {
       .menu-toggle-btn { display: inline-flex; align-items: center; justify-content: center; }
@@ -370,6 +368,30 @@
     }
     .stat-mini strong { display: block; font-size: 0.95rem; color: var(--blue-dark); }
     .stat-mini span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .filter-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .filter-tab-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
     .pitch-3d-wrap {
       position: relative;
       width: 100%;
@@ -497,7 +519,7 @@
 
   <div class="container">
     <div class="xmas-ribbon">
-      <span>🎄 Speciale Natale 3D · Azioni in diretta</span>
+      <span>🎄 Speciale Natale 3D · Conference League nei Virtuali</span>
       <span>👑 Bonus Quota Regina + Doppio Colpo (+5%) · Max 2/match ✨</span>
     </div>
 
@@ -514,7 +536,7 @@
         <div class="row">
           <div>
             <div>Ciao, <strong id="userLabel"></strong> 🎅</div>
-            <div id="hourlyStat" class="muted">Migliori match · Virtuali: 3m+1m · Reali: 90m</div>
+            <div id="hourlyStat" class="muted">Virtuali Conference League (3m+1m) · Reali: 90m</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
           <div class="row" style="gap:6px;">
@@ -537,7 +559,7 @@
         <aside id="sidebarNav" class="sidebar">
           <div class="side-title">🎄 Sezioni</div>
           <button type="button" class="side-btn active" data-tab="top"><span>Migliori di Ora</span></button>
-          <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
+          <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (Conference)</span></button>
           <button type="button" class="side-btn" data-tab="live"><span>Live (90m)</span></button>
           <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match (90m)</span></button>
           <button type="button" class="side-btn" data-tab="recommended"><span>💡 Consigliate</span></button>
@@ -583,13 +605,28 @@
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
 
-      const STORAGE_KEY = "betforfun_state_v14";
+      const STORAGE_KEY = "betforfun_state_v15";
       const MAX_PICKS_PER_MATCH = 2;
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
       const REAL_MATCH_DURATION_SEC = 5400;
-      const VIRTUALS_PER_SET = 10;
       const TOTAL_REAL_MATCHES = 50;
+
+      // Partite reali di UEFA Conference League (17/12/2026) caricate nei Virtuali
+      const VIRTUAL_REAL_FIXTURES = [
+        { home: "Kauno Žalgiris", away: "Freiburg" },
+        { home: "Ajax", away: "Getafe" },
+        { home: "Atalanta", away: "Mjällby" },
+        { home: "Monaco", away: "Lincoln Red Imps" },
+        { home: "Midtjylland", away: "Hajduk Split" },
+        { home: "Gent", away: "Brann" },
+        { home: "Crvena zvezda", away: "Trabzonspor" },
+        { home: "Braga", away: "Egnatia" },
+        { home: "Jablonec", away: "Saburtalo" },
+        { home: "CSKA Sofia", away: "Thun" },
+        { home: "Borac Banja Luka", away: "Riga" },
+        { home: "Inter Club d'Escaldes", away: "Aarhus" }
+      ];
 
       const TEAMS = [
         "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
@@ -624,6 +661,7 @@
 
       let state = loadState();
       let activeTab = "top";
+      let historyFilter = "pending";
       let rankingSort = "balance";
       let selectedMatchId = null;
       let slip = [];
@@ -776,7 +814,6 @@
           candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
         }
 
-        // Raccogli opzioni ad alta probabilità (DC, Over 1.5, Casa/Ospite Over 0.5) ordinate dalla quota più bassa/sicura
         const safePool = [];
         candidates.forEach(function(ev) {
           const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
@@ -825,7 +862,6 @@
           }
         }
 
-        // Stima probabilità indicativa del pacchetto (base ~0.90 per selezione sicura, attenuata per multipla)
         const estProbPct = chosen.length === 0
           ? 0
           : Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100)));
@@ -914,15 +950,14 @@
         const out = [];
         const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
         const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
-        for (let i = 0; i < VIRTUALS_PER_SET; i++) {
-          const pair = pickPair(i + setNum);
+        VIRTUAL_REAL_FIXTURES.forEach(function(fx, i) {
           out.push({
             id: "v-" + setNum + "-" + nowMs + "-" + i,
             mode: "virtual",
             setNumber: setNum,
-            league: "Virtual #" + setNum + " · Match " + (i + 1) + "/10",
-            homeTeam: pair[0],
-            awayTeam: pair[1],
+            league: "Conference League Virtual #" + setNum + " · " + (i + 1) + "/" + VIRTUAL_REAL_FIXTURES.length,
+            homeTeam: fx.home,
+            awayTeam: fx.away,
             startTime: kickoffMs,
             bettingClosesAt: kickoffMs,
             endTime: endMs,
@@ -932,10 +967,10 @@
             htAway: 0,
             htCaptured: false,
             actionLog: [{ text: "Riscaldamento in campo nello Stadio 3D", type: "info" }],
-            markets: buildMarkets(pair[0], pair[1]),
+            markets: buildMarkets(fx.home, fx.away),
             settled: false
           });
-        }
+        });
         return out;
       }
 
@@ -1624,23 +1659,11 @@
         createGoal(10.8);
 
         const ball = new THREE.Mesh(
-          new THREE.SphereGeometry(0.32, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+          new THREE.SphereGeometry(0.36, 18, 18),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
         );
-        ball.position.set(0, 0.32, 0);
+        ball.position.set(0, 0.36, 0);
         scene.add(ball);
-
-        const players = [];
-        for (let i = 0; i < 6; i++) {
-          const isHome = i < 3;
-          const p = new THREE.Mesh(
-            new THREE.CapsuleGeometry(0.28, 0.65, 6, 8),
-            new THREE.MeshStandardMaterial({ color: isHome ? 0x2563eb : 0xdc2626 })
-          );
-          p.position.set(isHome ? -3.5 + i * 1.3 : 3.5 - (i - 3) * 1.3, 0.65, (i % 3 - 1) * 2.8);
-          scene.add(p);
-          players.push({ mesh: p, baseX: p.position.x, baseZ: p.position.z, phase: i * 1.2 });
-        }
 
         const snowCount = 90;
         const snowPositions = new Float32Array(snowCount * 3);
@@ -1697,18 +1720,13 @@
           }
           posAttr.needsUpdate = true;
 
-          players.forEach(function(pl) {
-            pl.mesh.position.x = pl.baseX + Math.sin(t * 1.4 + pl.phase) * 0.9;
-            pl.mesh.position.z = pl.baseZ + Math.cos(t * 1.1 + pl.phase) * 0.8;
-          });
-
           if (actionState.timer > 0) {
             actionState.timer -= 0.016;
             const prog = 1 - Math.max(0, actionState.timer / 2.6);
             const targetX = actionState.dir * (actionState.mode === "goal" ? 10.9 : 8.8);
             ball.position.x = THREE.MathUtils.lerp(0, targetX, prog);
             ball.position.z = Math.sin(prog * Math.PI) * 1.4 * actionState.dir;
-            ball.position.y = 0.32 + Math.sin(prog * Math.PI) * (actionState.mode === "goal" ? 1.8 : 1.1);
+            ball.position.y = 0.36 + Math.sin(prog * Math.PI) * (actionState.mode === "goal" ? 1.8 : 1.1);
 
             camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX * 0.45, 0.08);
             camera.position.z = THREE.MathUtils.lerp(camera.position.z, 11.5, 0.08);
@@ -1716,7 +1734,7 @@
           } else {
             ball.position.x = Math.sin(t * 0.8) * 3.8;
             ball.position.z = Math.cos(t * 1.1) * 2.2;
-            ball.position.y = 0.32;
+            ball.position.y = 0.36;
             camera.position.x = THREE.MathUtils.lerp(camera.position.x, 0, 0.05);
             camera.position.z = THREE.MathUtils.lerp(camera.position.z, 16.5, 0.05);
             camera.lookAt(0, 0, 0);
@@ -1803,10 +1821,10 @@
         card.className = "card";
         card.innerHTML =
           '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate (Alta Probabilità)</h3>' +
-          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali</strong> o da <strong>Reali</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>. Il generatore seleziona mercati ad alta probabilità (max 2 per partita).</p>' +
+          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali (Conference League)</strong> o da <strong>Reali</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>. Il generatore seleziona mercati ad alta probabilità (max 2 per partita).</p>' +
           '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Tipo di giocata</label>' +
           '<select id="recModeSelect">' +
-            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (3m+1m · prima del calcio d\'inizio)</option>' +
+            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (Conference League · 3m+1m)</option>' +
             '<option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte (Virtuali + Live + Pre-Match)</option>' +
             '<option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live (90m)</option>' +
             '<option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Match (90m)</option>' +
@@ -1892,12 +1910,39 @@
       }
 
       function renderHistoryView(area, user, now) {
-        if (!user.bets || user.bets.length === 0) {
-          area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina giocata finora.</p></div>';
+        area.innerHTML = "";
+        const tabsBar = document.createElement("div");
+        tabsBar.className = "filter-tabs";
+        [
+          { key: "pending", label: "Aperte" },
+          { key: "won", label: "Vinte" },
+          { key: "lost", label: "Perse" }
+        ].forEach(function(t) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-tab-btn" + (historyFilter === t.key ? " active" : "");
+          btn.textContent = t.label;
+          btn.addEventListener("click", function() { historyFilter = t.key; renderViews(); });
+          tabsBar.appendChild(btn);
+        });
+        area.appendChild(tabsBar);
+
+        const allBets = user.bets || [];
+        const filteredBets = allBets.filter(function(b) {
+          if (historyFilter === "won") return b.status === "won" || b.status === "cashed_out";
+          if (historyFilter === "lost") return b.status === "lost";
+          return b.status === "pending";
+        });
+
+        if (filteredBets.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "card";
+          empty.innerHTML = '<p class="muted" style="margin:0;">Nessuna schedina in questa sezione.</p>';
+          area.appendChild(empty);
           return;
         }
-        area.innerHTML = "";
-        user.bets.forEach(function(b) {
+
+        filteredBets.forEach(function(b) {
           const stBadge = b.status === "won" ? '<span class="badge won">VINTA</span>'
             : b.status === "lost" ? '<span class="badge lost">PERSA</span>'
             : b.status === "cashed_out" ? '<span class="badge won">CASH OUT (' + Number(b.cashOutAmount || 0).toFixed(2) + ' €)</span>'
@@ -2158,7 +2203,7 @@
         const now = Date.now();
 
         document.getElementById("hourlyStat").textContent =
-          "Virtual #" + setNum + ": " + activeVirtuals.length + "/10 (3m+1m) · Reali: " + activeRealCount.length + "/50";
+          "Virtual Conference #" + setNum + ": " + activeVirtuals.length + "/" + VIRTUAL_REAL_FIXTURES.length + " (3m+1m) · Reali: " + activeRealCount.length + "/50";
 
         const listView = document.getElementById("listView");
         const detailView = document.getElementById("matchDetailView");
