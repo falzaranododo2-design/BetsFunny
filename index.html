@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>BetForFun · Natale</title>
+  <title>BetForFun · Natale 3D</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #eef4ff;
@@ -21,7 +22,7 @@
       --danger: #b91c1c;
       --xmas-red: #dc2626;
       --xmas-green: #15803d;
-      --xmas-gold: #eab308;
+      --xmas-gold: #ca8a04;
       --border: #bfdbfe;
     }
     * { box-sizing: border-box; }
@@ -33,7 +34,7 @@
         radial-gradient(circle at 88% 12%, rgba(21, 128, 61, 0.09), transparent 30%),
         var(--bg);
       color: var(--text);
-      padding-bottom: 125px;
+      padding-bottom: 140px;
     }
     header {
       position: sticky;
@@ -154,7 +155,7 @@
       margin-top: 1px;
     }
     .container {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 14px;
     }
@@ -220,25 +221,12 @@
     .side-btn:not(.active):hover {
       background: var(--surface-2);
     }
-    .menu-toggle-btn {
-      display: none;
-    }
+    .menu-toggle-btn { display: none; }
     @media (max-width: 780px) {
-      .menu-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .app-layout {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        display: none;
-        position: static;
-      }
-      .sidebar.open-mobile {
-        display: block;
-      }
+      .menu-toggle-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; position: static; }
+      .sidebar.open-mobile { display: block; }
     }
     .card, .match-card, .market-section {
       background: var(--surface);
@@ -273,6 +261,7 @@
     .badge.won { background: #ccfbf1; color: var(--ok); }
     .badge.lost { background: #fee2e2; color: var(--danger); }
     .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.gold { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
     .teams { font-size: 1rem; font-weight: 800; margin: 10px 0 6px; color: var(--text); }
     .score-big {
       font-size: 1.25rem;
@@ -284,24 +273,9 @@
       border: 1px solid var(--border);
     }
     .open-page-link { font-size: 0.8rem; color: var(--blue); font-weight: 800; }
-    .odds-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .odds-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .market-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--blue-dark);
-      margin-bottom: 6px;
-    }
+    .odds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .odds-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .market-title { font-size: 0.9rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
     .odd-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -313,11 +287,7 @@
       font-weight: 700;
       font-size: 0.83rem;
     }
-    .odd-btn.selected {
-      background: var(--blue);
-      border-color: var(--blue-dark);
-      color: #ffffff;
-    }
+    .odd-btn.selected { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
     .odd-btn.selected .odd-val { color: #ffffff; }
     .odd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .odd-val { display: block; color: var(--blue); font-weight: 900; margin-top: 3px; }
@@ -328,18 +298,8 @@
       border: 1px solid var(--border);
       font-size: 0.95rem;
     }
-    input, textarea {
-      background: var(--surface-2);
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-    button.primary {
-      background: var(--blue);
-      color: #ffffff;
-      font-weight: 800;
-      border: none;
-      cursor: pointer;
-    }
+    input, textarea { background: var(--surface-2); color: var(--text); margin-bottom: 10px; }
+    button.primary { background: var(--blue); color: #ffffff; font-weight: 800; border: none; cursor: pointer; }
     button.secondary {
       background: var(--surface-2);
       color: var(--blue-dark);
@@ -350,11 +310,7 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
-    button.secondary.active-sort {
-      background: var(--blue);
-      color: #ffffff;
-      border-color: var(--blue-dark);
-    }
+    button.secondary.active-sort { background: var(--blue); color: #ffffff; border-color: var(--blue-dark); }
     button.cashout-btn {
       background: #0f766e;
       color: #ffffff;
@@ -365,11 +321,7 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
-    button.cashout-btn:disabled {
-      background: #cbd5e1;
-      color: #475569;
-      cursor: not-allowed;
-    }
+    button.cashout-btn:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
     .back-btn {
       background: var(--surface);
       color: var(--blue-dark);
@@ -403,6 +355,80 @@
       font-size: 0.82rem;
       margin-right: 8px;
     }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-mini strong { display: block; font-size: 0.95rem; color: var(--blue-dark); }
+    .stat-mini span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .pitch-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1220;
+      border: 2px solid var(--blue);
+      margin-top: 10px;
+    }
+    .pitch-overlay-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 4;
+    }
+    .pitch-goal-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(220, 38, 38, 0.15) 60%, transparent 80%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .ticker-box {
+      margin-top: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .ticker-row { padding: 3px 0; border-bottom: 1px dashed var(--border); }
+    .ticker-row:last-child { border-bottom: none; }
+    .challenge-item {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-top: 8px;
+    }
     .slip-bar {
       position: fixed;
       left: 0;
@@ -414,7 +440,7 @@
       z-index: 35;
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
     }
-    .slip-inner { max-width: 1040px; margin: 0 auto; }
+    .slip-inner { max-width: 1060px; margin: 0 auto; }
     .sel-item { padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.84rem; }
     .toast {
       position: fixed;
@@ -471,8 +497,8 @@
 
   <div class="container">
     <div class="xmas-ribbon">
-      <span>🎄 Speciale Natale BetForFun</span>
-      <span>Max 2 pronostici a partita · Buone feste! ✨</span>
+      <span>🎄 Speciale Natale 3D · Azioni in diretta</span>
+      <span>👑 Bonus Quota Regina + Doppio Colpo (+5%) · Max 2/match ✨</span>
     </div>
 
     <div id="authBox" class="card">
@@ -496,6 +522,7 @@
             <button class="secondary" id="btnLogout">Esci</button>
           </div>
         </div>
+        <div class="stats-strip" id="userStatsStrip"></div>
         <div id="backupBox" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
           <p class="muted" style="margin-top:0;">Salva o ripristina il tuo account quando cambi dispositivo o apri il link in Safari:</p>
           <textarea id="backupArea" rows="3" placeholder="Codice backup account..."></textarea>
@@ -513,6 +540,7 @@
           <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
           <button type="button" class="side-btn" data-tab="live"><span>Live (90m)</span></button>
           <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match (90m)</span></button>
+          <button type="button" class="side-btn" data-tab="challenges"><span>🎯 Sfide & Trofei</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
         </aside>
@@ -529,11 +557,18 @@
 
   <div id="slipBar" class="slip-bar" style="display:none;">
     <div class="slip-inner">
-      <div class="row" style="margin-bottom:8px;">
-        <div><strong id="slipCount">0</strong> selezioni (max 2/match) · Quota tot: <strong id="slipOdds">1.00</strong></div>
-        <button class="secondary" id="btnClearSlip">Svuota</button>
+      <div class="row" style="margin-bottom:6px;">
+        <div>
+          <strong id="slipCount">0</strong> sel. (max 2/match) · Base: <strong id="slipOddsBase">1.00</strong>
+          → Finale: <strong id="slipOdds" style="color:var(--xmas-red);">1.00</strong>
+          <span id="slipBonusBadge"></span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="secondary" id="btnAllIn">ALL-IN</button>
+          <button type="button" class="secondary" id="btnClearSlip">Svuota</button>
+        </div>
       </div>
-      <div id="slipList" style="max-height:115px;overflow:auto;margin-bottom:8px;"></div>
+      <div id="slipList" style="max-height:110px;overflow:auto;margin-bottom:8px;"></div>
       <div class="row" style="gap:8px;">
         <input id="stakeInput" type="number" min="1" step="1" value="50" style="margin:0;width:110px;" />
         <button class="primary" style="flex:1;" id="btnPlaceBet">Gioca · Vincita <span id="slipPayout">0.00</span> €</button>
@@ -556,15 +591,12 @@
       const TOTAL_REAL_MATCHES = 50;
 
       const TEAMS = [
-        "Napoli", "Inter", "Milan", "Juventus",
-        "Roma", "Lazio", "Atalanta", "Fiorentina",
-        "Bologna", "Torino", "Genoa", "Udinese",
-        "Cagliari", "Parma", "Lecce", "Empoli",
-        "Verona", "Como", "Monza", "Real Madrid",
-        "Barcellona", "Atletico Madrid", "Manchester City", "Arsenal",
-        "Liverpool", "Chelsea", "Manchester Utd", "Tottenham",
-        "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "PSG",
-        "Marsiglia", "Lione", "Ajax", "Porto"
+        "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
+        "Bologna", "Torino", "Genoa", "Udinese", "Cagliari", "Parma", "Lecce", "Empoli",
+        "Verona", "Como", "Monza", "Real Madrid", "Barcellona", "Atletico Madrid",
+        "Manchester City", "Arsenal", "Liverpool", "Chelsea", "Manchester Utd", "Tottenham",
+        "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "PSG", "Marsiglia", "Lione",
+        "Ajax", "Porto"
       ];
 
       const LEAGUES = [
@@ -595,6 +627,10 @@
       let selectedMatchId = null;
       let slip = [];
 
+      // Controller stadio 3D
+      let stadium3D = null;
+      let stadiumAnimId = null;
+
       function mountBrandSnow() {
         const box = document.getElementById("brandSnow");
         if (!box) return;
@@ -623,9 +659,7 @@
         });
       }
 
-      function rnd(min, max) {
-        return +(min + Math.random() * (max - min)).toFixed(2);
-      }
+      function rnd(min, max) { return +(min + Math.random() * (max - min)).toFixed(2); }
 
       function formatScaleLabel(amount) {
         const abs = Math.abs(Number(amount) || 0);
@@ -717,6 +751,62 @@
         };
       }
 
+      function computeSlipBonuses(selections) {
+        if (!selections || selections.length === 0) {
+          return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
+        }
+        let baseOdds = 1;
+        let maxOdd = 0;
+        let queenLabel = "";
+        const matchCounts = {};
+
+        selections.forEach(function(s) {
+          baseOdds *= s.odds;
+          if (s.odds > maxOdd) {
+            maxOdd = s.odds;
+            queenLabel = s.pickLabel;
+          }
+          matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1;
+        });
+
+        let queenBonusPct = 0;
+        if (maxOdd >= 7.0) queenBonusPct = 15;
+        else if (maxOdd >= 4.0) queenBonusPct = 10;
+        else if (maxOdd >= 2.5) queenBonusPct = 5;
+
+        const hasDoubleHit = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; });
+        const doubleHitBonusPct = hasDoubleHit ? 5 : 0;
+
+        const totalMult = (1 + queenBonusPct / 100) * (1 + doubleHitBonusPct / 100);
+        return {
+          baseOdds: +baseOdds.toFixed(2),
+          finalOdds: +(baseOdds * totalMult).toFixed(2),
+          queenBonusPct: queenBonusPct,
+          doubleHitBonusPct: doubleHitBonusPct,
+          queenLabel: queenLabel
+        };
+      }
+
+      function ensureUserStats(user) {
+        if (!user) return;
+        if (typeof user.streak !== "number") user.streak = 0;
+        if (typeof user.bestStreak !== "number") user.bestStreak = 0;
+        if (typeof user.bestOddsWon !== "number") user.bestOddsWon = 0;
+        if (typeof user.bestWinAmount !== "number") user.bestWinAmount = 0;
+        if (typeof user.challengePoints !== "number") user.challengePoints = 0;
+      }
+
+      function pushMatchEventLog(ev, text, type) {
+        if (!ev) return;
+        if (!Array.isArray(ev.actionLog)) ev.actionLog = [];
+        ev.actionLog.unshift({ text: text, type: type || "info", ts: Date.now() });
+        if (ev.actionLog.length > 10) ev.actionLog.pop();
+
+        if (selectedMatchId === ev.id && stadium3D) {
+          stadium3D.triggerAction(type || "attack", text);
+        }
+      }
+
       function pickPair(offset) {
         const i1 = (Math.floor(Math.random() * TEAMS.length) + (offset || 0)) % TEAMS.length;
         let i2 = (i1 + 1 + Math.floor(Math.random() * (TEAMS.length - 1))) % TEAMS.length;
@@ -756,6 +846,7 @@
             htHome: 0,
             htAway: 0,
             htCaptured: false,
+            actionLog: [{ text: "Riscaldamento in campo nello Stadio 3D", type: "info" }],
             markets: buildMarkets(pair[0], pair[1]),
             settled: false
           });
@@ -786,6 +877,7 @@
           htAway: a0,
           htCaptured: startOffsetSec < -2700,
           lastGoalCheckSec: 0,
+          actionLog: [{ text: mode === "live" ? "Partita in diretta dallo Stadio 3D!" : "In attesa del calcio d'inizio", type: "info" }],
           markets: buildMarkets(pair[0], pair[1]),
           settled: false
         };
@@ -793,12 +885,8 @@
 
       function createFiftyRealMatches(nowMs) {
         const arr = [];
-        for (let i = 0; i < 15; i++) {
-          arr.push(createRealMatch(nowMs, i, "live", -(240 + i * 280)));
-        }
-        for (let i = 0; i < 35; i++) {
-          arr.push(createRealMatch(nowMs, i + 15, "prematch", 90 + i * 150));
-        }
+        for (let i = 0; i < 15; i++) arr.push(createRealMatch(nowMs, i, "live", -(240 + i * 280)));
+        for (let i = 0; i < 35; i++) arr.push(createRealMatch(nowMs, i + 15, "prematch", 90 + i * 150));
         return arr;
       }
 
@@ -844,9 +932,7 @@
       }
 
       function saveState(s) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {}
       }
 
       function showToast(msg) {
@@ -854,14 +940,13 @@
         el.textContent = msg;
         el.style.display = "block";
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2400);
+        window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2600);
       }
 
-      function todayKey() {
-        return new Date().toISOString().slice(0, 10);
-      }
+      function todayKey() { return new Date().toISOString().slice(0, 10); }
 
       function applyDailyBonus(user) {
+        ensureUserStats(user);
         const t = todayKey();
         if (user.lastBonusDate !== t) {
           user.balance = +(user.balance + 1000).toFixed(2);
@@ -877,9 +962,7 @@
         return (user.bets || []).filter(function(b) { return b.status === "won"; }).length;
       }
 
-      function getUserTotalBetsCount(user) {
-        return (user.bets || []).length;
-      }
+      function getUserTotalBetsCount(user) { return (user.bets || []).length; }
 
       async function syncUserToCloud(user) {
         if (!supabaseClient || !user || cloudSyncing) return;
@@ -925,7 +1008,10 @@
         const p = document.getElementById("authPass").value;
         if (!u || !p) { showToast("Inserisci username e password"); return; }
         if (!state.users[u]) {
-          state.users[u] = { username: u, password: p, balance: 1000, lastBonusDate: todayKey(), bets: [] };
+          state.users[u] = {
+            username: u, password: p, balance: 1000, lastBonusDate: todayKey(), bets: [],
+            streak: 0, bestStreak: 0, bestOddsWon: 0, bestWinAmount: 0, challengePoints: 0
+          };
           showToast("Account creato! +1.000,00 €");
         } else if (state.users[u].password !== p) {
           showToast("Password errata");
@@ -941,6 +1027,7 @@
       }
 
       function logout() {
+        destroyStadium3D();
         state.currentUser = null;
         selectedMatchId = null;
         slip = [];
@@ -1029,6 +1116,7 @@
         const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
         Object.keys(state.users).forEach(function(uname) {
           const u = state.users[uname];
+          ensureUserStats(u);
           let userChanged = false;
           (u.bets || []).forEach(function(bet) {
             let touched = false;
@@ -1043,9 +1131,15 @@
               userChanged = true;
               if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
                 bet.status = "lost";
+                u.streak = 0;
               } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
                 bet.status = "won";
                 u.balance = +(u.balance + bet.payout).toFixed(2);
+                u.streak = (u.streak || 0) + 1;
+                if (u.streak > u.bestStreak) u.bestStreak = u.streak;
+                if (bet.totalOdds > u.bestOddsWon) u.bestOddsWon = bet.totalOdds;
+                if (bet.payout > u.bestWinAmount) u.bestWinAmount = bet.payout;
+                u.challengePoints = (u.challengePoints || 0) + (bet.totalOdds >= 5 ? 30 : 10);
               }
             }
           });
@@ -1067,34 +1161,22 @@
         }
         const sels = bet.selections || [];
         if (sels.length === 0) return { available: false, amount: 0, reason: "Nessuna selezione" };
-
         let factor = 0.72;
         let allPassing = true;
-
         sels.forEach(function(s) {
           const ev = state.events.find(function(e) { return e.id === s.eventId; });
           if (!ev || ev.settled) {
-            if (s.outcome === "lost") {
-              allPassing = false;
-              factor *= 0.1;
-            } else if (s.outcome === "won") {
-              factor *= 1.05;
-            }
+            if (s.outcome === "lost") { allPassing = false; factor *= 0.1; }
+            else if (s.outcome === "won") { factor *= 1.05; }
             return;
           }
           const passing = evaluateCode(ev, s.pick);
           if (!passing) allPassing = false;
           const progress = Math.max(0, Math.min(1, (now - ev.startTime) / Math.max(1, ev.endTime - ev.startTime)));
-          if (passing) {
-            factor *= (0.85 + progress * 0.45);
-          } else {
-            factor *= (0.55 - progress * 0.35);
-          }
+          factor *= passing ? (0.85 + progress * 0.45) : (0.55 - progress * 0.35);
         });
-
         const maxAllowed = +(bet.payout * 0.92).toFixed(2);
-        const rawVal = bet.stake * Math.max(0.1, factor);
-        const amount = +Math.min(maxAllowed, Math.max(1, rawVal)).toFixed(2);
+        const amount = +Math.min(maxAllowed, Math.max(1, bet.stake * Math.max(0.1, factor))).toFixed(2);
         return {
           available: amount > 0 && (allPassing || amount >= bet.stake * 0.15),
           amount: amount,
@@ -1108,10 +1190,7 @@
         const bet = (user.bets || []).find(function(b) { return b.id === betId; });
         if (!bet || bet.status !== "pending") return;
         const info = computeCashOutValue(bet, Date.now());
-        if (!info.available) {
-          showToast(info.reason || "Cash out non disponibile");
-          return;
-        }
+        if (!info.available) { showToast(info.reason || "Cash out non disponibile"); return; }
         bet.status = "cashed_out";
         bet.cashOutAmount = info.amount;
         user.balance = +(user.balance + info.amount).toFixed(2);
@@ -1129,9 +1208,7 @@
           if (!ev || ev.mode !== "virtual") return true;
           return !ev.settled && now < ev.startTime;
         });
-        if (slip.length < before) {
-          showToast("Partite virtuali iniziate: scommesse chiuse!");
-        }
+        if (slip.length < before) showToast("Partite virtuali iniziate: scommesse chiuse!");
       }
 
       function tickSimulation() {
@@ -1140,10 +1217,7 @@
         if (user) {
           const prev = user.balance;
           applyDailyBonus(user);
-          if (user.balance !== prev) {
-            saveState();
-            syncUserToCloud(user);
-          }
+          if (user.balance !== prev) { saveState(); syncUserToCloud(user); }
         }
 
         let changed = false;
@@ -1153,23 +1227,41 @@
             if (now >= ev.startTime) {
               const el = Math.floor((now - ev.startTime) / 1000);
               if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.homeScore = 1; changed = true;
+                ev.homeScore = 1;
+                pushMatchEventLog(ev, "⚽ GOOOL! " + ev.homeTeam + " sblocca la gara!", "goal_home");
+                changed = true;
               }
               if (el >= 28 && !ev.htCaptured) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; changed = true;
+                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true;
+                pushMatchEventLog(ev, "⏱ Fine 1° tempo: " + ev.homeScore + "-" + ev.awayScore, "info");
+                changed = true;
               }
               if (el >= 34 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.awayScore = 1; changed = true;
+                ev.awayScore = 1;
+                pushMatchEventLog(ev, "⚽ GOOOL! " + ev.awayTeam + " colpisce in contropiede!", "goal_away");
+                changed = true;
               }
               if (el >= 45 && Math.random() < 0.14) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
+                if (Math.random() < 0.5) {
+                  ev.homeScore += 1;
+                  pushMatchEventLog(ev, "⚽ GOOOL! Raddoppio/vantaggio di " + ev.homeTeam + "!", "goal_home");
+                } else {
+                  ev.awayScore += 1;
+                  pushMatchEventLog(ev, "⚽ GOOOL! Colpo di " + ev.awayTeam + "!", "goal_away");
+                }
                 changed = true;
               }
             }
             if (now >= ev.endTime) {
               if (!ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; }
               if (ev.homeScore === ev.awayScore && Math.random() < 0.55) {
-                if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1;
+                if (Math.random() < 0.5) {
+                  ev.homeScore += 1;
+                  pushMatchEventLog(ev, "⚽ GOOOL all'ultimo respiro: " + ev.homeTeam + "!", "goal_home");
+                } else {
+                  ev.awayScore += 1;
+                  pushMatchEventLog(ev, "⚽ GOOOL allo scadere: " + ev.awayTeam + "!", "goal_away");
+                }
               }
               ev.settled = true;
               settleEvent(ev);
@@ -1191,18 +1283,32 @@
         state.events.forEach(function(ev) {
           if ((ev.mode === "live" || ev.mode === "prematch") && !ev.settled) {
             if (now >= ev.startTime && ev.mode === "prematch") {
-              ev.mode = "live"; changed = true;
+              ev.mode = "live";
+              pushMatchEventLog(ev, "🏟 Calcio d'inizio! Partita LIVE nello Stadio 3D", "info");
+              changed = true;
             }
             if (now >= ev.startTime && now < ev.endTime) {
               const el = Math.floor((now - ev.startTime) / 1000);
+              const min = getRealMatchMinute(ev, now);
               if (!ev.htCaptured && el >= 2700) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; changed = true;
+                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true;
+                pushMatchEventLog(ev, "45' · Intervallo (" + ev.homeScore + "-" + ev.awayScore + ")", "info");
+                changed = true;
               }
               if (el - (ev.lastGoalCheckSec || 0) >= 60) {
                 ev.lastGoalCheckSec = el;
-                if (Math.random() < 0.08) {
-                  if (Math.random() < 0.52) ev.homeScore += 1; else ev.awayScore += 1;
+                const r = Math.random();
+                if (r < 0.08) {
+                  if (Math.random() < 0.52) {
+                    ev.homeScore += 1;
+                    pushMatchEventLog(ev, min + "' ⚽ GOOOL! " + ev.homeTeam + " segna!", "goal_home");
+                  } else {
+                    ev.awayScore += 1;
+                    pushMatchEventLog(ev, min + "' ⚽ GOOOL! " + ev.awayTeam + " segna!", "goal_away");
+                  }
                   changed = true;
+                } else if (r < 0.16) {
+                  pushMatchEventLog(ev, min + "' 🧤 Tiro pericoloso! Grande parata del portiere", "save");
                 }
               }
             }
@@ -1220,7 +1326,17 @@
 
         if (getUser()) {
           renderHeader();
-          renderViews();
+          if (!selectedMatchId) {
+            renderViews();
+          } else {
+            const ev = state.events.find(function(e) { return e.id === selectedMatchId; });
+            if (ev) {
+              const sc = document.getElementById("detailScoreBig");
+              if (sc) sc.textContent = ev.homeScore + " - " + ev.awayScore;
+              const tk = document.getElementById("detailTickerBox");
+              if (tk) renderTickerRows(tk, ev);
+            }
+          }
           updateSlipUI();
         }
       }
@@ -1228,14 +1344,9 @@
       function togglePick(ev, marketTitle, item) {
         if (!ev || ev.settled) return;
         const now = Date.now();
-        if (ev.mode === "virtual" && now >= ev.startTime) {
-          showToast("Partita iniziata: scommesse chiuse!");
-          return;
-        }
-        if (now >= ev.bettingClosesAt) {
-          showToast("Scommesse chiuse per questo evento");
-          return;
-        }
+        if (ev.mode === "virtual" && now >= ev.startTime) { showToast("Partita iniziata: scommesse chiuse!"); return; }
+        if (now >= ev.bettingClosesAt) { showToast("Scommesse chiuse per questo evento"); return; }
+
         const idx = slip.findIndex(function(s) { return s.eventId === ev.id && s.pick === item.code; });
         if (idx >= 0) {
           slip.splice(idx, 1);
@@ -1292,14 +1403,17 @@
           showToast("Importo non valido o saldo insufficiente");
           return;
         }
-        const totalOdds = +slip.reduce(function(acc, s) { return acc * s.odds; }, 1).toFixed(2);
-        const payout = +(stake * totalOdds).toFixed(2);
+        const bonusInfo = computeSlipBonuses(slip);
+        const payout = +(stake * bonusInfo.finalOdds).toFixed(2);
         user.balance = +(user.balance - stake).toFixed(2);
         user.bets.unshift({
           id: "bet-" + Date.now(),
           createdAt: new Date().toLocaleString("it-IT"),
           stake: stake,
-          totalOdds: totalOdds,
+          baseOdds: bonusInfo.baseOdds,
+          totalOdds: bonusInfo.finalOdds,
+          queenBonusPct: bonusInfo.queenBonusPct,
+          doubleHitBonusPct: bonusInfo.doubleHitBonusPct,
           payout: payout,
           status: "pending",
           selections: slip.map(function(s) { return Object.assign({}, s); })
@@ -1307,7 +1421,7 @@
         slip = [];
         saveState();
         syncUserToCloud(user);
-        showToast("Schedina giocata!");
+        showToast("Schedina giocata! Quota finale " + bonusInfo.finalOdds.toFixed(2));
         renderAll();
       }
 
@@ -1316,13 +1430,238 @@
         const user = getUser();
         if (!user || slip.length === 0) { bar.style.display = "none"; return; }
         bar.style.display = "block";
-        const totalOdds = +slip.reduce(function(acc, s) { return acc * s.odds; }, 1).toFixed(2);
+        const bonusInfo = computeSlipBonuses(slip);
         const stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
         document.getElementById("slipCount").textContent = slip.length;
-        document.getElementById("slipOdds").textContent = totalOdds.toFixed(2);
-        document.getElementById("slipPayout").textContent = (stake * totalOdds).toFixed(2);
+        document.getElementById("slipOddsBase").textContent = bonusInfo.baseOdds.toFixed(2);
+        document.getElementById("slipOdds").textContent = bonusInfo.finalOdds.toFixed(2);
+        document.getElementById("slipPayout").textContent = (stake * bonusInfo.finalOdds).toFixed(2);
+
+        const parts = [];
+        if (bonusInfo.queenBonusPct > 0) parts.push("👑 Quota Regina +" + bonusInfo.queenBonusPct + "%");
+        if (bonusInfo.doubleHitBonusPct > 0) parts.push("⚡ Doppio Colpo +" + bonusInfo.doubleHitBonusPct + "%");
+        document.getElementById("slipBonusBadge").innerHTML = parts.length > 0
+          ? ' <span class="badge gold">' + parts.join(" · ") + '</span>'
+          : "";
+
         document.getElementById("slipList").innerHTML = slip.map(function(s) {
           return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong> <span class="muted">(' + s.marketLabel + ')</span></span><strong style="color:var(--blue);">Quota ' + s.odds.toFixed(2) + '</strong></div>';
+        }).join("");
+      }
+
+      function destroyStadium3D() {
+        if (stadiumAnimId) {
+          cancelAnimationFrame(stadiumAnimId);
+          stadiumAnimId = null;
+        }
+        if (stadium3D && stadium3D.renderer && stadium3D.renderer.domElement && stadium3D.renderer.domElement.parentNode) {
+          stadium3D.renderer.domElement.parentNode.removeChild(stadium3D.renderer.domElement);
+        }
+        stadium3D = null;
+      }
+
+      function initStadium3D(container, bannerEl, goalFlashEl) {
+        destroyStadium3D();
+        if (typeof THREE === "undefined" || !container) {
+          bannerEl.textContent = "Stadio 3D non disponibile offline";
+          return;
+        }
+
+        const width = container.clientWidth || 320;
+        const height = container.clientHeight || 250;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1629);
+        scene.fog = new THREE.Fog(0x0b1629, 24, 52);
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 11.5, 16.5);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.insertBefore(renderer.domElement, container.firstChild);
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+        scene.add(ambient);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        dirLight.position.set(8, 16, 10);
+        scene.add(dirLight);
+
+        // Campo da calcio 3D
+        const fieldGeo = new THREE.PlaneGeometry(22, 13);
+        const fieldMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
+        const field = new THREE.Mesh(fieldGeo, fieldMat);
+        field.rotation.x = -Math.PI / 2;
+        scene.add(field);
+
+        // Strisce prato
+        for (let i = -4; i <= 4; i += 2) {
+          const stripe = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.1, 13),
+            new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.95 })
+          );
+          stripe.rotation.x = -Math.PI / 2;
+          stripe.position.set(i * 2.1, 0.01, 0);
+          scene.add(stripe);
+        }
+
+        // Linee del campo
+        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const midLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 12.6), lineMat);
+        midLine.rotation.x = -Math.PI / 2;
+        midLine.position.y = 0.02;
+        scene.add(midLine);
+
+        const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.84, 32), lineMat);
+        centerRing.rotation.x = -Math.PI / 2;
+        centerRing.position.y = 0.02;
+        scene.add(centerRing);
+
+        // Porte 3D
+        function createGoal(xPos) {
+          const g = new THREE.Group();
+          const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+          const leftPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 8), postMat);
+          leftPost.position.set(0, 1.1, -2.0);
+          const rightPost = leftPost.clone();
+          rightPost.position.z = 2.0;
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.1, 8), postMat);
+          bar.rotation.x = Math.PI / 2;
+          bar.position.set(0, 2.2, 0);
+          const net = new THREE.Mesh(
+            new THREE.BoxGeometry(0.9, 2.1, 4.0),
+            new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.45 })
+          );
+          net.position.set(xPos > 0 ? 0.45 : -0.45, 1.05, 0);
+          g.add(leftPost, rightPost, bar, net);
+          g.position.x = xPos;
+          scene.add(g);
+        }
+        createGoal(-10.8);
+        createGoal(10.8);
+
+        // Pallone
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+        );
+        ball.position.set(0, 0.32, 0);
+        scene.add(ball);
+
+        // Giocatori stilizzati (Casa Blu, Ospite Rosso)
+        const players = [];
+        for (let i = 0; i < 6; i++) {
+          const isHome = i < 3;
+          const p = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.28, 0.65, 6, 8),
+            new THREE.MeshStandardMaterial({ color: isHome ? 0x2563eb : 0xdc2626 })
+          );
+          p.position.set(isHome ? -3.5 + i * 1.3 : 3.5 - (i - 3) * 1.3, 0.65, (i % 3 - 1) * 2.8);
+          scene.add(p);
+          players.push({ mesh: p, baseX: p.position.x, baseZ: p.position.z, phase: i * 1.2 });
+        }
+
+        // Neve 3D natalizia sullo stadio
+        const snowCount = 90;
+        const snowPositions = new Float32Array(snowCount * 3);
+        for (let i = 0; i < snowCount; i++) {
+          snowPositions[i * 3] = (Math.random() - 0.5) * 26;
+          snowPositions[i * 3 + 1] = Math.random() * 12;
+          snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 16;
+        }
+        const snowGeo = new THREE.BufferGeometry();
+        snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+        const snowPoints = new THREE.Points(
+          snowGeo,
+          new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0.85 })
+        );
+        scene.add(snowPoints);
+
+        let actionState = { mode: "idle", timer: 0, dir: 1, bannerText: "Stadio 3D Live · Neve in campo" };
+
+        function triggerAction(type, label) {
+          actionState.timer = 2.6;
+          actionState.bannerText = label || "Azione pericolosa!";
+          if (type === "goal_home") {
+            actionState.mode = "goal";
+            actionState.dir = 1;
+            goalFlashEl.style.display = "flex";
+            goalFlashEl.textContent = "⚽ GOOOL!";
+            setTimeout(function() { goalFlashEl.style.display = "none"; }, 1800);
+          } else if (type === "goal_away") {
+            actionState.mode = "goal";
+            actionState.dir = -1;
+            goalFlashEl.style.display = "flex";
+            goalFlashEl.textContent = "⚽ GOOOL!";
+            setTimeout(function() { goalFlashEl.style.display = "none"; }, 1800);
+          } else if (type === "save") {
+            actionState.mode = "save";
+            actionState.dir = Math.random() < 0.5 ? 1 : -1;
+          } else {
+            actionState.mode = "attack";
+            actionState.dir = Math.random() < 0.5 ? 1 : -1;
+          }
+          bannerEl.textContent = actionState.bannerText;
+        }
+
+        let t = 0;
+        function animate() {
+          stadiumAnimId = requestAnimationFrame(animate);
+          t += 0.016;
+
+          // Movimento neve 3D
+          const posAttr = snowPoints.geometry.attributes.position;
+          for (let i = 0; i < snowCount; i++) {
+            let y = posAttr.getY(i) - 0.04;
+            if (y < 0) y = 11.5;
+            posAttr.setY(i, y);
+          }
+          posAttr.needsUpdate = true;
+
+          // Movimento giocatori
+          players.forEach(function(pl) {
+            pl.mesh.position.x = pl.baseX + Math.sin(t * 1.4 + pl.phase) * 0.9;
+            pl.mesh.position.z = pl.baseZ + Math.cos(t * 1.1 + pl.phase) * 0.8;
+          });
+
+          if (actionState.timer > 0) {
+            actionState.timer -= 0.016;
+            const prog = 1 - Math.max(0, actionState.timer / 2.6);
+            const targetX = actionState.dir * (actionState.mode === "goal" ? 10.9 : 8.8);
+            ball.position.x = THREE.MathUtils.lerp(0, targetX, prog);
+            ball.position.z = Math.sin(prog * Math.PI) * 1.4 * actionState.dir;
+            ball.position.y = 0.32 + Math.sin(prog * Math.PI) * (actionState.mode === "goal" ? 1.8 : 1.1);
+
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX * 0.45, 0.08);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, 11.5, 0.08);
+            camera.lookAt(ball.position.x * 0.6, 0.5, 0);
+          } else {
+            ball.position.x = Math.sin(t * 0.8) * 3.8;
+            ball.position.z = Math.cos(t * 1.1) * 2.2;
+            ball.position.y = 0.32;
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, 0, 0.05);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, 16.5, 0.05);
+            camera.lookAt(0, 0, 0);
+            bannerEl.textContent = "Stadio 3D Live · Neve natalizia attiva";
+          }
+
+          renderer.render(scene, camera);
+        }
+        animate();
+
+        stadium3D = { renderer: renderer, triggerAction: triggerAction };
+      }
+
+      function renderTickerRows(box, ev) {
+        const logs = ev.actionLog || [];
+        if (logs.length === 0) {
+          box.innerHTML = '<div class="muted">Nessuna azione registrata.</div>';
+          return;
+        }
+        box.innerHTML = logs.map(function(l) {
+          return '<div class="ticker-row">' + l.text + '</div>';
         }).join("");
       }
 
@@ -1347,15 +1686,13 @@
             const toKickoff = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
             return {
               locked: false,
-              html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · INIZIO ' + formatClock(toKickoff) + '</span> ' +
-                    '<span class="badge">PUNTATE APERTE</span>'
+              html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · INIZIO ' + formatClock(toKickoff) + '</span> <span class="badge">PUNTATE APERTE</span>'
             };
           } else {
             const remPlay = Math.max(0, Math.ceil((ev.endTime - now) / 1000));
             return {
               locked: true,
-              html: '<span class="badge live">IN CORSO · FINE ' + formatClock(remPlay) + '</span> ' +
-                    '<span class="badge lost">CHIUSE</span>'
+              html: '<span class="badge live">IN CORSO · FINE ' + formatClock(remPlay) + '</span> <span class="badge lost">CHIUSE</span>'
             };
           }
         }
@@ -1365,21 +1702,15 @@
           const locked = now >= ev.bettingClosesAt;
           return {
             locked: locked,
-            html: '<span class="badge live">LIVE ' + min + '\' · FINE ' + formatClock(rem) + '</span> ' +
-              (locked ? '<span class="badge lost">CHIUSE</span>' : '')
+            html: '<span class="badge live">LIVE ' + min + '\' · FINE ' + formatClock(rem) + '</span> ' + (locked ? '<span class="badge lost">CHIUSE</span>' : '')
           };
         }
         const startsIn = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-        return {
-          locked: false,
-          html: '<span class="badge">90M · INIZIO ' + formatClock(startsIn) + '</span>'
-        };
+        return { locked: false, html: '<span class="badge">90M · INIZIO ' + formatClock(startsIn) + '</span>' };
       }
 
       function getTopMatchesNow(now) {
-        const realPool = state.events.filter(function(e) {
-          return (e.mode === "live" || e.mode === "prematch") && !e.settled;
-        });
+        const realPool = state.events.filter(function(e) { return (e.mode === "live" || e.mode === "prematch") && !e.settled; });
         realPool.sort(function(a, b) {
           const aLive = a.mode === "live" ? 0 : 1;
           const bLive = b.mode === "live" ? 0 : 1;
@@ -1391,12 +1722,26 @@
         return realPool.slice(0, 6);
       }
 
+      function renderChallengesView(area, user) {
+        ensureUserStats(user);
+        const totalWins = getUserWinsCount(user);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide di Natale & Trofei</h3>' +
+          '<p class="muted" style="margin-top:0;">Completa le missioni per accumulare Punti Sfida e medaglie anche quando hai già un saldo enorme!</p>' +
+          '<div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong><div class="muted">Vinci una schedina con quota finale ≥ 5.00</div></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + (user.bestOddsWon >= 5 ? "COMPLETATA" : "IN CORSO") + '</span></div>' +
+          '<div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong><div class="muted">Arriva a una striscia di almeno 3 vittorie consecutive</div></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div>' +
+          '<div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong><div class="muted">Centra almeno 5 schedine vincenti totali</div></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>' +
+          '<div class="challenge-item row"><div><strong>⚡ Record Personale Vincita</strong><div class="muted">Vincita singola più alta registrata</div></div><span class="badge gold">' + Number(user.bestWinAmount || 0).toFixed(2) + ' €</span></div>';
+        area.appendChild(card);
+      }
+
       function renderHistoryView(area, user, now) {
         if (!user.bets || user.bets.length === 0) {
           area.innerHTML = '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina giocata finora.</p></div>';
           return;
         }
-
         area.innerHTML = "";
         user.bets.forEach(function(b) {
           const stBadge = b.status === "won" ? '<span class="badge won">VINTA</span>'
@@ -1405,13 +1750,15 @@
             : '<span class="badge pending">IN CORSO</span>';
 
           const coInfo = b.status === "pending" ? computeCashOutValue(b, now) : { available: false, amount: 0, reason: "" };
+          const bonusBadges = [];
+          if (b.queenBonusPct > 0) bonusBadges.push("👑 +" + b.queenBonusPct + "%");
+          if (b.doubleHitBonusPct > 0) bonusBadges.push("⚡ +" + b.doubleHitBonusPct + "%");
 
           const rows = (b.selections || []).map(function(s) {
             const liveEv = state.events.find(function(e) { return e.id === s.eventId; });
             let scoreInfo = "";
             let timingInfo = "";
             let outBadge = '<span class="badge pending">IN CORSO</span>';
-
             if (s.outcome === "won") {
               outBadge = '<span class="badge won">VINTA</span>';
               if (s.finalScore) scoreInfo = " (" + s.finalScore + ")";
@@ -1423,35 +1770,24 @@
               if (liveEv.mode === "virtual") {
                 if (now < liveEv.startTime) {
                   timingInfo = " · Inizia tra " + formatClock(Math.max(0, Math.ceil((liveEv.startTime - now) / 1000)));
-                  outBadge = '<span class="badge pending">VIRTUAL · NO CASH OUT</span>';
+                  outBadge = '<span class="badge pending">VIRTUAL</span>';
                 } else {
                   scoreInfo = " · Live " + curScore;
-                  timingInfo = " · Fine " + formatClock(Math.max(0, Math.ceil((liveEv.endTime - now) / 1000)));
-                  outBadge = evaluateCode(liveEv, s.pick)
-                    ? '<span class="badge won">IN CORSO · PRESO ORA</span>'
-                    : '<span class="badge lost">IN CORSO · NO ORA</span>';
+                  outBadge = evaluateCode(liveEv, s.pick) ? '<span class="badge won">PRESO ORA</span>' : '<span class="badge lost">NO ORA</span>';
                 }
               } else if (liveEv.mode === "live") {
                 scoreInfo = " · Live " + curScore;
                 timingInfo = " · " + getRealMatchMinute(liveEv, now) + "'";
-                outBadge = evaluateCode(liveEv, s.pick)
-                  ? '<span class="badge won">IN CORSO · PRESO ORA</span>'
-                  : '<span class="badge lost">IN CORSO · NO ORA</span>';
-              } else {
-                timingInfo = " · Pre-match " + formatClock(Math.max(0, Math.ceil((liveEv.startTime - now) / 1000)));
-                outBadge = '<span class="badge pending">IN ATTESA</span>';
+                outBadge = evaluateCode(liveEv, s.pick) ? '<span class="badge won">PRESO ORA</span>' : '<span class="badge lost">NO ORA</span>';
               }
-            } else if (s.finalScore) {
-              scoreInfo = " (" + s.finalScore + ")";
             }
-
             return '<div class="sel-item row"><div><div><strong>' + s.matchLabel + '</strong>' + scoreInfo + '<span class="muted">' + timingInfo + '</span></div><div class="muted">' + s.marketLabel + ' · ' + s.pickLabel + ' · Quota ' + s.odds.toFixed(2) + '</div></div>' + outBadge + '</div>';
           }).join("");
 
           const card = document.createElement("div");
           card.className = "card";
           card.innerHTML =
-            '<div class="row"><div><strong>Schedina</strong> · <span class="muted">' + b.createdAt + '</span></div>' + stBadge + '</div>' +
+            '<div class="row"><div><strong>Schedina</strong> · <span class="muted">' + b.createdAt + '</span> ' + (bonusBadges.length ? '<span class="badge gold">' + bonusBadges.join(" ") + '</span>' : '') + '</div>' + stBadge + '</div>' +
             '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + b.stake.toFixed(2) + ' €</strong> · Quota: <strong>' + b.totalOdds.toFixed(2) + '</strong> · Vincita: <strong>' + b.payout.toFixed(2) + ' €</strong></div>' +
             rows;
 
@@ -1461,21 +1797,15 @@
             foot.style.marginTop = "10px";
             foot.style.paddingTop = "10px";
             foot.style.borderTop = "1px solid var(--border)";
-
             const coBtn = document.createElement("button");
             coBtn.type = "button";
             coBtn.className = "cashout-btn";
             coBtn.disabled = !coInfo.available;
-            coBtn.textContent = coInfo.available
-              ? "Cash Out · Incassa " + coInfo.amount.toFixed(2) + " €"
-              : "Cash Out non disponibile (" + coInfo.reason + ")";
-            coBtn.addEventListener("click", function() {
-              executeCashOut(b.id);
-            });
+            coBtn.textContent = coInfo.available ? "Cash Out · Incassa " + coInfo.amount.toFixed(2) + " €" : "Cash Out non disponibile (" + coInfo.reason + ")";
+            coBtn.addEventListener("click", function() { executeCashOut(b.id); });
             foot.appendChild(coBtn);
             card.appendChild(foot);
           }
-
           area.appendChild(card);
         });
       }
@@ -1483,90 +1813,47 @@
       function getCombinedLeaderboardUsers() {
         const map = {};
         cloudLeaderboard.forEach(function(item) {
-          map[item.username] = {
-            username: item.username,
-            balance: Number(item.balance) || 0,
-            wins: Number(item.wins) || 0,
-            totalBets: Number(item.totalBets) || 0
-          };
+          map[item.username] = { username: item.username, balance: Number(item.balance) || 0, wins: Number(item.wins) || 0, totalBets: Number(item.totalBets) || 0 };
         });
         Object.keys(state.users).forEach(function(uname) {
           const u = state.users[uname];
-          map[u.username] = {
-            username: u.username,
-            balance: typeof u.balance === "number" ? u.balance : 0,
-            wins: getUserWinsCount(u),
-            totalBets: getUserTotalBetsCount(u)
-          };
+          map[u.username] = { username: u.username, balance: typeof u.balance === "number" ? u.balance : 0, wins: getUserWinsCount(u), totalBets: getUserTotalBetsCount(u) };
         });
         return Object.keys(map).map(function(k) { return map[k]; });
       }
 
       function renderRankingView(area, currentUser) {
         const usersList = getCombinedLeaderboardUsers();
-
         usersList.sort(function(a, b) {
-          if (rankingSort === "wins") {
-            if (b.wins !== a.wins) return b.wins - a.wins;
-            return b.balance - a.balance;
-          }
-          if (b.balance !== a.balance) return b.balance - a.balance;
-          return b.wins - a.wins;
+          if (rankingSort === "wins") return (b.wins - a.wins) || (b.balance - a.balance);
+          return (b.balance - a.balance) || (b.wins - a.wins);
         });
 
         const topCard = document.createElement("div");
         topCard.className = "card";
         topCard.innerHTML =
-          '<div class="row">' +
-            '<div><strong>🏆 Classifica Giocatori</strong><div class="muted">' +
-              (supabaseClient ? "Sincronizzata con database cloud · " : "Locale · ") +
-              (rankingSort === "wins" ? "più vittorie" : "più soldi") +
-            '</div></div>' +
-            '<div class="row" style="gap:6px;">' +
-              '<button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortByMoneyBtn">Più Soldi</button>' +
-              '<button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortByWinsBtn">Più Vittorie</button>' +
-            '</div>' +
-          '</div>';
+          '<div class="row"><div><strong>🏆 Classifica Giocatori</strong><div class="muted">' +
+          (supabaseClient ? "Sincronizzata cloud · " : "Locale · ") + (rankingSort === "wins" ? "più vittorie" : "più soldi") +
+          '</div></div><div class="row" style="gap:6px;">' +
+          '<button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortByMoneyBtn">Più Soldi</button>' +
+          '<button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortByWinsBtn">Più Vittorie</button>' +
+          '</div></div>';
 
-        if (usersList.length === 0) {
-          topCard.innerHTML += '<p class="muted" style="margin-bottom:0;">Nessun giocatore presente.</p>';
-          area.appendChild(topCard);
-        } else {
-          usersList.forEach(function(item, idx) {
-            const isMe = currentUser && item.username === currentUser.username;
-            const row = document.createElement("div");
-            row.className = "rank-row";
-            row.innerHTML =
-              '<div>' +
-                '<span class="rank-pos">#' + (idx + 1) + '</span>' +
-                '<strong>' + item.username + '</strong> ' +
-                (isMe ? '<span class="badge virtual">TU</span>' : '') +
-                '<div class="muted" style="margin-top:3px;">Schedine giocate: ' + item.totalBets + '</div>' +
-              '</div>' +
-              '<div style="text-align:right;">' +
-                '<div style="font-weight:900;color:var(--blue-dark);">' + formatMoneyCompact(item.balance) + '</div>' +
-                '<div class="scale-sub">' + formatScaleLabel(item.balance) + '</div>' +
-                '<div class="muted">Vittorie: <strong style="color:var(--text);">' + item.wins + '</strong></div>' +
-              '</div>';
-            topCard.appendChild(row);
-          });
-          area.appendChild(topCard);
-        }
+        usersList.forEach(function(item, idx) {
+          const isMe = currentUser && item.username === currentUser.username;
+          const row = document.createElement("div");
+          row.className = "rank-row";
+          row.innerHTML =
+            '<div><span class="rank-pos">#' + (idx + 1) + '</span><strong>' + item.username + '</strong> ' + (isMe ? '<span class="badge virtual">TU</span>' : '') + '<div class="muted">Schedine: ' + item.totalBets + '</div></div>' +
+            '<div style="text-align:right;"><div style="font-weight:900;color:var(--blue-dark);">' + formatMoneyCompact(item.balance) + '</div><div class="scale-sub">' + formatScaleLabel(item.balance) + '</div><div class="muted">Vittorie: <strong>' + item.wins + '</strong></div></div>';
+          topCard.appendChild(row);
+        });
+        area.appendChild(topCard);
 
-        const moneyBtn = document.getElementById("sortByMoneyBtn");
-        const winsBtn = document.getElementById("sortByWinsBtn");
-        if (moneyBtn) {
-          moneyBtn.addEventListener("click", function() {
-            rankingSort = "balance";
-            renderViews();
-          });
-        }
-        if (winsBtn) {
-          winsBtn.addEventListener("click", function() {
-            rankingSort = "wins";
-            renderViews();
-          });
-        }
+        const mb = document.getElementById("sortByMoneyBtn");
+        const wb = document.getElementById("sortByWinsBtn");
+        if (mb) mb.addEventListener("click", function() { rankingSort = "balance"; renderViews(); });
+        if (wb) wb.addEventListener("click", function() { rankingSort = "wins"; renderViews(); });
       }
 
       function renderDetailView(ev, now, setNum) {
@@ -1578,6 +1865,7 @@
         backBtn.className = "back-btn";
         backBtn.textContent = "← Torna alle partite";
         backBtn.addEventListener("click", function() {
+          destroyStadium3D();
           selectedMatchId = null;
           renderViews();
         });
@@ -1593,15 +1881,36 @@
           '<div class="row"><span class="muted">' + ev.league + '</span><div>' + info.html + '</div></div>' +
           '<div class="row" style="margin-top:12px;">' +
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.homeTeam + '</div>' +
-            '<div class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</div>' +
+            '<div class="score-big" id="detailScoreBig">' + ev.homeScore + ' - ' + ev.awayScore + '</div>' +
             '<div style="font-size:1.1rem;font-weight:800;">' + ev.awayTeam + '</div>' +
           '</div>' +
-          '<div class="muted" style="margin-top:8px;">' +
-            (info.locked
-              ? "Scommesse chiuse per questo match."
-              : "Pronostici selezionati su questa partita: <strong>" + pickedForMatch + "/" + MAX_PICKS_PER_MATCH + "</strong>") +
-          '</div>';
+          '<div class="pitch-3d-wrap" id="pitch3DWrap">' +
+            '<div class="pitch-overlay-banner" id="pitchBanner">Stadio 3D Live</div>' +
+            '<div class="pitch-goal-flash" id="pitchGoalFlash">⚽ GOOOL!</div>' +
+          '</div>' +
+          '<div class="row" style="margin-top:8px;gap:6px;">' +
+            '<button type="button" class="secondary" id="btnTestAttack">Simula Tiro</button>' +
+            '<button type="button" class="secondary" id="btnTestGoal">Simula Gol 3D</button>' +
+            '<span class="muted" style="margin-left:auto;">Pronostici: <strong>' + pickedForMatch + '/' + MAX_PICKS_PER_MATCH + '</strong></span>' +
+          '</div>' +
+          '<div class="ticker-box" id="detailTickerBox"></div>';
         detail.appendChild(headCard);
+
+        const tickerEl = document.getElementById("detailTickerBox");
+        renderTickerRows(tickerEl, ev);
+
+        initStadium3D(
+          document.getElementById("pitch3DWrap"),
+          document.getElementById("pitchBanner"),
+          document.getElementById("pitchGoalFlash")
+        );
+
+        document.getElementById("btnTestAttack").addEventListener("click", function() {
+          if (stadium3D) stadium3D.triggerAction("save", "🧤 Tiro potente! Parata spettacolare!");
+        });
+        document.getElementById("btnTestGoal").addEventListener("click", function() {
+          if (stadium3D) stadium3D.triggerAction("goal_home", "⚽ Azione 3D: GOOOL all'incrocio!");
+        });
 
         const groups = [
           { title: "Esito Finale (1X2)", cols: "odds-grid", items: m["1X2"] },
@@ -1627,12 +1936,9 @@
           t.className = "market-title";
           t.textContent = g.title;
           sec.appendChild(t);
-
           const grid = document.createElement("div");
           grid.className = g.cols;
-          (g.items || []).forEach(function(it) {
-            grid.appendChild(createOddButtonElement(ev, g.title, it, info.locked));
-          });
+          (g.items || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, g.title, it, info.locked)); });
           sec.appendChild(grid);
           detail.appendChild(sec);
         });
@@ -1644,13 +1950,10 @@
         if (dbEl) {
           dbEl.textContent = supabaseClient
             ? "Database cloud: connesso (classifica condivisa attiva)"
-            : "Database cloud: locale (incolla la chiave Supabase per altri dispositivi)";
+            : "Database cloud: locale";
         }
         document.getElementById("headerRight").innerHTML = user
-          ? '<div class="wallet-pill">' +
-              '<span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span>' +
-              '<span class="wallet-scale">' + formatScaleLabel(user.balance) + '</span>' +
-            '</div>'
+          ? '<div class="wallet-pill"><span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span><span class="wallet-scale">' + formatScaleLabel(user.balance) + '</span></div>'
           : '<span class="muted">1.000€ + 1.000€/gg</span>';
       }
 
@@ -1667,14 +1970,12 @@
           });
 
           card.innerHTML =
-            '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + info.html + '<span class="open-page-link">' + (info.locked ? 'Guarda match →' : 'Apri mercati →') + '</span></div></div>' +
+            '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + info.html + '<span class="open-page-link">Stadio 3D →</span></div></div>' +
             '<div class="teams row"><span>' + ev.homeTeam + '</span><span>' + ev.homeScore + ' - ' + ev.awayScore + '</span><span>' + ev.awayTeam + '</span></div>';
 
           const grid = document.createElement("div");
           grid.className = "odds-grid";
-          (m["1X2"] || []).forEach(function(it) {
-            grid.appendChild(createOddButtonElement(ev, "1X2", it, info.locked));
-          });
+          (m["1X2"] || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, "1X2", it, info.locked)); });
           card.appendChild(grid);
           area.appendChild(card);
         });
@@ -1683,6 +1984,15 @@
       function renderViews() {
         const user = getUser();
         if (!user) return;
+        ensureUserStats(user);
+
+        const strip = document.getElementById("userStatsStrip");
+        if (strip) {
+          strip.innerHTML =
+            '<div class="stat-mini"><strong>🔥 ' + (user.streak || 0) + '</strong><span>Streak attuale</span></div>' +
+            '<div class="stat-mini"><strong>👑 ' + Number(user.bestOddsWon || 0).toFixed(2) + '</strong><span>Record Quota</span></div>' +
+            '<div class="stat-mini"><strong>🎯 ' + (user.challengePoints || 0) + ' pt</strong><span>Punti Sfida</span></div>';
+        }
 
         document.querySelectorAll(".side-btn").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
@@ -1707,6 +2017,7 @@
             renderDetailView(ev, now, setNum);
             return;
           }
+          destroyStadium3D();
           selectedMatchId = null;
         }
 
@@ -1715,55 +2026,21 @@
         const area = document.getElementById("contentArea");
         area.innerHTML = "";
 
-        if (activeTab === "ranking") {
-          renderRankingView(area, user);
-          return;
-        }
-
-        if (activeTab === "history") {
-          renderHistoryView(area, user, now);
-          return;
-        }
+        if (activeTab === "challenges") { renderChallengesView(area, user); return; }
+        if (activeTab === "ranking") { renderRankingView(area, user); return; }
+        if (activeTab === "history") { renderHistoryView(area, user, now); return; }
 
         if (activeTab === "top") {
           const topList = getTopMatchesNow(now);
           const banner = document.createElement("div");
           banner.className = "card row";
-          banner.innerHTML =
-            '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Selezione in evidenza per la fascia oraria corrente · Max 2 pronostici a partita</div></div>' +
-            '<span class="badge virtual">TOP ' + topList.length + '</span>';
+          banner.innerHTML = '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Tocca una partita per aprire lo Stadio 3D con azioni live!</div></div><span class="badge virtual">TOP ' + topList.length + '</span>';
           area.appendChild(banner);
           renderMatchCardList(area, topList, now, setNum);
           return;
         }
 
-        const firstVirt = activeVirtuals[0];
-        const vStarted = firstVirt ? now >= firstVirt.startTime : false;
-        const vTimerClock = firstVirt
-          ? formatClock(Math.max(0, Math.ceil(((vStarted ? firstVirt.endTime : firstVirt.startTime) - now) / 1000)))
-          : "03:00";
-
         const filtered = state.events.filter(function(e) { return e.mode === activeTab && !e.settled; });
-
-        const summary = document.createElement("div");
-        summary.className = "card row";
-        summary.innerHTML =
-          '<div><strong>' +
-            (activeTab === "virtual"
-              ? (vStarted
-                  ? "Virtual #" + setNum + " — PARTITE IN CORSO (scommesse chiuse · fine tra " + vTimerClock + ")"
-                  : "Virtual #" + setNum + " — PUNTATE APERTE (inizio partite tra " + vTimerClock + ")")
-              : (activeTab === "live"
-                ? "Reali Live (90m) — " + filtered.length + " in campo su " + activeRealCount.length + "/50 reali"
-                : "Reali Pre-Match (90m) — " + filtered.length + " in attesa su " + activeRealCount.length + "/50 reali")) +
-          '</strong><div class="muted">' +
-            (activeTab === "virtual"
-              ? "I virtuali non hanno Cash Out · Max 2 pronostici a partita."
-              : "Clicca su una partita per aprire tutti i mercati · Max 2 pronostici a partita.") +
-          '</div></div>' +
-          '<span class="badge">' + filtered.length + ' match</span>';
-        area.appendChild(summary);
-
         renderMatchCardList(area, filtered, now, setNum);
       }
 
@@ -1784,6 +2061,7 @@
       }
 
       document.getElementById("brandLogo").addEventListener("click", function() {
+        destroyStadium3D();
         activeTab = "top";
         selectedMatchId = null;
         renderViews();
@@ -1801,16 +2079,21 @@
       });
       document.getElementById("btnExportBackup").addEventListener("click", function() { exportBackup(true); });
       document.getElementById("btnImportBackup").addEventListener("click", importBackup);
-      document.getElementById("btnClearSlip").addEventListener("click", function() {
-        slip = [];
-        renderViews();
-        updateSlipUI();
+      document.getElementById("btnClearSlip").addEventListener("click", function() { slip = []; renderViews(); updateSlipUI(); });
+      document.getElementById("btnAllIn").addEventListener("click", function() {
+        const u = getUser();
+        if (u && u.balance > 0) {
+          document.getElementById("stakeInput").value = Math.floor(u.balance);
+          updateSlipUI();
+          showToast("ALL-IN pronto! Conferma la giocata.");
+        }
       });
       document.getElementById("btnPlaceBet").addEventListener("click", placeBet);
       document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
 
       document.querySelectorAll(".side-btn").forEach(function(btn) {
         btn.addEventListener("click", function() {
+          destroyStadium3D();
           activeTab = btn.getAttribute("data-tab");
           selectedMatchId = null;
           document.getElementById("sidebarNav").classList.remove("open-mobile");
@@ -1822,9 +2105,7 @@
 
       try {
         renderAll();
-        fetchCloudLeaderboard().then(function() {
-          if (getUser()) renderViews();
-        });
+        fetchCloudLeaderboard().then(function() { if (getUser()) renderViews(); });
         setInterval(tickSimulation, 1000);
         setInterval(function() {
           fetchCloudLeaderboard().then(function() {
