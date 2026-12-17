@@ -2333,6 +2333,69 @@
       } catch (err) {
         document.body.innerHTML = '<div style="padding:20px;font-family:sans-serif;color:#0f172a;background:#eef4ff;min-height:100vh;"><h3>Errore avvio BetForFun</h3><p>' + (err && err.message ? err.message : err) + '</p></div>';
       }
+
+      /* === BLOCCO FEED SUPABASE (fixtures_feed) === */
+      const feedSection = document.createElement("section");
+      feedSection.id = "fixturesFeedMonitor";
+      feedSection.style.cssText = "max-width:1060px;margin:12px auto 0;padding:0 14px;";
+      feedSection.innerHTML =
+        '<div style="background:#ffffff;border:1px solid #bfdbfe;border-top:3px solid #15803d;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(30,58,138,0.05);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="color:#1e3a8a;font-size:0.9rem;">📡 Stato Feed Supabase (fixtures_feed)</strong>' +
+            '<button type="button" id="btnRefreshFixturesFeed" style="background:#f4f8ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Aggiorna ora</button>' +
+          '</div>' +
+          '<div id="fixturesFeedStatus" style="color:#475569;font-size:0.82rem;margin-top:6px;">Controllo tabella fixtures_feed...</div>' +
+          '<div id="fixturesFeedPreview" style="margin-top:8px;font-size:0.8rem;"></div>' +
+        '</div>';
+      document.body.appendChild(feedSection);
+
+      async function aggiornaRiepilogoFeed() {
+        const stEl = document.getElementById("fixturesFeedStatus");
+        const prevEl = document.getElementById("fixturesFeedPreview");
+        if (!stEl || !prevEl) return;
+
+        if (!supabaseClient) {
+          stEl.textContent = "Client Supabase non inizializzato.";
+          return;
+        }
+
+        try {
+          const { data, error } = await supabaseClient
+            .from(FIXTURES_TABLE)
+            .select("*")
+            .limit(5);
+
+          if (error) {
+            stEl.textContent = "Errore lettura fixtures_feed: " + error.message;
+            prevEl.innerHTML = "";
+            return;
+          }
+
+          const rows = Array.isArray(data) ? data : [];
+          stEl.textContent = "Connesso a fixtures_feed · Righe trovate (anteprima max 5): " + rows.length;
+          prevEl.innerHTML = rows.length === 0
+            ? '<div style="color:#475569;">Tabella vuota o nessuna riga visibile.</div>'
+            : rows.map(function(r) {
+                const casa = r.home_team || "Casa";
+                const ospite = r.away_team || "Trasferta";
+                const stato = r.status || "";
+                const gol = (r.home_score ?? 0) + "-" + (r.away_score ?? 0);
+                return '<div style="padding:6px 8px;margin-top:6px;border-radius:8px;background:#f4f8ff;border:1px solid #bfdbfe;"><strong>' + casa + ' vs ' + ospite + '</strong> · ' + gol + (stato ? ' <span style="color:#475569;">(' + stato + ')</span>' : '') + '</div>';
+              }).join("");
+        } catch (e) {
+          stEl.textContent = "Errore di rete su fixtures_feed.";
+        }
+      }
+
+      document.getElementById("btnRefreshFixturesFeed").addEventListener("click", function() {
+        fetchFixturesFromCloud(true).then(function() {
+          if (getUser()) renderViews();
+          aggiornaRiepilogoFeed();
+        });
+      });
+
+      aggiornaRiepilogoFeed();
+      setInterval(aggiornaRiepilogoFeed, 30000);
     })();
   </script>
 </body>
