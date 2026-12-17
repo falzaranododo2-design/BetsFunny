@@ -291,14 +291,14 @@
     .odd-btn.selected .odd-val { color: #ffffff; }
     .odd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .odd-val { display: block; color: var(--blue); font-weight: 900; margin-top: 3px; }
-    input, textarea, button.primary {
+    input, select, textarea, button.primary {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       font-size: 0.95rem;
     }
-    input, textarea { background: var(--surface-2); color: var(--text); margin-bottom: 10px; }
+    input, select, textarea { background: var(--surface-2); color: var(--text); margin-bottom: 10px; }
     button.primary { background: var(--blue); color: #ffffff; font-weight: 800; border: none; cursor: pointer; }
     button.secondary {
       background: var(--surface-2);
@@ -540,6 +540,7 @@
           <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (3m+1m)</span></button>
           <button type="button" class="side-btn" data-tab="live"><span>Live (90m)</span></button>
           <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match (90m)</span></button>
+          <button type="button" class="side-btn" data-tab="recommended"><span>💡 Consigliate</span></button>
           <button type="button" class="side-btn" data-tab="challenges"><span>🎯 Sfide & Trofei</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
@@ -627,7 +628,10 @@
       let selectedMatchId = null;
       let slip = [];
 
-      // Controller stadio 3D
+      let recSourceMode = "virtual";
+      let recTargetOdds = 5;
+      let lastGeneratedPreview = null;
+
       let stadium3D = null;
       let stadiumAnimId = null;
 
@@ -751,6 +755,88 @@
         };
       }
 
+      function isMatchOpenForBetting(ev, now) {
+        if (!ev || ev.settled) return false;
+        if (ev.mode === "virtual") return now < ev.startTime;
+        return now < ev.bettingClosesAt;
+      }
+
+      function generateRecommendedSlip(modeFilter, targetOddsRaw, now) {
+        const clampedTarget = Math.max(1, Math.min(500000, Number(targetOddsRaw) || 1));
+
+        let candidates = state.events.filter(function(ev) {
+          if (!isMatchOpenForBetting(ev, now)) return false;
+          if (modeFilter === "virtual") return ev.mode === "virtual";
+          if (modeFilter === "live") return ev.mode === "live";
+          if (modeFilter === "prematch") return ev.mode === "prematch";
+          return ev.mode === "live" || ev.mode === "prematch" || ev.mode === "virtual";
+        });
+
+        if (candidates.length === 0) {
+          candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
+        }
+
+        // Raccogli opzioni ad alta probabilità (DC, Over 1.5, Casa/Ospite Over 0.5) ordinate dalla quota più bassa/sicura
+        const safePool = [];
+        candidates.forEach(function(ev) {
+          const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
+          const groups = [
+            { title: "Doppia Chance", items: m.DC || [] },
+            { title: "Under / Over 1.5", items: (m.OU_15 || []).filter(function(x) { return x.code === "OVER_1.5"; }) },
+            { title: "Casa Under / Over 0.5", items: (m.HOME_OU_05 || []).filter(function(x) { return x.code === "H_OVER_0.5"; }) },
+            { title: "Ospite Under / Over 0.5", items: (m.AWAY_OU_05 || []).filter(function(x) { return x.code === "A_OVER_0.5"; }) }
+          ];
+          groups.forEach(function(g) {
+            g.items.forEach(function(it) {
+              if (it && it.odds >= 1.12 && it.odds <= 1.75) {
+                safePool.push({
+                  eventId: ev.id,
+                  mode: ev.mode,
+                  matchLabel: ev.homeTeam + " - " + ev.awayTeam,
+                  marketLabel: g.title,
+                  pick: it.code,
+                  pickLabel: it.label,
+                  odds: it.odds,
+                  outcome: "pending",
+                  finalScore: null
+                });
+              }
+            });
+          });
+        });
+
+        safePool.sort(function(a, b) { return a.odds - b.odds; });
+
+        const chosen = [];
+        const matchCounts = {};
+        let prod = 1;
+
+        for (let pass = 0; pass < 3 && prod < clampedTarget; pass++) {
+          for (let i = 0; i < safePool.length && prod < clampedTarget; i++) {
+            const cand = safePool[i];
+            const already = chosen.some(function(s) { return s.eventId === cand.eventId && s.pick === cand.pick; });
+            if (already) continue;
+            const cCount = matchCounts[cand.eventId] || 0;
+            if (cCount >= MAX_PICKS_PER_MATCH) continue;
+
+            chosen.push(Object.assign({}, cand));
+            matchCounts[cand.eventId] = cCount + 1;
+            prod *= cand.odds;
+          }
+        }
+
+        // Stima probabilità indicativa del pacchetto (base ~0.90 per selezione sicura, attenuata per multipla)
+        const estProbPct = chosen.length === 0
+          ? 0
+          : Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100)));
+
+        return {
+          targetOdds: clampedTarget,
+          selections: chosen,
+          estProbPct: estProbPct
+        };
+      }
+
       function computeSlipBonuses(selections) {
         if (!selections || selections.length === 0) {
           return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
@@ -801,7 +887,6 @@
         if (!Array.isArray(ev.actionLog)) ev.actionLog = [];
         ev.actionLog.unshift({ text: text, type: type || "info", ts: Date.now() });
         if (ev.actionLog.length > 10) ev.actionLog.pop();
-
         if (selectedMatchId === ev.id && stadium3D) {
           stadium3D.triggerAction(type || "attack", text);
         }
@@ -1326,9 +1411,9 @@
 
         if (getUser()) {
           renderHeader();
-          if (!selectedMatchId) {
+          if (!selectedMatchId && activeTab !== "recommended") {
             renderViews();
-          } else {
+          } else if (selectedMatchId) {
             const ev = state.events.find(function(e) { return e.id === selectedMatchId; });
             if (ev) {
               const sc = document.getElementById("detailScoreBig");
@@ -1489,14 +1574,12 @@
         dirLight.position.set(8, 16, 10);
         scene.add(dirLight);
 
-        // Campo da calcio 3D
         const fieldGeo = new THREE.PlaneGeometry(22, 13);
         const fieldMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
         const field = new THREE.Mesh(fieldGeo, fieldMat);
         field.rotation.x = -Math.PI / 2;
         scene.add(field);
 
-        // Strisce prato
         for (let i = -4; i <= 4; i += 2) {
           const stripe = new THREE.Mesh(
             new THREE.PlaneGeometry(2.1, 13),
@@ -1507,7 +1590,6 @@
           scene.add(stripe);
         }
 
-        // Linee del campo
         const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const midLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 12.6), lineMat);
         midLine.rotation.x = -Math.PI / 2;
@@ -1519,7 +1601,6 @@
         centerRing.position.y = 0.02;
         scene.add(centerRing);
 
-        // Porte 3D
         function createGoal(xPos) {
           const g = new THREE.Group();
           const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
@@ -1542,7 +1623,6 @@
         createGoal(-10.8);
         createGoal(10.8);
 
-        // Pallone
         const ball = new THREE.Mesh(
           new THREE.SphereGeometry(0.32, 16, 16),
           new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
@@ -1550,7 +1630,6 @@
         ball.position.set(0, 0.32, 0);
         scene.add(ball);
 
-        // Giocatori stilizzati (Casa Blu, Ospite Rosso)
         const players = [];
         for (let i = 0; i < 6; i++) {
           const isHome = i < 3;
@@ -1563,7 +1642,6 @@
           players.push({ mesh: p, baseX: p.position.x, baseZ: p.position.z, phase: i * 1.2 });
         }
 
-        // Neve 3D natalizia sullo stadio
         const snowCount = 90;
         const snowPositions = new Float32Array(snowCount * 3);
         for (let i = 0; i < snowCount; i++) {
@@ -1611,7 +1689,6 @@
           stadiumAnimId = requestAnimationFrame(animate);
           t += 0.016;
 
-          // Movimento neve 3D
           const posAttr = snowPoints.geometry.attributes.position;
           for (let i = 0; i < snowCount; i++) {
             let y = posAttr.getY(i) - 0.04;
@@ -1620,7 +1697,6 @@
           }
           posAttr.needsUpdate = true;
 
-          // Movimento giocatori
           players.forEach(function(pl) {
             pl.mesh.position.x = pl.baseX + Math.sin(t * 1.4 + pl.phase) * 0.9;
             pl.mesh.position.z = pl.baseZ + Math.cos(t * 1.1 + pl.phase) * 0.8;
@@ -1720,6 +1796,84 @@
           return Math.abs(aOdds - 2.15) - Math.abs(bOdds - 2.15);
         });
         return realPool.slice(0, 6);
+      }
+
+      function renderRecommendedView(area, now) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate (Alta Probabilità)</h3>' +
+          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali</strong> o da <strong>Reali</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>. Il generatore seleziona mercati ad alta probabilità (max 2 per partita).</p>' +
+          '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Tipo di giocata</label>' +
+          '<select id="recModeSelect">' +
+            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (3m+1m · prima del calcio d\'inizio)</option>' +
+            '<option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte (Virtuali + Live + Pre-Match)</option>' +
+            '<option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live (90m)</option>' +
+            '<option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Match (90m)</option>' +
+          '</select>' +
+          '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Quota obiettivo (1 – 500.000)</label>' +
+          '<input id="recTargetInput" type="number" min="1" max="500000" step="1" value="' + recTargetOdds + '" />' +
+          '<div class="row" style="gap:8px;">' +
+            '<button type="button" class="primary" style="flex:1;" id="btnGenRec">Genera Schedina Consigliata</button>' +
+            '<button type="button" class="secondary" id="btnApplyRecToSlip">Carica in Schedina</button>' +
+          '</div>' +
+          '<div id="recPreviewBox" style="margin-top:12px;"></div>';
+        area.appendChild(card);
+
+        function refreshPreview() {
+          const box = document.getElementById("recPreviewBox");
+          if (!box) return;
+          if (!lastGeneratedPreview || !lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
+            box.innerHTML = '<div class="muted">Premi <strong>Genera Schedina Consigliata</strong> per creare una combinazione sulle partite aperte.</div>';
+            return;
+          }
+          const bInfo = computeSlipBonuses(lastGeneratedPreview.selections);
+          const rowsHtml = lastGeneratedPreview.selections.map(function(s) {
+            return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong> <span class="muted">(' + s.marketLabel + ')</span></span><strong style="color:var(--blue);">Quota ' + s.odds.toFixed(2) + '</strong></div>';
+          }).join("");
+
+          box.innerHTML =
+            '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);">' +
+              '<div><strong>Quota raggiunta: ' + bInfo.finalOdds.toFixed(2) + '</strong> <span class="muted">(Target: ' + lastGeneratedPreview.targetOdds + ')</span></div>' +
+              '<span class="badge won">Prob. stimata ~' + lastGeneratedPreview.estProbPct + '%</span>' +
+            '</div>' +
+            rowsHtml;
+        }
+
+        document.getElementById("recModeSelect").addEventListener("change", function(e) {
+          recSourceMode = e.target.value;
+        });
+        document.getElementById("recTargetInput").addEventListener("input", function(e) {
+          recTargetOdds = Math.max(1, Math.min(500000, parseFloat(e.target.value) || 1));
+        });
+        document.getElementById("btnGenRec").addEventListener("click", function() {
+          recSourceMode = document.getElementById("recModeSelect").value;
+          recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1));
+          lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now());
+          refreshPreview();
+          if (lastGeneratedPreview.selections.length === 0) {
+            showToast("Nessun match aperto trovato al momento");
+          } else {
+            showToast("Schedina consigliata generata (" + lastGeneratedPreview.selections.length + " pronostici)");
+          }
+        });
+        document.getElementById("btnApplyRecToSlip").addEventListener("click", function() {
+          if (!lastGeneratedPreview || !lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
+            recSourceMode = document.getElementById("recModeSelect").value;
+            recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1));
+            lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now());
+            refreshPreview();
+          }
+          if (!lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
+            showToast("Nessuna selezione disponibile da caricare");
+            return;
+          }
+          slip = lastGeneratedPreview.selections.map(function(s) { return Object.assign({}, s); });
+          updateSlipUI();
+          showToast("Schedina consigliata caricata in basso!");
+        });
+
+        refreshPreview();
       }
 
       function renderChallengesView(area, user) {
@@ -2026,6 +2180,7 @@
         const area = document.getElementById("contentArea");
         area.innerHTML = "";
 
+        if (activeTab === "recommended") { renderRecommendedView(area, now); return; }
         if (activeTab === "challenges") { renderChallengesView(area, user); return; }
         if (activeTab === "ranking") { renderRankingView(area, user); return; }
         if (activeTab === "history") { renderHistoryView(area, user, now); return; }
