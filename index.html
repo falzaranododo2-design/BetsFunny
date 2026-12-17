@@ -519,7 +519,7 @@
 
   <div class="container">
     <div class="xmas-ribbon">
-      <span>🎄 Speciale Natale 3D · Conference League nei Virtuali</span>
+      <span>🎄 Speciale Natale 3D · Virtuali a Casi & Match Reali</span>
       <span>👑 Bonus Quota Regina + Doppio Colpo (+5%) · Max 2/match ✨</span>
     </div>
 
@@ -536,7 +536,7 @@
         <div class="row">
           <div>
             <div>Ciao, <strong id="userLabel"></strong> 🎅</div>
-            <div id="hourlyStat" class="muted">Virtuali Conference League (3m+1m) · Reali: 90m</div>
+            <div id="hourlyStat" class="muted">Virtuali a Casi (3m+1m) · Reali Live & Pre-Partita</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
           <div class="row" style="gap:6px;">
@@ -559,9 +559,9 @@
         <aside id="sidebarNav" class="sidebar">
           <div class="side-title">🎄 Sezioni</div>
           <button type="button" class="side-btn active" data-tab="top"><span>Migliori di Ora</span></button>
-          <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (Conference)</span></button>
-          <button type="button" class="side-btn" data-tab="live"><span>Live (90m)</span></button>
-          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Match (90m)</span></button>
+          <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (A Casi)</span></button>
+          <button type="button" class="side-btn" data-tab="live"><span>Live</span></button>
+          <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Partita</span></button>
           <button type="button" class="side-btn" data-tab="recommended"><span>💡 Consigliate</span></button>
           <button type="button" class="side-btn" data-tab="challenges"><span>🎯 Sfide & Trofei</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
@@ -604,47 +604,33 @@
       const SUPABASE_URL = "https://wxpwzoppeqrngmfgfwea.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
+      const FIXTURES_TABLE = "fixtures_feed";
 
-      const STORAGE_KEY = "betforfun_state_v15";
+      const STORAGE_KEY = "betforfun_state_v16";
       const MAX_PICKS_PER_MATCH = 2;
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
-      const REAL_MATCH_DURATION_SEC = 5400;
-      const TOTAL_REAL_MATCHES = 50;
-
-      // Partite reali di UEFA Conference League (17/12/2026) caricate nei Virtuali
-      const VIRTUAL_REAL_FIXTURES = [
-        { home: "Kauno Žalgiris", away: "Freiburg" },
-        { home: "Ajax", away: "Getafe" },
-        { home: "Atalanta", away: "Mjällby" },
-        { home: "Monaco", away: "Lincoln Red Imps" },
-        { home: "Midtjylland", away: "Hajduk Split" },
-        { home: "Gent", away: "Brann" },
-        { home: "Crvena zvezda", away: "Trabzonspor" },
-        { home: "Braga", away: "Egnatia" },
-        { home: "Jablonec", away: "Saburtalo" },
-        { home: "CSKA Sofia", away: "Thun" },
-        { home: "Borac Banja Luka", away: "Riga" },
-        { home: "Inter Club d'Escaldes", away: "Aarhus" }
-      ];
+      const VIRTUAL_SET_COUNT = 12;
 
       const TEAMS = [
         "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
-        "Bologna", "Torino", "Genoa", "Udinese", "Cagliari", "Parma", "Lecce", "Empoli",
-        "Verona", "Como", "Monza", "Real Madrid", "Barcellona", "Atletico Madrid",
-        "Manchester City", "Arsenal", "Liverpool", "Chelsea", "Manchester Utd", "Tottenham",
-        "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "PSG", "Marsiglia", "Lione",
-        "Ajax", "Porto"
+        "Bologna", "Torino", "Genoa", "Udinese", "Cagliari", "Parma", "Lecce", "Como",
+        "Real Madrid", "Barcellona", "Atletico Madrid", "Siviglia", "Real Sociedad", "Villarreal",
+        "Manchester City", "Arsenal", "Liverpool", "Chelsea", "Manchester Utd", "Tottenham", "Newcastle",
+        "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "RB Lipsia", "Stoccarda",
+        "PSG", "Marsiglia", "Lione", "Monaco", "Lille", "Nizza"
       ];
 
       const LEAGUES = [
         "Serie A", "Premier League", "La Liga", "Bundesliga",
-        "Ligue 1", "Coppa Italia", "Champions League", "Europa League"
+        "Ligue 1", "Champions League", "Europa League", "Coppa Italia"
       ];
 
       let supabaseClient = null;
       let cloudLeaderboard = [];
       let cloudSyncing = false;
+      let fixturesSyncing = false;
+      let lastFixturesSyncAt = 0;
 
       if (
         typeof window.supabase !== "undefined" &&
@@ -796,7 +782,8 @@
       function isMatchOpenForBetting(ev, now) {
         if (!ev || ev.settled) return false;
         if (ev.mode === "virtual") return now < ev.startTime;
-        return now < ev.bettingClosesAt;
+        if (ev.mode === "live") return !ev.bettingClosesAt || now < ev.bettingClosesAt;
+        return true;
       }
 
       function generateRecommendedSlip(modeFilter, targetOddsRaw, now) {
@@ -928,11 +915,15 @@
         }
       }
 
-      function pickPair(offset) {
-        const i1 = (Math.floor(Math.random() * TEAMS.length) + (offset || 0)) % TEAMS.length;
-        let i2 = (i1 + 1 + Math.floor(Math.random() * (TEAMS.length - 1))) % TEAMS.length;
-        if (i2 === i1) i2 = (i1 + 1) % TEAMS.length;
+      function pickRandomPair() {
+        const i1 = Math.floor(Math.random() * TEAMS.length);
+        let i2 = Math.floor(Math.random() * (TEAMS.length - 1));
+        if (i2 >= i1) i2 += 1;
         return [TEAMS[i1], TEAMS[i2]];
+      }
+
+      function pickRandomLeague() {
+        return LEAGUES[Math.floor(Math.random() * LEAGUES.length)];
       }
 
       function formatClock(sec) {
@@ -940,24 +931,37 @@
         return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       }
 
-      function getRealMatchMinute(ev, nowMs) {
-        if (nowMs < ev.startTime) return 0;
-        const elapsedSec = Math.floor((nowMs - ev.startTime) / 1000);
-        return Math.min(90, Math.max(1, Math.floor((elapsedSec / REAL_MATCH_DURATION_SEC) * 90) + 1));
+      function formatKickoffTime(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
       }
 
       function createVirtualSet(nowMs, setNum) {
         const out = [];
         const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
         const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
-        VIRTUAL_REAL_FIXTURES.forEach(function(fx, i) {
+        const usedTeams = new Set();
+
+        for (let i = 0; i < VIRTUAL_SET_COUNT; i++) {
+          let pair = pickRandomPair();
+          let guard = 0;
+          while ((usedTeams.has(pair[0]) || usedTeams.has(pair[1])) && guard < 25) {
+            pair = pickRandomPair();
+            guard += 1;
+          }
+          usedTeams.add(pair[0]);
+          usedTeams.add(pair[1]);
+
+          const leagueName = pickRandomLeague();
           out.push({
             id: "v-" + setNum + "-" + nowMs + "-" + i,
             mode: "virtual",
             setNumber: setNum,
-            league: "Conference League Virtual #" + setNum + " · " + (i + 1) + "/" + VIRTUAL_REAL_FIXTURES.length,
-            homeTeam: fx.home,
-            awayTeam: fx.away,
+            league: leagueName + " · Virtual #" + setNum + " (" + (i + 1) + "/" + VIRTUAL_SET_COUNT + ")",
+            homeTeam: pair[0],
+            awayTeam: pair[1],
             startTime: kickoffMs,
             bettingClosesAt: kickoffMs,
             endTime: endMs,
@@ -966,64 +970,105 @@
             htHome: 0,
             htAway: 0,
             htCaptured: false,
-            actionLog: [{ text: "Riscaldamento in campo nello Stadio 3D", type: "info" }],
-            markets: buildMarkets(fx.home, fx.away),
+            actionLog: [{ text: "Match virtuale a caso (" + leagueName + ") · Riscaldamento 3D", type: "info" }],
+            markets: buildMarkets(pair[0], pair[1]),
             settled: false
           });
-        });
+        }
         return out;
       }
 
-      function createRealMatch(nowMs, idx, mode, startOffsetSec) {
-        const pair = pickPair(idx);
-        const startTime = nowMs + startOffsetSec * 1000;
-        const endTime = startTime + REAL_MATCH_DURATION_SEC * 1000;
-        const bettingClosesAt = endTime - 180 * 1000;
-        const h0 = startOffsetSec < 0 ? Math.floor(Math.random() * 2) : 0;
-        const a0 = startOffsetSec < 0 ? Math.floor(Math.random() * 2) : 0;
+      function mapDbRowToEvent(row, existingEv) {
+        const rawStatus = String(row.status || "").toUpperCase();
+        const isLive = ["LIVE", "IN_PLAY", "PAUSED"].includes(rawStatus);
+        const mode = isLive ? "live" : "prematch";
+        const homeTeam = row.home_team || "Casa";
+        const awayTeam = row.away_team || "Trasferta";
+        const homeScore = Number(row.home_score ?? 0) || 0;
+        const awayScore = Number(row.away_score ?? 0) || 0;
+        const kickoffMs = row.kickoff_at ? new Date(row.kickoff_at).getTime() : Date.now();
+        const evId = "db-" + String(row.external_id || (homeTeam + "-" + awayTeam + "-" + kickoffMs));
+
+        const prevMarkets = existingEv && existingEv.markets ? existingEv.markets : buildMarkets(homeTeam, awayTeam);
+        const prevLog = existingEv && Array.isArray(existingEv.actionLog) && existingEv.actionLog.length > 0
+          ? existingEv.actionLog
+          : [{
+              text: isLive
+                ? "Partita LIVE da football-data.org (" + homeScore + "-" + awayScore + ")"
+                : "Pre-Partita in programma" + (row.kickoff_at ? " alle " + formatKickoffTime(row.kickoff_at) : ""),
+              type: "info"
+            }];
+
+        if (existingEv && (existingEv.homeScore !== homeScore || existingEv.awayScore !== awayScore)) {
+          const diffHome = homeScore > existingEv.homeScore;
+          prevLog.unshift({
+            text: "⚽ Aggiornamento punteggio: " + homeTeam + " " + homeScore + "-" + awayScore + " " + awayTeam,
+            type: diffHome ? "goal_home" : "goal_away",
+            ts: Date.now()
+          });
+          if (prevLog.length > 10) prevLog.pop();
+        }
 
         return {
-          id: mode + "-" + nowMs + "-" + idx + "-" + Math.random().toString(36).slice(2, 5),
+          id: evId,
+          externalId: row.external_id || evId,
           mode: mode,
-          league: LEAGUES[idx % LEAGUES.length] + (mode === "live" ? " Live (90')" : " (90')"),
-          homeTeam: pair[0],
-          awayTeam: pair[1],
-          startTime: startTime,
-          bettingClosesAt: bettingClosesAt,
-          endTime: endTime,
-          homeScore: h0,
-          awayScore: a0,
-          htHome: h0,
-          htAway: a0,
-          htCaptured: startOffsetSec < -2700,
-          lastGoalCheckSec: 0,
-          actionLog: [{ text: mode === "live" ? "Partita in diretta dallo Stadio 3D!" : "In attesa del calcio d'inizio", type: "info" }],
-          markets: buildMarkets(pair[0], pair[1]),
+          rawStatus: rawStatus,
+          league: (row.league || row.competition_code || "Campionato") + (isLive ? " · LIVE" : " · Pre-Partita"),
+          kickoffAt: row.kickoff_at || null,
+          homeTeam: homeTeam,
+          awayTeam: awayTeam,
+          startTime: kickoffMs,
+          bettingClosesAt: null,
+          endTime: kickoffMs + 5400 * 1000,
+          homeScore: homeScore,
+          awayScore: awayScore,
+          htHome: homeScore,
+          htAway: awayScore,
+          htCaptured: false,
+          actionLog: prevLog,
+          markets: prevMarkets,
           settled: false
         };
       }
 
-      function createFiftyRealMatches(nowMs) {
-        const arr = [];
-        for (let i = 0; i < 15; i++) arr.push(createRealMatch(nowMs, i, "live", -(240 + i * 280)));
-        for (let i = 0; i < 35; i++) arr.push(createRealMatch(nowMs, i + 15, "prematch", 90 + i * 150));
-        return arr;
-      }
+      async function fetchFixturesFromCloud(force) {
+        if (!supabaseClient || fixturesSyncing) return;
+        const now = Date.now();
+        if (!force && now - lastFixturesSyncAt < 20000) return;
 
-      function ensureFiftyRealMatches(nowMs) {
-        const activeReal = state.events.filter(function(e) {
-          return (e.mode === "live" || e.mode === "prematch") && !e.settled;
-        });
-        if (activeReal.length < TOTAL_REAL_MATCHES) {
-          const missing = TOTAL_REAL_MATCHES - activeReal.length;
-          for (let i = 0; i < missing; i++) {
-            const mode = i % 3 === 0 ? "live" : "prematch";
-            const offset = mode === "live" ? -300 : (120 + i * 140);
-            state.events.push(createRealMatch(nowMs, activeReal.length + i, mode, offset));
+        fixturesSyncing = true;
+        try {
+          const { data, error } = await supabaseClient
+            .from(FIXTURES_TABLE)
+            .select("*")
+            .order("kickoff_at", { ascending: true });
+
+          if (!error && Array.isArray(data)) {
+            lastFixturesSyncAt = Date.now();
+            const validRows = data.filter(function(r) {
+              const st = String(r.status || "").toUpperCase();
+              return ["LIVE", "IN_PLAY", "PAUSED", "PRE_PARTITA", "SCHEDULED", "TIMED"].includes(st);
+            });
+
+            const existingById = {};
+            state.events.forEach(function(e) {
+              if (e.mode === "live" || e.mode === "prematch") {
+                existingById[e.id] = e;
+              }
+            });
+
+            const cloudRealEvents = validRows.map(function(r) {
+              const mapped = mapDbRowToEvent(r, null);
+              return mapDbRowToEvent(r, existingById[mapped.id]);
+            });
+
+            const virtualEvents = state.events.filter(function(e) { return e.mode === "virtual"; });
+            state.events = virtualEvents.concat(cloudRealEvents);
+            saveState();
           }
-          return true;
-        }
-        return false;
+        } catch (e) {}
+        fixturesSyncing = false;
       }
 
       function freshState() {
@@ -1032,7 +1077,7 @@
           currentUser: null,
           users: {},
           virtualSetNumber: 1,
-          events: createVirtualSet(now, 1).concat(createFiftyRealMatches(now))
+          events: createVirtualSet(now, 1)
         };
       }
 
@@ -1041,7 +1086,7 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0 && parsed.users) {
+            if (parsed && Array.isArray(parsed.events) && parsed.users) {
               return parsed;
             }
           }
@@ -1143,6 +1188,7 @@
         state.currentUser = u;
         saveState();
         syncUserToCloud(state.users[u]);
+        fetchFixturesFromCloud(true).then(function() { renderAll(); });
         renderAll();
       }
 
@@ -1394,54 +1440,12 @@
         if (activeVirtuals.length === 0) {
           state.virtualSetNumber = (state.virtualSetNumber || 1) + 1;
           const nextSet = createVirtualSet(now, state.virtualSetNumber);
-          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(nextSet);
+          const realEvents = state.events.filter(function(e) { return e.mode !== "virtual"; });
+          state.events = realEvents.concat(nextSet);
           changed = true;
         }
 
         pruneClosedVirtuals();
-
-        state.events.forEach(function(ev) {
-          if ((ev.mode === "live" || ev.mode === "prematch") && !ev.settled) {
-            if (now >= ev.startTime && ev.mode === "prematch") {
-              ev.mode = "live";
-              pushMatchEventLog(ev, "🏟 Calcio d'inizio! Partita LIVE nello Stadio 3D", "info");
-              changed = true;
-            }
-            if (now >= ev.startTime && now < ev.endTime) {
-              const el = Math.floor((now - ev.startTime) / 1000);
-              const min = getRealMatchMinute(ev, now);
-              if (!ev.htCaptured && el >= 2700) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true;
-                pushMatchEventLog(ev, "45' · Intervallo (" + ev.homeScore + "-" + ev.awayScore + ")", "info");
-                changed = true;
-              }
-              if (el - (ev.lastGoalCheckSec || 0) >= 60) {
-                ev.lastGoalCheckSec = el;
-                const r = Math.random();
-                if (r < 0.08) {
-                  if (Math.random() < 0.52) {
-                    ev.homeScore += 1;
-                    pushMatchEventLog(ev, min + "' ⚽ GOOOL! " + ev.homeTeam + " segna!", "goal_home");
-                  } else {
-                    ev.awayScore += 1;
-                    pushMatchEventLog(ev, min + "' ⚽ GOOOL! " + ev.awayTeam + " segna!", "goal_away");
-                  }
-                  changed = true;
-                } else if (r < 0.16) {
-                  pushMatchEventLog(ev, min + "' 🧤 Tiro pericoloso! Grande parata del portiere", "save");
-                }
-              }
-            }
-            if (now >= ev.endTime) {
-              if (!ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; }
-              ev.settled = true;
-              settleEvent(ev);
-              changed = true;
-            }
-          }
-        });
-
-        if (ensureFiftyRealMatches(now)) changed = true;
         if (changed) saveState();
 
         if (getUser()) {
@@ -1465,7 +1469,7 @@
         if (!ev || ev.settled) return;
         const now = Date.now();
         if (ev.mode === "virtual" && now >= ev.startTime) { showToast("Partita iniziata: scommesse chiuse!"); return; }
-        if (now >= ev.bettingClosesAt) { showToast("Scommesse chiuse per questo evento"); return; }
+        if (ev.bettingClosesAt && now >= ev.bettingClosesAt) { showToast("Scommesse chiuse per questo evento"); return; }
 
         const idx = slip.findIndex(function(s) { return s.eventId === ev.id && s.pick === item.code; });
         if (idx >= 0) {
@@ -1791,27 +1795,25 @@
           }
         }
         if (ev.mode === "live") {
-          const min = getRealMatchMinute(ev, now);
-          const rem = Math.max(0, Math.ceil((ev.endTime - now) / 1000));
-          const locked = now >= ev.bettingClosesAt;
           return {
-            locked: locked,
-            html: '<span class="badge live">LIVE ' + min + '\' · FINE ' + formatClock(rem) + '</span> ' + (locked ? '<span class="badge lost">CHIUSE</span>' : '')
+            locked: false,
+            html: '<span class="badge live">LIVE REALE</span>'
           };
         }
-        const startsIn = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-        return { locked: false, html: '<span class="badge">90M · INIZIO ' + formatClock(startsIn) + '</span>' };
+        const oraKickoff = formatKickoffTime(ev.kickoffAt);
+        return {
+          locked: false,
+          html: '<span class="badge">PRE-PARTITA' + (oraKickoff ? ' · ' + oraKickoff : '') + '</span>'
+        };
       }
 
-      function getTopMatchesNow(now) {
+      function getTopMatchesNow() {
         const realPool = state.events.filter(function(e) { return (e.mode === "live" || e.mode === "prematch") && !e.settled; });
         realPool.sort(function(a, b) {
           const aLive = a.mode === "live" ? 0 : 1;
           const bLive = b.mode === "live" ? 0 : 1;
           if (aLive !== bLive) return aLive - bLive;
-          const aOdds = ((a.markets && a.markets["1X2"] && a.markets["1X2"][0]) ? a.markets["1X2"][0].odds : 2.5);
-          const bOdds = ((b.markets && b.markets["1X2"] && b.markets["1X2"][0]) ? b.markets["1X2"][0].odds : 2.5);
-          return Math.abs(aOdds - 2.15) - Math.abs(bOdds - 2.15);
+          return (a.startTime || 0) - (b.startTime || 0);
         });
         return realPool.slice(0, 6);
       }
@@ -1821,13 +1823,13 @@
         card.className = "card";
         card.innerHTML =
           '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate (Alta Probabilità)</h3>' +
-          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali (Conference League)</strong> o da <strong>Reali</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>. Il generatore seleziona mercati ad alta probabilità (max 2 per partita).</p>' +
+          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali (A Casi)</strong> o da <strong>Live / Pre-Partita</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>.</p>' +
           '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Tipo di giocata</label>' +
           '<select id="recModeSelect">' +
-            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (Conference League · 3m+1m)</option>' +
-            '<option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte (Virtuali + Live + Pre-Match)</option>' +
-            '<option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live (90m)</option>' +
-            '<option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Match (90m)</option>' +
+            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (A Casi · 3m+1m)</option>' +
+            '<option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte (Virtuali + Live + Pre-Partita)</option>' +
+            '<option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live</option>' +
+            '<option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Partita</option>' +
           '</select>' +
           '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Quota obiettivo (1 – 500.000)</label>' +
           '<input id="recTargetInput" type="number" min="1" max="500000" step="1" value="' + recTargetOdds + '" />' +
@@ -1976,7 +1978,6 @@
                 }
               } else if (liveEv.mode === "live") {
                 scoreInfo = " · Live " + curScore;
-                timingInfo = " · " + getRealMatchMinute(liveEv, now) + "'";
                 outBadge = evaluateCode(liveEv, s.pick) ? '<span class="badge won">PRESO ORA</span>' : '<span class="badge lost">NO ORA</span>';
               }
             }
@@ -2148,7 +2149,7 @@
         const dbEl = document.getElementById("dbStatusLabel");
         if (dbEl) {
           dbEl.textContent = supabaseClient
-            ? "Database cloud: connesso (classifica condivisa attiva)"
+            ? "Database cloud: connesso (fixtures_feed + classifica)"
             : "Database cloud: locale";
         }
         document.getElementById("headerRight").innerHTML = user
@@ -2156,7 +2157,14 @@
           : '<span class="muted">1.000€ + 1.000€/gg</span>';
       }
 
-      function renderMatchCardList(area, list, now, setNum) {
+      function renderMatchCardList(area, list, now, setNum, emptyMessage) {
+        if (!list || list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "card";
+          empty.innerHTML = '<p class="muted" style="margin:0;">' + (emptyMessage || "Nessuna partita disponibile in questa sezione al momento.") + '</p>';
+          area.appendChild(empty);
+          return;
+        }
         list.forEach(function(ev) {
           const info = getStatusInfo(ev, now, setNum);
           const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
@@ -2198,12 +2206,13 @@
         });
 
         const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        const activeRealCount = state.events.filter(function(e) { return (e.mode === "live" || e.mode === "prematch") && !e.settled; });
+        const liveCount = state.events.filter(function(e) { return e.mode === "live" && !e.settled; }).length;
+        const preCount = state.events.filter(function(e) { return e.mode === "prematch" && !e.settled; }).length;
         const setNum = state.virtualSetNumber || 1;
         const now = Date.now();
 
         document.getElementById("hourlyStat").textContent =
-          "Virtual Conference #" + setNum + ": " + activeVirtuals.length + "/" + VIRTUAL_REAL_FIXTURES.length + " (3m+1m) · Reali: " + activeRealCount.length + "/50";
+          "Virtual #" + setNum + " (A Casi): " + activeVirtuals.length + "/" + VIRTUAL_SET_COUNT + " · Live: " + liveCount + " · Pre-Partita: " + preCount;
 
         const listView = document.getElementById("listView");
         const detailView = document.getElementById("matchDetailView");
@@ -2231,17 +2240,22 @@
         if (activeTab === "history") { renderHistoryView(area, user, now); return; }
 
         if (activeTab === "top") {
-          const topList = getTopMatchesNow(now);
+          const topList = getTopMatchesNow();
           const banner = document.createElement("div");
           banner.className = "card row";
-          banner.innerHTML = '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Tocca una partita per aprire lo Stadio 3D con azioni live!</div></div><span class="badge virtual">TOP ' + topList.length + '</span>';
+          banner.innerHTML = '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Match reali Live e Pre-Partita · Tocca per aprire lo Stadio 3D</div></div><span class="badge virtual">TOP ' + topList.length + '</span>';
           area.appendChild(banner);
-          renderMatchCardList(area, topList, now, setNum);
+          renderMatchCardList(area, topList, now, setNum, "Nessun match reale Live o Pre-Partita caricato al momento.");
           return;
         }
 
         const filtered = state.events.filter(function(e) { return e.mode === activeTab && !e.settled; });
-        renderMatchCardList(area, filtered, now, setNum);
+        const emptyMsg = activeTab === "live"
+          ? "Nessuna partita LIVE in corso in questo momento."
+          : activeTab === "prematch"
+            ? "Nessuna partita PRE-PARTITA in programma al momento."
+            : "Nessuna partita virtuale disponibile.";
+        renderMatchCardList(area, filtered, now, setNum, emptyMsg);
       }
 
       function renderAll() {
@@ -2305,13 +2319,17 @@
 
       try {
         renderAll();
+        fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); });
         fetchCloudLeaderboard().then(function() { if (getUser()) renderViews(); });
         setInterval(tickSimulation, 1000);
         setInterval(function() {
+          fetchFixturesFromCloud(false).then(function() {
+            if (getUser() && !selectedMatchId && activeTab !== "recommended") renderViews();
+          });
           fetchCloudLeaderboard().then(function() {
             if (getUser() && activeTab === "ranking") renderViews();
           });
-        }, 15000);
+        }, 25000);
       } catch (err) {
         document.body.innerHTML = '<div style="padding:20px;font-family:sans-serif;color:#0f172a;background:#eef4ff;min-height:100vh;"><h3>Errore avvio BetForFun</h3><p>' + (err && err.message ? err.message : err) + '</p></div>';
       }
