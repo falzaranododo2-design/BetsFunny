@@ -813,9 +813,21 @@
         return new Date(targetYear, 0, 31, 23, 0, 0, 0).getTime();
       }
 
+      function parseEventStartMs(ev) {
+        if (!ev) return NaN;
+        const raw = ev.kickoffAt || ev.kickoff_at || ev.startTime;
+        if (typeof raw === "number") return raw;
+        if (typeof raw === "string" && raw.trim()) {
+          const parsed = Date.parse(raw);
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+        return NaN;
+      }
+
       function eventMatchesCalendarDate(ev, isoDate) {
-        const startTs = ev.kickoffAt ? new Date(ev.kickoffAt).getTime() : ev.startTime;
-        if (!startTs || Number.isNaN(startTs)) return false;
+        if (ev.mode === "virtual") return !isoDate && !calendarRangeEndMs;
+        const startTs = parseEventStartMs(ev);
+        if (Number.isNaN(startTs)) return !isoDate && !calendarRangeEndMs;
         if (calendarRangeEndMs) {
           const endTs = ev.endTime && !Number.isNaN(Number(ev.endTime)) ? Number(ev.endTime) : startTs + 5400 * 1000;
           const nowStart = new Date();
@@ -1445,7 +1457,16 @@
         if (changed) saveState();
         if (getUser()) {
           renderHeader();
-          if (!selectedMatchId && !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)) renderViews();
+          const calendarFocused = Boolean(
+            document.activeElement && document.activeElement.closest("#calendarFilterBar")
+          );
+          if (
+            !selectedMatchId &&
+            !calendarFocused &&
+            !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)
+          ) {
+            renderViews();
+          }
           updateSlipUI();
         }
       }
@@ -1791,7 +1812,15 @@
           if (e.mode !== activeTab) return false;
           return e.mode === "virtual" ? true : eventMatchesCalendarDate(e, selectedCalendarDate);
         });
-        renderMatchCardList(area, filtered, now, setNum, "Nessuna partita disponibile per il filtro selezionato.");
+        renderMatchCardList(
+          area,
+          filtered,
+          now,
+          setNum,
+          (selectedCalendarDate || calendarRangeEndMs)
+            ? "Nessuna partita reale in fixtures_feed per il periodo selezionato. Usa 'Tutti' per rivedere il feed o apri Virtuali (A Casi)."
+            : "Nessuna partita disponibile per il filtro selezionato."
+        );
       }
 
       function renderAll() {
