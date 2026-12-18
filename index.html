@@ -235,6 +235,21 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
     }
+    .calendar-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .calendar-bar input[type="date"] {
+      width: auto;
+      margin: 0;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 9px;
+    }
     .match-card-clickable { cursor: pointer; }
     .row {
       display: flex;
@@ -652,12 +667,43 @@
       let selectedMatchId = null;
       let slip = [];
 
+      // Filtro calendario per match reali (null = tutti i giorni disponibili)
+      let selectedCalendarDate = null;
+      let calendarPreset = "all";
+
       let recSourceMode = "virtual";
       let recTargetOdds = 5;
       let lastGeneratedPreview = null;
 
       let stadium3D = null;
       let stadiumAnimId = null;
+
+      function toLocalISO(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function addDaysISO(offset) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return toLocalISO(d);
+      }
+
+      function nextWeekdayISO(targetDay) {
+        const d = new Date();
+        const diff = (targetDay - d.getDay() + 7) % 7;
+        d.setDate(d.getDate() + diff);
+        return toLocalISO(d);
+      }
+
+      function eventMatchesCalendarDate(ev, isoDate) {
+        if (!isoDate) return true;
+        const ts = ev.kickoffAt ? new Date(ev.kickoffAt).getTime() : ev.startTime;
+        if (!ts || Number.isNaN(ts)) return false;
+        return toLocalISO(new Date(ts)) === isoDate;
+      }
 
       function mountBrandSnow() {
         const box = document.getElementById("brandSnow");
@@ -938,6 +984,13 @@
         return d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
       }
 
+      function formatKickoffDateShort(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+      }
+
       function createVirtualSet(nowMs, setNum) {
         const out = [];
         const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
@@ -995,7 +1048,7 @@
           : [{
               text: isLive
                 ? "Partita LIVE da football-data.org (" + homeScore + "-" + awayScore + ")"
-                : "Pre-Partita in programma" + (row.kickoff_at ? " alle " + formatKickoffTime(row.kickoff_at) : ""),
+                : "Pre-Partita in programma" + (row.kickoff_at ? " il " + formatKickoffDateShort(row.kickoff_at) + " alle " + formatKickoffTime(row.kickoff_at) : ""),
               type: "info"
             }];
 
@@ -1562,8 +1615,8 @@
         document.getElementById("slipPayout").textContent = (stake * bonusInfo.finalOdds).toFixed(2);
 
         const parts = [];
-        if (bonusInfo.queenBonusPct > 0) parts.push("👑 Quota Regina +" + bonusInfo.queenBonusPct + "%");
-        if (bonusInfo.doubleHitBonusPct > 0) parts.push("⚡ Doppio Colpo +" + bonusInfo.doubleHitBonusPct + "%");
+        if (bonusInfo.queenBonusPct > 0) parts.push("👑 +" + bonusInfo.queenBonusPct + "%");
+        if (bonusInfo.doubleHitBonusPct > 0) parts.push("⚡ +" + bonusInfo.doubleHitBonusPct + "%");
         document.getElementById("slipBonusBadge").innerHTML = parts.length > 0
           ? ' <span class="badge gold">' + parts.join(" · ") + '</span>'
           : "";
@@ -1800,22 +1853,74 @@
             html: '<span class="badge live">LIVE REALE</span>'
           };
         }
+        const dataKickoff = formatKickoffDateShort(ev.kickoffAt);
         const oraKickoff = formatKickoffTime(ev.kickoffAt);
+        const label = [dataKickoff, oraKickoff].filter(Boolean).join(" · ");
         return {
           locked: false,
-          html: '<span class="badge">PRE-PARTITA' + (oraKickoff ? ' · ' + oraKickoff : '') + '</span>'
+          html: '<span class="badge">PRE-PARTITA' + (label ? ' · ' + label : '') + '</span>'
         };
       }
 
       function getTopMatchesNow() {
-        const realPool = state.events.filter(function(e) { return (e.mode === "live" || e.mode === "prematch") && !e.settled; });
+        const realPool = state.events.filter(function(e) {
+          if ((e.mode !== "live" && e.mode !== "prematch") || e.settled) return false;
+          return eventMatchesCalendarDate(e, selectedCalendarDate);
+        });
         realPool.sort(function(a, b) {
           const aLive = a.mode === "live" ? 0 : 1;
           const bLive = b.mode === "live" ? 0 : 1;
           if (aLive !== bLive) return aLive - bLive;
           return (a.startTime || 0) - (b.startTime || 0);
         });
-        return realPool.slice(0, 6);
+        return realPool.slice(0, 12);
+      }
+
+      function renderCalendarFilterBar(area) {
+        const bar = document.createElement("div");
+        bar.className = "card";
+        bar.id = "calendarFilterBar";
+
+        const todayISO = addDaysISO(0);
+        const tomorrowISO = addDaysISO(1);
+        const satISO = nextWeekdayISO(6);
+        const sunISO = nextWeekdayISO(0);
+
+        const dateLabel = selectedCalendarDate ? selectedCalendarDate : "Tutti i giorni";
+        bar.innerHTML =
+          '<div class="row" style="margin-bottom:8px;">' +
+            '<div><strong>📅 Calendario Partite</strong> <span class="muted">(' + dateLabel + ')</span></div>' +
+            '<button type="button" class="secondary" id="calResetBtn">Tutti</button>' +
+          '</div>' +
+          '<div class="calendar-bar">' +
+            '<input type="date" id="calDateInput" value="' + (selectedCalendarDate || "") + '" aria-label="Scegli giorno partite" />' +
+            '<button type="button" class="secondary ' + (calendarPreset === "today" ? "active-sort" : "") + '" data-cal-iso="' + todayISO + '" data-cal-preset="today">Oggi</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "tomorrow" ? "active-sort" : "") + '" data-cal-iso="' + tomorrowISO + '" data-cal-preset="tomorrow">Domani</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "sat" ? "active-sort" : "") + '" data-cal-iso="' + satISO + '" data-cal-preset="sat">Sabato</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "sun" ? "active-sort" : "") + '" data-cal-iso="' + sunISO + '" data-cal-preset="sun">Domenica</button>' +
+          '</div>';
+        area.appendChild(bar);
+
+        document.getElementById("calResetBtn").addEventListener("click", function() {
+          selectedCalendarDate = null;
+          calendarPreset = "all";
+          renderViews();
+        });
+
+        document.getElementById("calDateInput").addEventListener("change", function(e) {
+          const val = e.target.value;
+          selectedCalendarDate = val || null;
+          calendarPreset = val ? "custom" : "all";
+          renderViews();
+        });
+
+        bar.querySelectorAll("[data-cal-iso]").forEach(function(btn) {
+          btn.addEventListener("click", function() {
+            selectedCalendarDate = btn.getAttribute("data-cal-iso");
+            calendarPreset = btn.getAttribute("data-cal-preset");
+            renderViews();
+          });
+        });
       }
 
       function renderRecommendedView(area, now) {
@@ -2240,20 +2345,33 @@
         if (activeTab === "history") { renderHistoryView(area, user, now); return; }
 
         if (activeTab === "top") {
+          renderCalendarFilterBar(area);
           const topList = getTopMatchesNow();
           const banner = document.createElement("div");
           banner.className = "card row";
           banner.innerHTML = '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Match reali Live e Pre-Partita · Tocca per aprire lo Stadio 3D</div></div><span class="badge virtual">TOP ' + topList.length + '</span>';
           area.appendChild(banner);
-          renderMatchCardList(area, topList, now, setNum, "Nessun match reale Live o Pre-Partita caricato al momento.");
+          const emptyTop = selectedCalendarDate
+            ? "Nessuna partita reale trovata per il giorno " + selectedCalendarDate + "."
+            : "Nessun match reale Live o Pre-Partita caricato al momento.";
+          renderMatchCardList(area, topList, now, setNum, emptyTop);
           return;
         }
 
-        const filtered = state.events.filter(function(e) { return e.mode === activeTab && !e.settled; });
+        if (activeTab === "live" || activeTab === "prematch") {
+          renderCalendarFilterBar(area);
+        }
+
+        const filtered = state.events.filter(function(e) {
+          if (e.mode !== activeTab || e.settled) return false;
+          if (e.mode === "virtual") return true;
+          return eventMatchesCalendarDate(e, selectedCalendarDate);
+        });
+
         const emptyMsg = activeTab === "live"
-          ? "Nessuna partita LIVE in corso in questo momento."
+          ? (selectedCalendarDate ? "Nessuna partita LIVE per il " + selectedCalendarDate + "." : "Nessuna partita LIVE in corso in questo momento.")
           : activeTab === "prematch"
-            ? "Nessuna partita PRE-PARTITA in programma al momento."
+            ? (selectedCalendarDate ? "Nessuna partita PRE-PARTITA per il " + selectedCalendarDate + "." : "Nessuna partita PRE-PARTITA in programma al momento.")
             : "Nessuna partita virtuale disponibile.";
         renderMatchCardList(area, filtered, now, setNum, emptyMsg);
       }
