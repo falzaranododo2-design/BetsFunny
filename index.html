@@ -244,6 +244,7 @@
     }
     .bet-leg.is-lost { background: #fef2f2; border-color: #fca5a5; }
     .bet-leg.is-won { background: #f0fdfa; border-color: #99f6e4; }
+    .bet-leg-action { width: 100%; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .bet-leg-score {
       font-weight: 900;
       font-size: 0.86rem;
@@ -395,7 +396,7 @@
           <button type="button" class="side-btn" data-tab="prematch"><span>Pre-Partita</span></button>
           <button type="button" class="side-btn" data-tab="recommended"><span>💡 Consigliate</span></button>
           <button type="button" class="side-btn" data-tab="challenges"><span>🎯 Sfide & Trofei</span></button>
-          <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
+          <button type="button" class="side-btn" data-tab="history"><span>Schedine & Giocate</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
           <button type="button" class="side-btn" data-tab="shop_cards"><span>🃏 Shop Carte</span></button>
           <button type="button" class="side-btn" data-tab="collection"><span>📚 Collezione</span></button>
@@ -985,21 +986,22 @@
       }
 
       function getEventClockInfo(ev, now) {
-        if (!ev) return { text: "FT", phase: "finished", scoreText: "0-0" };
+        if (!ev) return { text: "FT", phase: "finished", scoreText: "0-0", actionText: "Match archiviato" };
         const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
+        const lastAction = Array.isArray(ev.actionLog) && ev.actionLog.length ? ev.actionLog[0].text : "In campo";
         if (ev.mode === "virtual") {
-          if (ev.settled || now >= ev.endTime) return { text: "FT · 01:00", phase: "finished", scoreText: scoreText };
+          if (ev.settled || now >= ev.endTime) return { text: "FT · 01:00", phase: "finished", scoreText: scoreText, actionText: lastAction };
           if (now < ev.startTime) {
             const rem = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-            return { text: "Pre-match -" + formatClock(rem), phase: "prematch", scoreText: scoreText };
+            return { text: "Pre-match -" + formatClock(rem), phase: "prematch", scoreText: scoreText, actionText: "Riscaldamento · Inizio tra " + formatClock(rem) };
           }
           const el = Math.min(VIRTUAL_PLAY_SEC, Math.max(0, Math.floor((now - ev.startTime) / 1000)));
           const halfLabel = el < 30 ? "1°T" : "2°T";
-          return { text: halfLabel + " · " + formatClock(el), phase: "live", scoreText: scoreText };
+          return { text: halfLabel + " · " + formatClock(el), phase: "live", scoreText: scoreText, actionText: lastAction };
         }
-        if (ev.mode === "live") return { text: "LIVE (" + (ev.rawStatus || "IN_PLAY") + ")", phase: "live", scoreText: scoreText };
+        if (ev.mode === "live") return { text: "LIVE (" + (ev.rawStatus || "IN_PLAY") + ")", phase: "live", scoreText: scoreText, actionText: lastAction };
         const label = [formatKickoffDateShort(ev.kickoffAt), formatKickoffTime(ev.kickoffAt)].filter(Boolean).join(" ");
-        return { text: label ? "Kickoff " + label : "Pre-Partita", phase: "prematch", scoreText: scoreText };
+        return { text: label ? "Kickoff " + label : "Pre-Partita", phase: "prematch", scoreText: scoreText, actionText: lastAction };
       }
 
       function getSelectionLiveInfo(sel, now, betStatus) {
@@ -1007,17 +1009,17 @@
         const betLost = betStatus === "lost";
         if (!ev) {
           const sc = sel.finalScore || "N/D";
-          if (sel.outcome === "won") return { scoreText: sc, clockText: "FT", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
-          if (sel.outcome === "lost" || betLost) return { scoreText: sc, clockText: "FT", statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
-          return { scoreText: sc, clockText: "Archiviata", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
+          if (sel.outcome === "won") return { scoreText: sc, clockText: "FT", actionText: "Archiviata", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
+          if (sel.outcome === "lost" || betLost) return { scoreText: sc, clockText: "FT", actionText: "Archiviata", statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
+          return { scoreText: sc, clockText: "Archiviata", actionText: "In attesa", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
         }
         const clk = getEventClockInfo(ev, now);
-        if (sel.outcome === "won") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
-        if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
-        if (betLost && clk.phase === "finished") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
+        if (sel.outcome === "won") return { scoreText: clk.scoreText, clockText: clk.text, actionText: clk.actionText, statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
+        if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, actionText: clk.actionText, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
+        if (betLost && clk.phase === "finished") return { scoreText: clk.scoreText, clockText: clk.text, actionText: clk.actionText, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
         const passing = evaluateCode(ev, sel.pick);
-        if (clk.phase === "prematch") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "pending", statusLabel: passing ? "ATTESA (OK)" : "ATTESA", badgeClass: "pending" };
-        return { scoreText: clk.scoreText, clockText: clk.text, statusKey: passing ? "winning" : "losing", statusLabel: passing ? "STA VINCENDO" : "SOTTO", badgeClass: passing ? "won" : "lost" };
+        if (clk.phase === "prematch") return { scoreText: clk.scoreText, clockText: clk.text, actionText: clk.actionText, statusKey: "pending", statusLabel: passing ? "ATTESA (OK)" : "ATTESA", badgeClass: "pending" };
+        return { scoreText: clk.scoreText, clockText: clk.text, actionText: clk.actionText, statusKey: passing ? "winning" : "losing", statusLabel: passing ? "STA VINCENDO" : "SOTTO", badgeClass: passing ? "won" : "lost" };
       }
 
       function settleEvent(ev) {
@@ -1078,7 +1080,7 @@
 
       function executeCashOut(betId) {
         const user = getUser(); if (!user) return;
-        const bet = (user.bets || []).find(function(b) { return b.id === betId; });
+        const bet = (user.bets || []).find(function(b) { return String(b.id) === String(betId); });
         if (!bet || normalizeBetStatus(bet) !== "pending") return;
         const info = computeCashOutValue(bet, Date.now());
         if (!info.available) { showToast(info.reason || "Cash out non disponibile"); return; }
@@ -1126,8 +1128,9 @@
         if (changed) saveState();
         if (getUser()) {
           renderHeader();
+          refreshOpenBetModal();
           const calendarFocused = Boolean(document.activeElement && document.activeElement.closest("#calendarFilterBar"));
-          if (!selectedMatchId && !calendarFocused && !["history", "recommended", "shop_cards", "collection", "prestige"].includes(activeTab)) {
+          if (!selectedMatchId && !calendarFocused && !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)) {
             renderViews();
           }
           updateSlipUI();
@@ -1179,7 +1182,14 @@
         if (backdrop) backdrop.classList.remove("open");
       }
 
-      function openBetModal(betId) {
+      function refreshOpenBetModal() {
+        if (!modalBetId) return;
+        const backdrop = document.getElementById("betDetailModal");
+        if (!backdrop || !backdrop.classList.contains("open")) return;
+        openBetModal(modalBetId, true);
+      }
+
+      function openBetModal(betId, preserveScroll) {
         const user = getUser();
         if (!user) return;
         const bet = (user.bets || []).find(function(b) { return String(b.id) === String(betId); });
@@ -1192,12 +1202,14 @@
         const losingLegs = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; });
 
         const modalCard = document.getElementById("betDetailModalCard");
+        const prevScroll = preserveScroll ? modalCard.scrollTop : 0;
+
         modalCard.innerHTML =
           '<div class="row"><strong style="font-size:1rem;color:var(--blue-dark);">Dettaglio Schedina · ' + (bet.createdAt || "") + '</strong><button type="button" class="secondary" id="btnCloseBetModal">Chiudi ✕</button></div>' +
           '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
           (norm === "lost"
-            ? '<div class="loss-reason-box">❌ Hai perso per: ' + (losingLegs.length
-                ? losingLegs.map(function(x) { return (x.sel.matchLabel || "Match") + ' · ' + (x.sel.pickLabel || x.sel.pick || "Esito") + ' (Finale ' + x.info.scoreText + ')'; }).join(" · ")
+            ? '<div class="loss-reason-box">❌ Colpevoli: ' + (losingLegs.length
+                ? losingLegs.map(function(x) { return (x.sel.matchLabel || "Match") + ' · ' + (x.sel.pickLabel || x.sel.pick || "Esito") + ' (' + x.info.scoreText + ')'; }).join(" · ")
                 : (bet.lossReason || "Esito non verificato / selezione persa")) + '</div>'
             : '') +
           '<div style="margin-top:10px;">' +
@@ -1208,12 +1220,14 @@
                   return '<div class="bet-leg' + legCls + '">' +
                     '<div><strong>' + (s.matchLabel || "Match") + '</strong> · <span class="muted">' + (s.marketLabel || "Esito") + '</span> <strong>' + (s.pickLabel || s.pick || "") + '</strong> <span class="muted">@ ' + Number(s.odds || 1).toFixed(2) + '</span></div>' +
                     '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
+                    '<div class="bet-leg-action">⚡ ' + info.actionText + '</div>' +
                   '</div>';
                 }).join("")
               : '<div class="muted">Nessun evento salvato in questa schedina.</div>') +
           '</div>';
 
         document.getElementById("betDetailModal").classList.add("open");
+        if (preserveScroll) modalCard.scrollTop = prevScroll;
         document.getElementById("btnCloseBetModal").addEventListener("click", closeBetModal);
       }
 
@@ -1339,40 +1353,28 @@
       }
 
       function renderHistoryView(area, user, now) {
-        area.innerHTML = "";
         const allBets = Array.isArray(user.bets) ? user.bets : [];
         const pendingCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "pending"; }).length;
         const wonCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "won"; }).length;
         const lostCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "lost"; }).length;
 
-        const tabsBar = document.createElement("div");
-        tabsBar.className = "filter-tabs";
-        [
-          { key: "pending", label: "Aperte (" + pendingCount + ")" },
-          { key: "won", label: "Vinte (" + wonCount + ")" },
-          { key: "lost", label: "Perse (" + lostCount + ")" }
-        ].forEach(function(t) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "filter-tab-btn" + (historyFilter === t.key ? " active" : "");
-          btn.textContent = t.label;
-          btn.addEventListener("click", function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            historyFilter = t.key;
-            renderViews();
-          });
-          tabsBar.appendChild(btn);
-        });
-        area.appendChild(tabsBar);
-
         const list = allBets.filter(function(b) { return normalizeBetStatus(b) === historyFilter; });
+
+        let html =
+          '<div class="filter-tabs">' +
+            '<button type="button" class="filter-tab-btn' + (historyFilter === "pending" ? " active" : "") + '" data-hist-tab="pending">Aperte (' + pendingCount + ')</button>' +
+            '<button type="button" class="filter-tab-btn' + (historyFilter === "won" ? " active" : "") + '" data-hist-tab="won">Vinte (' + wonCount + ')</button>' +
+            '<button type="button" class="filter-tab-btn' + (historyFilter === "lost" ? " active" : "") + '" data-hist-tab="lost">Perse (' + lostCount + ')</button>' +
+          '</div>';
+
         if (!list.length) {
-          area.innerHTML += '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina in questa sezione.</p></div>';
+          html += '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina in questa sezione.</p></div>';
+          area.innerHTML = html;
           return;
         }
 
-        list.forEach(function(b) {
+        html += list.map(function(b, idx) {
+          const betId = b.id != null ? String(b.id) : ("idx-" + idx);
           const norm = normalizeBetStatus(b);
           const sels = Array.isArray(b.selections) ? b.selections : [];
           const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now, norm) }; });
@@ -1391,31 +1393,32 @@
               }).join(" · ")
             : (b.lossReason || "Selezione non vincente");
 
-          const card = document.createElement("div");
-          card.className = "card match-card-clickable";
-          card.innerHTML =
-            '<div class="row"><strong>' + (b.createdAt || "Schedina") + '</strong><div class="row" style="gap:6px;">' + overallBadge + '<button type="button" class="secondary">Dettaglio</button></div></div>' +
+          const liveLegsHtml = legInfos.slice(0, 3).map(function(item) {
+            const s = item.sel, info = item.info;
+            const legCls = info.statusKey === "lost" ? " is-lost" : (info.statusKey === "won" ? " is-won" : "");
+            return '<div class="bet-leg' + legCls + '">' +
+              '<div><strong>' + (s.matchLabel || "Match") + '</strong> · <span>' + (s.pickLabel || s.pick || "") + '</span></div>' +
+              '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
+              '<div class="bet-leg-action">⚡ ' + info.actionText + '</div>' +
+            '</div>';
+          }).join("");
+
+          const co = norm === "pending" ? computeCashOutValue(b, now) : null;
+          const cashOutHtml = norm === "pending"
+            ? '<button type="button" class="cashout-btn" style="margin-top:10px;" data-cashout-id="' + betId + '" ' + (!co.available ? "disabled" : "") + '>' + (co.available ? "Cash Out · " + co.amount.toFixed(2) + " €" : "Cash Out non disponibile") + '</button>'
+            : '';
+
+          return '<div class="card match-card-clickable" data-open-bet="' + betId + '">' +
+            '<div class="row"><strong>' + (b.createdAt || "Schedina") + '</strong><div class="row" style="gap:6px;">' + overallBadge + '<button type="button" class="secondary" data-open-bet="' + betId + '">Dettaglio</button></div></div>' +
             '<div class="muted" style="margin-top:6px;">Puntata: ' + Number(b.stake || 0).toFixed(2) + ' € · Quota: ' + Number(b.totalOdds || 1).toFixed(2) + ' · Vincita: ' + Number(b.payout || 0).toFixed(2) + ' €</div>' +
-            (norm === "lost" ? '<div class="loss-reason-box">❌ Colpevoli: ' + culpritText + '</div>' : '');
+            (norm === "lost" ? '<div class="loss-reason-box">❌ Colpevoli: ' + culpritText + '</div>' : '') +
+            liveLegsHtml +
+            (sels.length > 3 ? '<div class="muted" style="margin-top:6px;">+' + (sels.length - 3) + ' altre giocate · Tocca per aprire tutto</div>' : '') +
+            cashOutHtml +
+          '</div>';
+        }).join("");
 
-          card.addEventListener("click", function() { openBetModal(b.id); });
-
-          if (norm === "pending") {
-            const co = computeCashOutValue(b, now);
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "cashout-btn";
-            btn.style.marginTop = "10px";
-            btn.disabled = !co.available;
-            btn.textContent = co.available ? "Cash Out · " + co.amount.toFixed(2) + " €" : "Cash Out non disponibile";
-            btn.addEventListener("click", function(e) {
-              e.stopPropagation();
-              executeCashOut(b.id);
-            });
-            card.appendChild(btn);
-          }
-          area.appendChild(card);
-        });
+        area.innerHTML = html;
       }
 
       function renderRankingView(area, currentUser) {
@@ -1524,6 +1527,31 @@
         if (!user) { document.getElementById("authBox").style.display = "block"; document.getElementById("appBox").style.display = "none"; document.getElementById("slipBar").style.display = "none"; }
         else { document.getElementById("authBox").style.display = "none"; document.getElementById("appBox").style.display = "block"; document.getElementById("userLabel").textContent = user.username; renderViews(); updateSlipUI(); }
       }
+
+      document.getElementById("contentArea").addEventListener("click", function(e) {
+        if (activeTab !== "history") return;
+        const tabBtn = e.target.closest("[data-hist-tab]");
+        if (tabBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          historyFilter = tabBtn.getAttribute("data-hist-tab");
+          renderViews();
+          return;
+        }
+        const coBtn = e.target.closest("[data-cashout-id]");
+        if (coBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          executeCashOut(coBtn.getAttribute("data-cashout-id"));
+          return;
+        }
+        const openEl = e.target.closest("[data-open-bet]");
+        if (openEl) {
+          e.preventDefault();
+          e.stopPropagation();
+          openBetModal(openEl.getAttribute("data-open-bet"));
+        }
+      });
 
       document.getElementById("betDetailModal").addEventListener("click", function(e) { if (e.target.id === "betDetailModal") closeBetModal(); });
       document.getElementById("brandLogo").addEventListener("click", function() { destroyStadium3D(); activeTab = "top"; selectedMatchId = null; renderViews(); });
