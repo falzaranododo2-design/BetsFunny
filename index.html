@@ -74,11 +74,7 @@
       0% { opacity: 0.45; transform: scale(0.9); }
       100% { opacity: 1; transform: scale(1.15); }
     }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
     .brand-xmas-box {
       position: relative;
       display: inline-flex;
@@ -87,19 +83,9 @@
       cursor: pointer;
       user-select: none;
     }
-    .brand {
-      position: relative;
-      z-index: 2;
-      font-weight: 900;
-      font-size: 1.18rem;
-      color: var(--blue-dark);
-      line-height: 1;
-    }
+    .brand { position: relative; z-index: 2; font-weight: 900; font-size: 1.18rem; color: var(--blue-dark); line-height: 1; }
     .brand span { color: var(--blue); }
-    .brand-n {
-      position: relative;
-      display: inline-block;
-    }
+    .brand-n { position: relative; display: inline-block; }
     .santa-hat-svg {
       position: absolute;
       top: -16px;
@@ -111,13 +97,7 @@
       transform: rotate(11deg);
       filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.25));
     }
-    .brand-snow {
-      position: absolute;
-      inset: 6px -4px -20px -4px;
-      z-index: 5;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .brand-snow { position: absolute; inset: 6px -4px -20px -4px; z-index: 5; pointer-events: none; overflow: hidden; }
     .flake {
       position: absolute;
       top: -8px;
@@ -140,25 +120,11 @@
       text-align: right;
       line-height: 1.1;
       box-shadow: 0 2px 6px rgba(29, 78, 216, 0.12);
+      white-space: nowrap;
     }
-    .wallet-amount {
-      font-weight: 900;
-      font-size: 0.94rem;
-      color: #000000;
-      display: block;
-    }
-    .wallet-scale {
-      font-weight: 700;
-      font-size: 0.68rem;
-      color: var(--blue-dark);
-      display: block;
-      margin-top: 1px;
-    }
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .wallet-amount { font-weight: 900; font-size: 0.94rem; color: #000000; display: block; }
+    .wallet-scale { font-weight: 700; font-size: 0.68rem; color: var(--blue-dark); display: block; margin-top: 1px; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 14px; }
     .xmas-ribbon {
       background: linear-gradient(90deg, #991b1b 0%, #dc2626 45%, #15803d 100%);
       color: #ffffff;
@@ -175,28 +141,9 @@
       box-shadow: 0 3px 10px rgba(153, 27, 27, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.45);
     }
-    .app-layout {
-      display: grid;
-      grid-template-columns: 215px 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-    .sidebar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      position: sticky;
-      top: 68px;
-    }
-    .side-title {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 4px 8px 8px;
-      letter-spacing: 0.04em;
-    }
+    .app-layout { display: grid; grid-template-columns: 215px 1fr; gap: 14px; align-items: start; }
+    .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; position: sticky; top: 68px; }
+    .side-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); padding: 4px 8px 8px; letter-spacing: 0.04em; }
     .side-btn {
       width: 100%;
       text-align: left;
@@ -213,11 +160,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .side-btn.active {
-      background: var(--blue);
-      color: #ffffff;
-      border-color: var(--blue);
-    }
+    .side-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
     .side-btn:not(.active):hover { background: var(--surface-2); }
     .menu-toggle-btn { display: none; }
     @media (max-width: 780px) {
@@ -235,40 +178,13 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
     }
-    .calendar-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .calendar-bar input[type="date"] {
-      width: auto;
-      margin: 0;
-      padding: 7px 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      border-radius: 9px;
-    }
+    .calendar-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+    .calendar-bar input[type="date"] { width: auto; margin: 0; padding: 7px 10px; font-size: 0.84rem; font-weight: 700; border-radius: 9px; }
     .match-card-clickable { cursor: pointer; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .scale-sub { font-size: 0.72rem; font-weight: 700; color: var(--blue-dark); }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      background: var(--blue-soft);
-      color: var(--blue-dark);
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; background: var(--blue-soft); color: var(--blue-dark); }
     .badge.live { background: #fee2e2; color: var(--danger); }
     .badge.virtual { background: #dcfce7; color: var(--xmas-green); }
     .badge.won { background: #ccfbf1; color: var(--ok); }
@@ -276,224 +192,66 @@
     .badge.pending { background: #fef3c7; color: #92400e; }
     .badge.gold { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
     .teams { font-size: 1rem; font-weight: 800; margin: 10px 0 6px; color: var(--text); }
-    .score-big {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--blue-dark);
-      background: var(--surface-2);
-      padding: 4px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
+    .score-big { font-size: 1.25rem; font-weight: 900; color: var(--blue-dark); background: var(--surface-2); padding: 4px 12px; border-radius: 10px; border: 1px solid var(--border); }
     .open-page-link { font-size: 0.8rem; color: var(--blue); font-weight: 800; }
     .odds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .odds-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .market-title { font-size: 0.9rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
-    .odd-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 8px;
-      cursor: pointer;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.83rem;
-    }
+    .odd-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: center; font-weight: 700; font-size: 0.83rem; }
     .odd-btn.selected { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
     .odd-btn.selected .odd-val { color: #ffffff; }
     .odd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .odd-val { display: block; color: var(--blue); font-weight: 900; margin-top: 3px; }
-    input, select, textarea, button.primary {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
-    }
+    input, select, textarea, button.primary { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem; }
     input, select, textarea { background: var(--surface-2); color: var(--text); margin-bottom: 10px; }
     button.primary { background: var(--blue); color: #ffffff; font-weight: 800; border: none; cursor: pointer; }
     button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--blue-dark);
-      border: 1px solid var(--border);
-      padding: 8px 11px;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
+    button.secondary { background: var(--surface-2); color: var(--blue-dark); border: 1px solid var(--border); padding: 8px 11px; border-radius: 9px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
     button.secondary.active-sort { background: var(--blue); color: #ffffff; border-color: var(--blue-dark); }
-    button.cashout-btn {
-      background: #0f766e;
-      color: #ffffff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
+    button.cashout-btn { background: #0f766e; color: #ffffff; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
     button.cashout-btn:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
-    .back-btn {
-      background: var(--surface);
-      color: var(--blue-dark);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
+    .back-btn { background: var(--surface); color: var(--blue-dark); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; margin-bottom: 12px; }
+    .rank-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .rank-pos { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 900; font-size: 0.82rem; margin-right: 8px; }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-mini { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat-mini strong { display: block; font-size: 0.95rem; color: var(--blue-dark); }
+    .stat-mini span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .filter-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; background: var(--surface-2); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .filter-tab-btn { border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.85rem; padding: 8px; border-radius: 9px; cursor: pointer; }
+    .filter-tab-btn.active { background: var(--blue); color: #ffffff; }
+    .bet-leg {
+      margin-top: 8px;
+      padding: 9px 10px;
       border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .rank-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-top: 1px solid var(--border);
-    }
-    .rank-pos {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      font-weight: 900;
-      font-size: 0.82rem;
-      margin-right: 8px;
-    }
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      flex-wrap: wrap;
     }
-    .stat-mini {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-mini strong { display: block; font-size: 0.95rem; color: var(--blue-dark); }
-    .stat-mini span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .filter-tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 0.85rem;
-      padding: 8px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .filter-tab-btn.active {
-      background: var(--blue);
-      color: #ffffff;
-    }
-    .pitch-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 250px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0b1220;
-      border: 2px solid var(--blue);
-      margin-top: 10px;
-    }
-    .pitch-overlay-banner {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      pointer-events: none;
-      white-space: nowrap;
-      z-index: 4;
-    }
-    .pitch-goal-flash {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(220, 38, 38, 0.15) 60%, transparent 80%);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
+    .bet-leg-score {
       font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
-      pointer-events: none;
-      z-index: 5;
-    }
-    .ticker-box {
-      margin-top: 8px;
-      background: var(--surface-2);
+      font-size: 0.86rem;
+      color: var(--blue-dark);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      max-height: 110px;
-      overflow-y: auto;
+      border-radius: 8px;
+      padding: 3px 8px;
     }
+    .pitch-3d-wrap { position: relative; width: 100%; height: 250px; border-radius: 12px; overflow: hidden; background: #0b1220; border: 2px solid var(--blue); margin-top: 10px; }
+    .pitch-overlay-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #ffffff; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255, 255, 255, 0.35); pointer-events: none; white-space: nowrap; z-index: 4; }
+    .pitch-goal-flash { position: absolute; inset: 0; background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(220, 38, 38, 0.15) 60%, transparent 80%); display: none; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: #ffffff; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8); pointer-events: none; z-index: 5; }
+    .ticker-box { margin-top: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; max-height: 110px; overflow-y: auto; }
     .ticker-row { padding: 3px 0; border-bottom: 1px dashed var(--border); }
     .ticker-row:last-child { border-bottom: none; }
-    .challenge-item {
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-2);
-      margin-top: 8px;
-    }
-    .slip-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #ffffff;
-      border-top: 2px solid #dc2626;
-      padding: 10px 14px;
-      z-index: 35;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-    }
+    .challenge-item { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); margin-top: 8px; }
+    .slip-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #ffffff; border-top: 2px solid #dc2626; padding: 10px 14px; z-index: 35; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08); }
     .slip-inner { max-width: 1060px; margin: 0 auto; }
     .sel-item { padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.84rem; }
-    .toast {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--blue-dark);
-      color: #ffffff;
-      border: 1px solid var(--blue);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      z-index: 60;
-      display: none;
-    }
+    .toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: var(--blue-dark); color: #ffffff; border: 1px solid var(--blue); padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 60; display: none; }
     .cards-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .cards-toolbar select, .cards-toolbar input { width: auto; min-width: 150px; margin: 0; padding: 8px 10px; font-size: 0.85rem; }
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
@@ -503,11 +261,7 @@
     .rarity-rara { border-color: #2563eb; background: linear-gradient(180deg, #eff6ff, #dbeafe); }
     .rarity-epica { border-color: #9333ea; background: linear-gradient(180deg, #faf5ff, #f3e8ff); }
     .rarity-mitica { border-color: #0891b2; background: linear-gradient(180deg, #ecfeff, #fef9c3); }
-    .rarity-leggendaria {
-      border-color: #eab308;
-      background: linear-gradient(135deg, #fffbeb 0%, #fef08a 45%, #fee2e2 100%);
-      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28);
-    }
+    .rarity-leggendaria { border-color: #eab308; background: linear-gradient(135deg, #fffbeb 0%, #fef08a 45%, #fee2e2 100%); box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28); }
     .player-photo { width: 100%; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.12); background: #0f172a; }
     .rarity-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; color: #ffffff; }
     .pill-comune { background: #475569; }
@@ -611,9 +365,7 @@
         </aside>
 
         <main style="min-width:0;">
-          <div id="listView">
-            <div id="contentArea"></div>
-          </div>
+          <div id="listView"><div id="contentArea"></div></div>
           <div id="matchDetailView" style="display:none;"></div>
         </main>
       </div>
@@ -668,11 +420,7 @@
         "Bayern Monaco", "Borussia Dortmund", "Bayer Leverkusen", "RB Lipsia", "Stoccarda",
         "PSG", "Marsiglia", "Lione", "Monaco", "Lille", "Nizza"
       ];
-
-      const LEAGUES = [
-        "Serie A", "Premier League", "La Liga", "Bundesliga",
-        "Ligue 1", "Champions League", "Europa League", "Coppa Italia"
-      ];
+      const LEAGUES = ["Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1", "Champions League", "Europa League", "Coppa Italia"];
 
       const RARITIES = {
         comune:      { label: "Comune",      price: 1e6,    pill: "pill-comune",      card: "rarity-comune" },
@@ -682,88 +430,66 @@
         leggendaria: { label: "Leggendaria", price: 1e15,   pill: "pill-leggendaria", card: "rarity-leggendaria" }
       };
 
-      const CARD_LEAGUES = [
-        "Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1",
-        "Liga Portugal", "Eredivisie", "Serie B", "Serie C", "La Liga 2",
-        "2. Bundesliga", "Liga Portugal 2", "Championship", "Ligue 2", "MLS", "Brasileirão"
-      ];
+      const CARD_LEAGUES = ["Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1", "Liga Portugal", "Eredivisie", "Serie B", "Serie C", "La Liga 2", "2. Bundesliga", "Liga Portugal 2", "Championship", "Ligue 2", "MLS", "Brasileirão"];
       const CARD_ROLES = ["POR", "DIF", "CEN", "ATT"];
-      const FIRST_NAMES = [
-        "Marco", "Luca", "Matteo", "Lorenzo", "Andrea", "Mateo", "Lucas", "Gabriel",
-        "Julian", "Thiago", "Noah", "Liam", "Hugo", "Rafael", "Daniel", "David",
-        "Tomas", "Enzo", "Nico", "Alex", "Federico", "Diego", "Samuel", "Bruno"
-      ];
-      const LAST_NAMES = [
-        "Rossi", "Bianchi", "Conti", "Silva", "Santos", "Fernandez", "Lopez", "Garcia",
-        "Muller", "Weber", "Dubois", "Martin", "Smith", "Taylor", "Costa", "Pereira",
-        "Reyes", "Kovacs", "Moreau", "Alvarez", "Romano", "Gallo", "Vidal", "Torres"
-      ];
+      const FIRST_NAMES = ["Marco", "Luca", "Matteo", "Lorenzo", "Andrea", "Mateo", "Lucas", "Gabriel", "Julian", "Thiago", "Noah", "Liam", "Hugo", "Rafael", "Daniel", "David", "Tomas", "Enzo", "Nico", "Alex", "Federico", "Diego", "Samuel", "Bruno"];
+      const LAST_NAMES = ["Rossi", "Bianchi", "Conti", "Silva", "Santos", "Fernandez", "Lopez", "Garcia", "Muller", "Weber", "Dubois", "Martin", "Smith", "Taylor", "Costa", "Pereira", "Reyes", "Kovacs", "Moreau", "Alvarez", "Romano", "Gallo", "Vidal", "Torres"];
 
       function buildDefaultCatalog() {
         const out = [
-          { id: "mbappe",      name: "Kylian Mbappé",         league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-          { id: "haaland",     name: "Erling Haaland",        league: "Premier League",   role: "ATT", rarity: "leggendaria" },
-          { id: "bellingham",  name: "Jude Bellingham",       league: "La Liga",          role: "CEN", rarity: "leggendaria" },
-          { id: "vinicius",    name: "Vinícius Júnior",       league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-          { id: "yamal",       name: "Lamine Yamal",          league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-          { id: "rodri",       name: "Rodri",                 league: "Premier League",   role: "CEN", rarity: "leggendaria" },
-          { id: "kane",        name: "Harry Kane",            league: "Bundesliga",       role: "ATT", rarity: "leggendaria" },
-          { id: "salah",       name: "Mohamed Salah",         league: "Premier League",   role: "ATT", rarity: "leggendaria" },
-          { id: "musiala",     name: "Jamal Musiala",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
-          { id: "wirtz",       name: "Florian Wirtz",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
-          { id: "saka",        name: "Bukayo Saka",           league: "Premier League",   role: "ATT", rarity: "mitica" },
-          { id: "pedri",       name: "Pedri",                 league: "La Liga",          role: "CEN", rarity: "mitica" },
-          { id: "lautaro",     name: "Lautaro Martínez",      league: "Serie A",          role: "ATT", rarity: "mitica" },
-          { id: "barella",     name: "Nicolò Barella",        league: "Serie A",          role: "CEN", rarity: "mitica" },
-          { id: "dembele",     name: "Ousmane Dembélé",       league: "Ligue 1",          role: "ATT", rarity: "mitica" },
-          { id: "gyokeres",    name: "Viktor Gyökeres",       league: "Liga Portugal",    role: "ATT", rarity: "mitica" },
-          { id: "leao",        name: "Rafael Leão",           league: "Serie A",          role: "ATT", rarity: "epica" },
-          { id: "kvara",       name: "Khvicha Kvaratskhelia", league: "Ligue 1",          role: "ATT", rarity: "epica" },
-          { id: "palmer",      name: "Cole Palmer",           league: "Premier League",   role: "CEN", rarity: "epica" },
-          { id: "valverde",    name: "Federico Valverde",     league: "La Liga",          role: "CEN", rarity: "epica" },
-          { id: "kim",         name: "Kim Min-jae",           league: "Bundesliga",       role: "DIF", rarity: "epica" },
-          { id: "diogo_c",     name: "Diogo Costa",           league: "Liga Portugal",    role: "POR", rarity: "epica" },
-          { id: "estevao",     name: "Estêvão",               league: "Brasileirão",      role: "ATT", rarity: "epica" },
-          { id: "simons",      name: "Xavi Simons",           league: "Bundesliga",       role: "CEN", rarity: "epica" },
-          { id: "buongiorno",  name: "Alessandro Buongiorno", league: "Serie A",          role: "DIF", rarity: "rara" },
-          { id: "lookman",     name: "Ademola Lookman",       league: "Serie A",          role: "ATT", rarity: "rara" },
-          { id: "nico_w",      name: "Nico Williams",         league: "La Liga",          role: "ATT", rarity: "rara" },
-          { id: "schlotter",   name: "Nico Schlotterbeck",    league: "Bundesliga",       role: "DIF", rarity: "rara" },
-          { id: "mora",        name: "Rodrigo Mora",          league: "Liga Portugal",    role: "CEN", rarity: "rara" },
-          { id: "cherki",      name: "Rayan Cherki",          league: "Ligue 1",          role: "CEN", rarity: "rara" },
-          { id: "hansen",      name: "Isak Hansen",           league: "Eredivisie",       role: "CEN", rarity: "rara" },
-          { id: "almeida",     name: "Pedro Gonçalves",       league: "Liga Portugal",    role: "CEN", rarity: "rara" },
-          { id: "berardi_b",   name: "Luca Moro",             league: "Serie B",          role: "ATT", rarity: "comune" },
-          { id: "palermo_b",   name: "Matteo Brunori",        league: "Serie B",          role: "ATT", rarity: "comune" },
-          { id: "cerignola_c", name: "Michele Cuppone",       league: "Serie C",          role: "ATT", rarity: "comune" },
-          { id: "avellino_c",  name: "Cosimo Patierno",       league: "Serie C",          role: "ATT", rarity: "comune" },
-          { id: "liga2_1",     name: "Luis Suárez",           league: "La Liga 2",        role: "ATT", rarity: "comune" },
-          { id: "liga2_2",     name: "Jonathan Viera",        league: "La Liga 2",        role: "CEN", rarity: "comune" },
-          { id: "bund2_1",     name: "Davie Selke",           league: "2. Bundesliga",    role: "ATT", rarity: "comune" },
-          { id: "bund2_2",     name: "Marcel Hartel",         league: "2. Bundesliga",    role: "CEN", rarity: "comune" },
-          { id: "port2_1",     name: "André Clóvis",          league: "Liga Portugal 2",  role: "ATT", rarity: "comune" },
-          { id: "champ_1",     name: "Gustavo Hamer",         league: "Championship",     role: "CEN", rarity: "comune" },
-          { id: "ligue2_1",    name: "Gauthier Hein",         league: "Ligue 2",          role: "CEN", rarity: "comune" },
-          { id: "mls_1",       name: "Riqui Puig",            league: "MLS",              role: "CEN", rarity: "comune" }
+          { id: "mbappe", name: "Kylian Mbappé", league: "La Liga", role: "ATT", rarity: "leggendaria" },
+          { id: "haaland", name: "Erling Haaland", league: "Premier League", role: "ATT", rarity: "leggendaria" },
+          { id: "bellingham", name: "Jude Bellingham", league: "La Liga", role: "CEN", rarity: "leggendaria" },
+          { id: "vinicius", name: "Vinícius Júnior", league: "La Liga", role: "ATT", rarity: "leggendaria" },
+          { id: "yamal", name: "Lamine Yamal", league: "La Liga", role: "ATT", rarity: "leggendaria" },
+          { id: "rodri", name: "Rodri", league: "Premier League", role: "CEN", rarity: "leggendaria" },
+          { id: "kane", name: "Harry Kane", league: "Bundesliga", role: "ATT", rarity: "leggendaria" },
+          { id: "salah", name: "Mohamed Salah", league: "Premier League", role: "ATT", rarity: "leggendaria" },
+          { id: "musiala", name: "Jamal Musiala", league: "Bundesliga", role: "CEN", rarity: "mitica" },
+          { id: "wirtz", name: "Florian Wirtz", league: "Bundesliga", role: "CEN", rarity: "mitica" },
+          { id: "saka", name: "Bukayo Saka", league: "Premier League", role: "ATT", rarity: "mitica" },
+          { id: "pedri", name: "Pedri", league: "La Liga", role: "CEN", rarity: "mitica" },
+          { id: "lautaro", name: "Lautaro Martínez", league: "Serie A", role: "ATT", rarity: "mitica" },
+          { id: "barella", name: "Nicolò Barella", league: "Serie A", role: "CEN", rarity: "mitica" },
+          { id: "dembele", name: "Ousmane Dembélé", league: "Ligue 1", role: "ATT", rarity: "mitica" },
+          { id: "gyokeres", name: "Viktor Gyökeres", league: "Liga Portugal", role: "ATT", rarity: "mitica" },
+          { id: "leao", name: "Rafael Leão", league: "Serie A", role: "ATT", rarity: "epica" },
+          { id: "kvara", name: "Khvicha Kvaratskhelia", league: "Ligue 1", role: "ATT", rarity: "epica" },
+          { id: "palmer", name: "Cole Palmer", league: "Premier League", role: "CEN", rarity: "epica" },
+          { id: "valverde", name: "Federico Valverde", league: "La Liga", role: "CEN", rarity: "epica" },
+          { id: "kim", name: "Kim Min-jae", league: "Bundesliga", role: "DIF", rarity: "epica" },
+          { id: "diogo_c", name: "Diogo Costa", league: "Liga Portugal", role: "POR", rarity: "epica" },
+          { id: "estevao", name: "Estêvão", league: "Brasileirão", role: "ATT", rarity: "epica" },
+          { id: "simons", name: "Xavi Simons", league: "Bundesliga", role: "CEN", rarity: "epica" },
+          { id: "buongiorno", name: "Alessandro Buongiorno", league: "Serie A", role: "DIF", rarity: "rara" },
+          { id: "lookman", name: "Ademola Lookman", league: "Serie A", role: "ATT", rarity: "rara" },
+          { id: "nico_w", name: "Nico Williams", league: "La Liga", role: "ATT", rarity: "rara" },
+          { id: "schlotter", name: "Nico Schlotterbeck", league: "Bundesliga", role: "DIF", rarity: "rara" },
+          { id: "mora", name: "Rodrigo Mora", league: "Liga Portugal", role: "CEN", rarity: "rara" },
+          { id: "cherki", name: "Rayan Cherki", league: "Ligue 1", role: "CEN", rarity: "rara" },
+          { id: "hansen", name: "Isak Hansen", league: "Eredivisie", role: "CEN", rarity: "rara" },
+          { id: "almeida", name: "Pedro Gonçalves", league: "Liga Portugal", role: "CEN", rarity: "rara" },
+          { id: "berardi_b", name: "Luca Moro", league: "Serie B", role: "ATT", rarity: "comune" },
+          { id: "palermo_b", name: "Matteo Brunori", league: "Serie B", role: "ATT", rarity: "comune" },
+          { id: "cerignola_c", name: "Michele Cuppone", league: "Serie C", role: "ATT", rarity: "comune" },
+          { id: "avellino_c", name: "Cosimo Patierno", league: "Serie C", role: "ATT", rarity: "comune" },
+          { id: "liga2_1", name: "Luis Suárez", league: "La Liga 2", role: "ATT", rarity: "comune" },
+          { id: "liga2_2", name: "Jonathan Viera", league: "La Liga 2", role: "CEN", rarity: "comune" },
+          { id: "bund2_1", name: "Davie Selke", league: "2. Bundesliga", role: "ATT", rarity: "comune" },
+          { id: "bund2_2", name: "Marcel Hartel", league: "2. Bundesliga", role: "CEN", rarity: "comune" },
+          { id: "port2_1", name: "André Clóvis", league: "Liga Portugal 2", role: "ATT", rarity: "comune" },
+          { id: "champ_1", name: "Gustavo Hamer", league: "Championship", role: "CEN", rarity: "comune" },
+          { id: "ligue2_1", name: "Gauthier Hein", league: "Ligue 2", role: "CEN", rarity: "comune" },
+          { id: "mls_1", name: "Riqui Puig", league: "MLS", role: "CEN", rarity: "comune" }
         ];
         const used = new Set(out.map(function(c) { return c.id; }));
-
         for (let i = 1; i <= 492; i++) {
           const id = "leg-" + i;
           if (used.has(id)) continue;
           used.add(id);
-          const league = CARD_LEAGUES[i % CARD_LEAGUES.length];
-          const role = CARD_ROLES[i % CARD_ROLES.length];
-          const name = FIRST_NAMES[i % FIRST_NAMES.length] + " " + LAST_NAMES[(i * 7) % LAST_NAMES.length] + " Legend #" + i;
-          out.push({ id: id, name: name, league: league, role: role, rarity: "leggendaria" });
+          out.push({ id: id, name: FIRST_NAMES[i % FIRST_NAMES.length] + " " + LAST_NAMES[(i * 7) % LAST_NAMES.length] + " Legend #" + i, league: CARD_LEAGUES[i % CARD_LEAGUES.length], role: CARD_ROLES[i % CARD_ROLES.length], rarity: "leggendaria" });
         }
-
-        const tiers = [
-          { rarity: "mitica", count: 300 },
-          { rarity: "epica", count: 500 },
-          { rarity: "rara", count: 800 },
-          { rarity: "comune", count: 1000 }
-        ];
+        const tiers = [{ rarity: "mitica", count: 300 }, { rarity: "epica", count: 500 }, { rarity: "rara", count: 800 }, { rarity: "comune", count: 1000 }];
         let seq = 1;
         for (let t = 0; t < tiers.length; t++) {
           const tier = tiers[t];
@@ -771,10 +497,7 @@
             const id = "card-" + seq;
             if (used.has(id)) continue;
             used.add(id);
-            const league = CARD_LEAGUES[seq % CARD_LEAGUES.length];
-            const role = CARD_ROLES[seq % CARD_ROLES.length];
-            const name = FIRST_NAMES[(seq * 3) % FIRST_NAMES.length] + " " + LAST_NAMES[(seq * 11) % LAST_NAMES.length] + " #" + seq;
-            out.push({ id: id, name: name, league: league, role: role, rarity: tier.rarity });
+            out.push({ id: id, name: FIRST_NAMES[(seq * 3) % FIRST_NAMES.length] + " " + LAST_NAMES[(seq * 11) % LAST_NAMES.length] + " #" + seq, league: CARD_LEAGUES[seq % CARD_LEAGUES.length], role: CARD_ROLES[seq % CARD_ROLES.length], rarity: tier.rarity });
           }
         }
         return out;
@@ -788,17 +511,8 @@
       let fixturesSyncing = false;
       let lastFixturesSyncAt = 0;
 
-      if (
-        typeof window.supabase !== "undefined" &&
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_ANON_KEY.indexOf("METTI_QUI") === -1
-      ) {
-        try {
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        } catch (e) {
-          supabaseClient = null;
-        }
+      if (typeof window.supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf("METTI_QUI") === -1) {
+        try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { supabaseClient = null; }
       }
 
       let state = loadState();
@@ -827,9 +541,7 @@
       let stadium3D = null;
       let stadiumAnimId = null;
 
-      function readJson(key, fallback) {
-        try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch (e) { return fallback; }
-      }
+      function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch (e) { return fallback; } }
       function loadCards() { return readJson(CARDS_KEY, { owned: [] }); }
       function saveCards() { try { localStorage.setItem(CARDS_KEY, JSON.stringify(cardsData)); } catch (e) {} }
       function loadShop() { return readJson(SHOP_KEY, { prestige: 0 }); }
@@ -843,51 +555,24 @@
         return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
       }
 
-      function toLocalISO(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-        const d = String(dateObj.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-
-      function addDaysISO(offset) {
-        const d = new Date();
-        d.setDate(d.getDate() + offset);
-        return toLocalISO(d);
-      }
-
-      function nextWeekdayISO(targetDay) {
-        const d = new Date();
-        const diff = (targetDay - d.getDay() + 7) % 7;
-        d.setDate(d.getDate() + diff);
-        return toLocalISO(d);
-      }
-
-      function getJan31CutoffMs() {
-        const now = new Date();
-        const targetYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
-        return new Date(targetYear, 0, 31, 23, 0, 0, 0).getTime();
-      }
-
+      function toLocalISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      function addDaysISO(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return toLocalISO(d); }
+      function nextWeekdayISO(targetDay) { const d = new Date(); d.setDate(d.getDate() + ((targetDay - d.getDay() + 7) % 7)); return toLocalISO(d); }
+      function getJan31CutoffMs() { const now = new Date(); const y = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1; return new Date(y, 0, 31, 23, 0, 0, 0).getTime(); }
       function parseEventStartMs(ev) {
         if (!ev) return NaN;
         const raw = ev.kickoffAt || ev.kickoff_at || ev.startTime;
         if (typeof raw === "number") return raw;
-        if (typeof raw === "string" && raw.trim()) {
-          const parsed = Date.parse(raw);
-          if (!Number.isNaN(parsed)) return parsed;
-        }
+        if (typeof raw === "string" && raw.trim()) { const p = Date.parse(raw); if (!Number.isNaN(p)) return p; }
         return NaN;
       }
-
       function eventMatchesCalendarDate(ev, isoDate) {
         if (ev.mode === "virtual") return !isoDate && !calendarRangeEndMs;
         const startTs = parseEventStartMs(ev);
         if (Number.isNaN(startTs)) return !isoDate && !calendarRangeEndMs;
         if (calendarRangeEndMs) {
           const endTs = ev.endTime && !Number.isNaN(Number(ev.endTime)) ? Number(ev.endTime) : startTs + 5400 * 1000;
-          const nowStart = new Date();
-          nowStart.setHours(0, 0, 0, 0);
+          const nowStart = new Date(); nowStart.setHours(0, 0, 0, 0);
           return startTs >= nowStart.getTime() && endTs <= calendarRangeEndMs;
         }
         if (!isoDate) return true;
@@ -898,40 +583,23 @@
         const validRarities = new Set(Object.keys(RARITIES));
         function applyRows(rows) {
           if (!Array.isArray(rows) || rows.length === 0) return false;
-          const normalized = rows
-            .filter(function(r) { return r && r.id && r.name && r.league && validRarities.has(r.rarity); })
-            .map(function(r) {
-              return {
-                id: String(r.id),
-                name: String(r.name),
-                league: String(r.league),
-                role: String(r.role || "CEN"),
-                rarity: String(r.rarity)
-              };
-            });
-          if (normalized.length === 0) return false;
+          const normalized = rows.filter(function(r) { return r && r.id && r.name && r.league && validRarities.has(r.rarity); })
+            .map(function(r) { return { id: String(r.id), name: String(r.name), league: String(r.league), role: String(r.role || "CEN"), rarity: String(r.rarity) }; });
+          if (!normalized.length) return false;
           CATALOG.length = 0;
           for (let i = 0; i < normalized.length; i++) CATALOG.push(normalized[i]);
           if (getUser()) renderViews();
           return true;
         }
-
         if (supabaseClient) {
           try {
-            const { data, error } = await supabaseClient
-              .from(PLAYER_CARDS_TABLE)
-              .select("id,name,league,role,rarity")
-              .range(0, 4999);
+            const { data, error } = await supabaseClient.from(PLAYER_CARDS_TABLE).select("id,name,league,role,rarity").range(0, 4999);
             if (!error && applyRows(data)) return;
           } catch (e) {}
         }
-
         try {
           const res = await fetch("./cards_catalog.json", { cache: "no-store" });
-          if (res.ok) {
-            const rows = await res.json();
-            applyRows(rows);
-          }
+          if (res.ok) applyRows(await res.json());
         } catch (e) {}
       }
 
@@ -953,18 +621,13 @@
         flakes.forEach(function(f) {
           const el = document.createElement("span");
           el.className = "flake";
-          el.style.left = f.left;
-          el.style.width = f.size + "px";
-          el.style.height = f.size + "px";
-          el.style.animationDuration = f.dur;
-          el.style.animationDelay = f.delay;
-          el.style.setProperty("--drift", f.drift);
+          el.style.left = f.left; el.style.width = f.size + "px"; el.style.height = f.size + "px";
+          el.style.animationDuration = f.dur; el.style.animationDelay = f.delay; el.style.setProperty("--drift", f.drift);
           box.appendChild(el);
         });
       }
 
       function rnd(min, max) { return +(min + Math.random() * (max - min)).toFixed(2); }
-
       function formatScaleLabel(amount) {
         const abs = Math.abs(Number(amount) || 0);
         if (abs >= 1e15) return "Scala: Quadrilioni";
@@ -974,10 +637,8 @@
         if (abs >= 1e3) return "Scala: Migliaia";
         return "Scala: Unità";
       }
-
       function formatMoneyCompact(amount) {
-        const n = Number(amount) || 0;
-        const abs = Math.abs(n);
+        const n = Number(amount) || 0, abs = Math.abs(n);
         if (!Number.isFinite(abs)) return "∞ €";
         if (abs >= 1e21) return n.toExponential(2) + " €";
         if (abs >= 1e15) return (n / 1e15).toFixed(2) + " Qa €";
@@ -986,7 +647,6 @@
         if (abs >= 1e6) return (n / 1e6).toFixed(2) + " M €";
         return n.toFixed(2) + " €";
       }
-
       function fmtCardPrice(n) {
         if (n >= 1e15) return "1.000 T €";
         if (n >= 1e14) return "100 T €";
@@ -998,72 +658,23 @@
 
       function buildMarkets(homeTeam, awayTeam) {
         return {
-          "1X2": [
-            { code: "1", label: homeTeam, odds: rnd(1.55, 3.65) },
-            { code: "X", label: "Pareggio (X)", odds: rnd(2.80, 3.90) },
-            { code: "2", label: awayTeam, odds: rnd(1.65, 3.95) }
-          ],
-          "DC": [
-            { code: "1X", label: "1X (" + homeTeam + "/X)", odds: rnd(1.18, 1.63) },
-            { code: "12", label: "12 (No X)", odds: rnd(1.16, 1.51) },
-            { code: "X2", label: "X2 (X/" + awayTeam + ")", odds: rnd(1.22, 1.72) }
-          ],
-          "GG_NG": [
-            { code: "GG", label: "Gol (Entrambe segnano)", odds: rnd(1.45, 2.20) },
-            { code: "NG", label: "NoGol", odds: rnd(1.55, 2.40) }
-          ],
-          "OU_15": [
-            { code: "OVER_1.5", label: "Over 1.5", odds: rnd(1.20, 1.55) },
-            { code: "UNDER_1.5", label: "Under 1.5", odds: rnd(2.30, 3.70) }
-          ],
-          "OU_25": [
-            { code: "OVER_2.5", label: "Over 2.5", odds: rnd(1.50, 2.40) },
-            { code: "UNDER_2.5", label: "Under 2.5", odds: rnd(1.45, 2.30) }
-          ],
-          "OU_35": [
-            { code: "OVER_3.5", label: "Over 3.5", odds: rnd(2.10, 3.60) },
-            { code: "UNDER_3.5", label: "Under 3.5", odds: rnd(1.22, 1.57) }
-          ],
-          "HOME_OU_05": [
-            { code: "H_OVER_0.5", label: homeTeam + " Over 0.5", odds: rnd(1.18, 1.65) },
-            { code: "H_UNDER_0.5", label: homeTeam + " Under 0.5", odds: rnd(2.10, 4.20) }
-          ],
-          "HOME_OU_15": [
-            { code: "H_OVER_1.5", label: homeTeam + " Over 1.5", odds: rnd(1.75, 3.20) },
-            { code: "H_UNDER_1.5", label: homeTeam + " Under 1.5", odds: rnd(1.30, 2.05) }
-          ],
-          "AWAY_OU_05": [
-            { code: "A_OVER_0.5", label: awayTeam + " Over 0.5", odds: rnd(1.22, 1.75) },
-            { code: "A_UNDER_0.5", label: awayTeam + " Under 0.5", odds: rnd(2.00, 3.90) }
-          ],
-          "AWAY_OU_15": [
-            { code: "A_OVER_1.5", label: awayTeam + " Over 1.5", odds: rnd(1.85, 3.40) },
-            { code: "A_UNDER_1.5", label: awayTeam + " Under 1.5", odds: rnd(1.28, 1.98) }
-          ],
-          "HT_1X2": [
-            { code: "HT_1", label: "1°T " + homeTeam, odds: rnd(2.05, 3.85) },
-            { code: "HT_X", label: "1°T Pareggio (X)", odds: rnd(1.95, 2.70) },
-            { code: "HT_2", label: "1°T " + awayTeam, odds: rnd(2.15, 4.05) }
-          ],
-          "ST_1X2": [
-            { code: "ST_1", label: "2°T " + homeTeam, odds: rnd(2.00, 3.70) },
-            { code: "ST_X", label: "2°T Pareggio (X)", odds: rnd(2.05, 2.85) },
-            { code: "ST_2", label: "2°T " + awayTeam, odds: rnd(2.10, 3.95) }
-          ],
-          "PARI_DISPARI": [
-            { code: "PARI", label: "Gol Pari", odds: rnd(1.80, 2.00) },
-            { code: "DISPARI", label: "Gol Dispari", odds: rnd(1.80, 2.00) }
-          ],
+          "1X2": [{ code: "1", label: homeTeam, odds: rnd(1.55, 3.65) }, { code: "X", label: "Pareggio (X)", odds: rnd(2.80, 3.90) }, { code: "2", label: awayTeam, odds: rnd(1.65, 3.95) }],
+          "DC": [{ code: "1X", label: "1X (" + homeTeam + "/X)", odds: rnd(1.18, 1.63) }, { code: "12", label: "12 (No X)", odds: rnd(1.16, 1.51) }, { code: "X2", label: "X2 (X/" + awayTeam + ")", odds: rnd(1.22, 1.72) }],
+          "GG_NG": [{ code: "GG", label: "Gol (Entrambe segnano)", odds: rnd(1.45, 2.20) }, { code: "NG", label: "NoGol", odds: rnd(1.55, 2.40) }],
+          "OU_15": [{ code: "OVER_1.5", label: "Over 1.5", odds: rnd(1.20, 1.55) }, { code: "UNDER_1.5", label: "Under 1.5", odds: rnd(2.30, 3.70) }],
+          "OU_25": [{ code: "OVER_2.5", label: "Over 2.5", odds: rnd(1.50, 2.40) }, { code: "UNDER_2.5", label: "Under 2.5", odds: rnd(1.45, 2.30) }],
+          "OU_35": [{ code: "OVER_3.5", label: "Over 3.5", odds: rnd(2.10, 3.60) }, { code: "UNDER_3.5", label: "Under 3.5", odds: rnd(1.22, 1.57) }],
+          "HOME_OU_05": [{ code: "H_OVER_0.5", label: homeTeam + " Over 0.5", odds: rnd(1.18, 1.65) }, { code: "H_UNDER_0.5", label: homeTeam + " Under 0.5", odds: rnd(2.10, 4.20) }],
+          "HOME_OU_15": [{ code: "H_OVER_1.5", label: homeTeam + " Over 1.5", odds: rnd(1.75, 3.20) }, { code: "H_UNDER_1.5", label: homeTeam + " Under 1.5", odds: rnd(1.30, 2.05) }],
+          "AWAY_OU_05": [{ code: "A_OVER_0.5", label: awayTeam + " Over 0.5", odds: rnd(1.22, 1.75) }, { code: "A_UNDER_0.5", label: awayTeam + " Under 0.5", odds: rnd(2.00, 3.90) }],
+          "AWAY_OU_15": [{ code: "A_OVER_1.5", label: awayTeam + " Over 1.5", odds: rnd(1.85, 3.40) }, { code: "A_UNDER_1.5", label: awayTeam + " Under 1.5", odds: rnd(1.28, 1.98) }],
+          "HT_1X2": [{ code: "HT_1", label: "1°T " + homeTeam, odds: rnd(2.05, 3.85) }, { code: "HT_X", label: "1°T Pareggio (X)", odds: rnd(1.95, 2.70) }, { code: "HT_2", label: "1°T " + awayTeam, odds: rnd(2.15, 4.05) }],
+          "ST_1X2": [{ code: "ST_1", label: "2°T " + homeTeam, odds: rnd(2.00, 3.70) }, { code: "ST_X", label: "2°T Pareggio (X)", odds: rnd(2.05, 2.85) }, { code: "ST_2", label: "2°T " + awayTeam, odds: rnd(2.10, 3.95) }],
+          "PARI_DISPARI": [{ code: "PARI", label: "Gol Pari", odds: rnd(1.80, 2.00) }, { code: "DISPARI", label: "Gol Dispari", odds: rnd(1.80, 2.00) }],
           "CS": [
-            { code: "CS_1-0", label: "1-0", odds: rnd(6.50, 10.0) },
-            { code: "CS_2-0", label: "2-0", odds: rnd(8.50, 13.0) },
-            { code: "CS_2-1", label: "2-1", odds: rnd(8.00, 12.0) },
-            { code: "CS_0-0", label: "0-0", odds: rnd(7.50, 11.5) },
-            { code: "CS_1-1", label: "1-1", odds: rnd(6.00, 8.50) },
-            { code: "CS_2-2", label: "2-2", odds: rnd(12.0, 18.0) },
-            { code: "CS_0-1", label: "0-1", odds: rnd(7.00, 10.5) },
-            { code: "CS_0-2", label: "0-2", odds: rnd(9.50, 14.5) },
-            { code: "CS_1-2", label: "1-2", odds: rnd(8.50, 13.0) }
+            { code: "CS_1-0", label: "1-0", odds: rnd(6.50, 10.0) }, { code: "CS_2-0", label: "2-0", odds: rnd(8.50, 13.0) }, { code: "CS_2-1", label: "2-1", odds: rnd(8.00, 12.0) },
+            { code: "CS_0-0", label: "0-0", odds: rnd(7.50, 11.5) }, { code: "CS_1-1", label: "1-1", odds: rnd(6.00, 8.50) }, { code: "CS_2-2", label: "2-2", odds: rnd(12.0, 18.0) },
+            { code: "CS_0-1", label: "0-1", odds: rnd(7.00, 10.5) }, { code: "CS_0-2", label: "0-2", odds: rnd(9.50, 14.5) }, { code: "CS_1-2", label: "1-2", odds: rnd(8.50, 13.0) }
           ]
         };
       }
@@ -1084,8 +695,7 @@
           if (modeFilter === "prematch") return ev.mode === "prematch";
           return ev.mode === "live" || ev.mode === "prematch" || ev.mode === "virtual";
         });
-        if (candidates.length === 0) candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
-
+        if (!candidates.length) candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
         const safePool = [];
         candidates.forEach(function(ev) {
           const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
@@ -1098,19 +708,13 @@
           groups.forEach(function(g) {
             g.items.forEach(function(it) {
               if (it && it.odds >= 1.12 && it.odds <= 1.75) {
-                safePool.push({
-                  eventId: ev.id, mode: ev.mode, matchLabel: ev.homeTeam + " - " + ev.awayTeam,
-                  marketLabel: g.title, pick: it.code, pickLabel: it.label, odds: it.odds,
-                  outcome: "pending", finalScore: null
-                });
+                safePool.push({ eventId: ev.id, mode: ev.mode, matchLabel: ev.homeTeam + " - " + ev.awayTeam, marketLabel: g.title, pick: it.code, pickLabel: it.label, odds: it.odds, outcome: "pending", finalScore: null });
               }
             });
           });
         });
-
         safePool.sort(function(a, b) { return a.odds - b.odds; });
-        const chosen = [];
-        const matchCounts = {};
+        const chosen = [], matchCounts = {};
         let prod = 1;
         for (let pass = 0; pass < 3 && prod < clampedTarget; pass++) {
           for (let i = 0; i < safePool.length && prod < clampedTarget; i++) {
@@ -1123,31 +727,18 @@
             prod *= cand.odds;
           }
         }
-        const estProbPct = chosen.length === 0 ? 0 : Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100)));
-        return { targetOdds: clampedTarget, selections: chosen, estProbPct: estProbPct };
+        return { targetOdds: clampedTarget, selections: chosen, estProbPct: chosen.length ? Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100))) : 0 };
       }
 
       function computeSlipBonuses(selections) {
-        if (!selections || selections.length === 0) {
-          return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
-        }
+        if (!selections || !selections.length) return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
         let baseOdds = 1, maxOdd = 0, queenLabel = "";
         const matchCounts = {};
-        selections.forEach(function(s) {
-          baseOdds *= s.odds;
-          if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; }
-          matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1;
-        });
+        selections.forEach(function(s) { baseOdds *= s.odds; if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; } matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1; });
         const queenBonusPct = maxOdd >= 7.0 ? 15 : maxOdd >= 4.0 ? 10 : maxOdd >= 2.5 ? 5 : 0;
         const doubleHitBonusPct = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; }) ? 5 : 0;
         const totalMult = (1 + queenBonusPct / 100) * (1 + doubleHitBonusPct / 100);
-        return {
-          baseOdds: +baseOdds.toFixed(2),
-          finalOdds: +(baseOdds * totalMult).toFixed(2),
-          queenBonusPct: queenBonusPct,
-          doubleHitBonusPct: doubleHitBonusPct,
-          queenLabel: queenLabel
-        };
+        return { baseOdds: +baseOdds.toFixed(2), finalOdds: +(baseOdds * totalMult).toFixed(2), queenBonusPct: queenBonusPct, doubleHitBonusPct: doubleHitBonusPct, queenLabel: queenLabel };
       }
 
       function ensureUserStats(user) {
@@ -1174,29 +765,14 @@
         return [TEAMS[i1], TEAMS[i2]];
       }
       function pickRandomLeague() { return LEAGUES[Math.floor(Math.random() * LEAGUES.length)]; }
-      function formatClock(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-      }
-      function formatKickoffTime(isoStr) {
-        if (!isoStr) return "";
-        const d = new Date(isoStr);
-        return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-      }
-      function formatKickoffDateShort(isoStr) {
-        if (!isoStr) return "";
-        const d = new Date(isoStr);
-        return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
-      }
+      function formatClock(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      function formatKickoffTime(isoStr) { if (!isoStr) return ""; const d = new Date(isoStr); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); }
+      function formatKickoffDateShort(isoStr) { if (!isoStr) return ""; const d = new Date(isoStr); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }); }
 
       function createVirtualSet(nowMs, setNum) {
-        const out = [];
-        const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
-        const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
-        const usedTeams = new Set();
+        const out = [], kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000, endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000, usedTeams = new Set();
         for (let i = 0; i < VIRTUAL_SET_COUNT; i++) {
-          let pair = pickRandomPair();
-          let guard = 0;
+          let pair = pickRandomPair(), guard = 0;
           while ((usedTeams.has(pair[0]) || usedTeams.has(pair[1])) && guard < 25) { pair = pickRandomPair(); guard += 1; }
           usedTeams.add(pair[0]); usedTeams.add(pair[1]);
           const leagueName = pickRandomLeague();
@@ -1216,16 +792,12 @@
         const rawStatus = String(row.status || "").toUpperCase();
         const isLive = ["LIVE", "IN_PLAY", "PAUSED"].includes(rawStatus);
         const mode = isLive ? "live" : "prematch";
-        const homeTeam = row.home_team || "Casa";
-        const awayTeam = row.away_team || "Trasferta";
-        const homeScore = Number(row.home_score ?? 0) || 0;
-        const awayScore = Number(row.away_score ?? 0) || 0;
+        const homeTeam = row.home_team || "Casa", awayTeam = row.away_team || "Trasferta";
+        const homeScore = Number(row.home_score ?? 0) || 0, awayScore = Number(row.away_score ?? 0) || 0;
         const kickoffMs = row.kickoff_at ? new Date(row.kickoff_at).getTime() : Date.now();
         const evId = "db-" + String(row.external_id || (homeTeam + "-" + awayTeam + "-" + kickoffMs));
         const prevMarkets = existingEv && existingEv.markets ? existingEv.markets : buildMarkets(homeTeam, awayTeam);
-        const prevLog = existingEv && Array.isArray(existingEv.actionLog) && existingEv.actionLog.length > 0
-          ? existingEv.actionLog
-          : [{ text: isLive ? "Partita LIVE (" + homeScore + "-" + awayScore + ")" : "Pre-Partita", type: "info" }];
+        const prevLog = existingEv && Array.isArray(existingEv.actionLog) && existingEv.actionLog.length > 0 ? existingEv.actionLog : [{ text: isLive ? "Partita LIVE (" + homeScore + "-" + awayScore + ")" : "Pre-Partita", type: "info" }];
         if (existingEv && (existingEv.homeScore !== homeScore || existingEv.awayScore !== awayScore)) {
           prevLog.unshift({ text: "⚽ Aggiornamento: " + homeTeam + " " + homeScore + "-" + awayScore + " " + awayTeam, type: homeScore > existingEv.homeScore ? "goal_home" : "goal_away", ts: Date.now() });
           if (prevLog.length > 10) prevLog.pop();
@@ -1249,15 +821,10 @@
           const { data, error } = await supabaseClient.from(FIXTURES_TABLE).select("*").order("kickoff_at", { ascending: true });
           if (!error && Array.isArray(data)) {
             lastFixturesSyncAt = Date.now();
-            const validRows = data.filter(function(r) {
-              return ["LIVE", "IN_PLAY", "PAUSED", "PRE_PARTITA", "SCHEDULED", "TIMED"].includes(String(r.status || "").toUpperCase());
-            });
+            const validRows = data.filter(function(r) { return ["LIVE", "IN_PLAY", "PAUSED", "PRE_PARTITA", "SCHEDULED", "TIMED"].includes(String(r.status || "").toUpperCase()); });
             const existingById = {};
             state.events.forEach(function(e) { if (e.mode === "live" || e.mode === "prematch") existingById[e.id] = e; });
-            const cloudRealEvents = validRows.map(function(r) {
-              const mapped = mapDbRowToEvent(r, null);
-              return mapDbRowToEvent(r, existingById[mapped.id]);
-            });
+            const cloudRealEvents = validRows.map(function(r) { const mapped = mapDbRowToEvent(r, null); return mapDbRowToEvent(r, existingById[mapped.id]); });
             state.events = state.events.filter(function(e) { return e.mode === "virtual"; }).concat(cloudRealEvents);
             saveState();
           }
@@ -1265,50 +832,22 @@
         fixturesSyncing = false;
       }
 
-      function freshState() {
-        return { currentUser: null, users: {}, virtualSetNumber: 1, events: createVirtualSet(Date.now(), 1) };
-      }
-      function loadState() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (parsed && Array.isArray(parsed.events) && parsed.users) return parsed;
-        } catch (e) {}
-        const initial = freshState();
-        saveState(initial);
-        return initial;
-      }
+      function freshState() { return { currentUser: null, users: {}, virtualSetNumber: 1, events: createVirtualSet(Date.now(), 1) }; }
+      function loadState() { try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (p && Array.isArray(p.events) && p.users) return p; } catch (e) {} const i = freshState(); saveState(i); return i; }
       function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {} }
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg; el.style.display = "block";
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2600);
-      }
+      function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2600); }
       function todayKey() { return new Date().toISOString().slice(0, 10); }
-      function applyDailyBonus(user) {
-        ensureUserStats(user);
-        const t = todayKey();
-        if (user.lastBonusDate !== t) { user.balance = +(user.balance + 1000).toFixed(2); user.lastBonusDate = t; }
-      }
+      function applyDailyBonus(user) { ensureUserStats(user); const t = todayKey(); if (user.lastBonusDate !== t) { user.balance = +(user.balance + 1000).toFixed(2); user.lastBonusDate = t; } }
       function getUser() { return state.currentUser && state.users[state.currentUser] ? state.users[state.currentUser] : null; }
-      function getUserWinsCount(user) { return (user.bets || []).filter(function(b) { return b.status === "won"; }).length; }
+      function getUserWinsCount(user) { return (user.bets || []).filter(function(b) { return b.status === "won" || b.status === "cashed_out"; }).length; }
       function getUserTotalBetsCount(user) { return (user.bets || []).length; }
 
       function persistAccountBundle(user, explicitHash) {
         if (!user) return null;
         user.lastUpdatedAt = new Date().toISOString();
-        const vault = loadVault();
-        const prev = vault[user.username] || {};
-        const bundle = {
-          username: user.username,
-          passwordHash: explicitHash || user.passwordHash || prev.passwordHash || "",
-          user: user,
-          cards: cardsData,
-          shop: shopData,
-          updatedAt: user.lastUpdatedAt
-        };
-        vault[user.username] = bundle;
-        saveVault(vault);
+        const vault = loadVault(), prev = vault[user.username] || {};
+        const bundle = { username: user.username, passwordHash: explicitHash || user.passwordHash || prev.passwordHash || "", user: user, cards: cardsData, shop: shopData, updatedAt: user.lastUpdatedAt };
+        vault[user.username] = bundle; saveVault(vault);
         return bundle;
       }
 
@@ -1317,16 +856,9 @@
         cloudSyncing = true;
         try {
           const bundle = persistAccountBundle(user, explicitHash);
-          await supabaseClient.from(LEADERBOARD_TABLE).upsert({
-            username: user.username, balance: Number(user.balance) || 0,
-            wins: getUserWinsCount(user), total_bets: getUserTotalBetsCount(user),
-            updated_at: new Date().toISOString()
-          }, { onConflict: "username" });
+          await supabaseClient.from(LEADERBOARD_TABLE).upsert({ username: user.username, balance: Number(user.balance) || 0, wins: getUserWinsCount(user), total_bets: getUserTotalBetsCount(user), updated_at: new Date().toISOString() }, { onConflict: "username" });
           if (bundle && bundle.passwordHash) {
-            await supabaseClient.from(PROFILES_TABLE).upsert({
-              username: user.username, password_hash: bundle.passwordHash,
-              payload: bundle, balance: Number(user.balance) || 0, updated_at: bundle.updatedAt
-            }, { onConflict: "username" });
+            await supabaseClient.from(PROFILES_TABLE).upsert({ username: user.username, password_hash: bundle.passwordHash, payload: bundle, balance: Number(user.balance) || 0, updated_at: bundle.updatedAt }, { onConflict: "username" });
           }
           await fetchCloudLeaderboard();
         } catch (e) {}
@@ -1336,100 +868,59 @@
       async function fetchCloudLeaderboard() {
         if (!supabaseClient) return;
         try {
-          const { data, error } = await supabaseClient.from(LEADERBOARD_TABLE)
-            .select("username, balance, wins, total_bets").order("balance", { ascending: false }).limit(100);
-          if (!error && Array.isArray(data)) {
-            cloudLeaderboard = data.map(function(r) {
-              return { username: r.username, balance: Number(r.balance) || 0, wins: Number(r.wins) || 0, totalBets: Number(r.total_bets) || 0 };
-            });
-          }
+          const { data, error } = await supabaseClient.from(LEADERBOARD_TABLE).select("username, balance, wins, total_bets").order("balance", { ascending: false }).limit(100);
+          if (!error && Array.isArray(data)) cloudLeaderboard = data.map(function(r) { return { username: r.username, balance: Number(r.balance) || 0, wins: Number(r.wins) || 0, totalBets: Number(r.total_bets) || 0 }; });
         } catch (e) {}
       }
 
       async function loginOrRegister() {
-        const u = document.getElementById("authUser").value.trim();
-        const p = document.getElementById("authPass").value;
+        const u = document.getElementById("authUser").value.trim(), p = document.getElementById("authPass").value;
         if (!u || !p) { showToast("Inserisci username e password"); return; }
-
-        const passHash = await hashPassword(u, p);
-        const vault = loadVault();
+        const passHash = await hashPassword(u, p), vault = loadVault();
         let cloudBundle = null;
         if (supabaseClient) {
           try {
-            const { data } = await supabaseClient.from(PROFILES_TABLE)
-              .select("password_hash, payload, updated_at").eq("username", u).maybeSingle();
+            const { data } = await supabaseClient.from(PROFILES_TABLE).select("password_hash, payload, updated_at").eq("username", u).maybeSingle();
             if (data && data.payload) { cloudBundle = data.payload; cloudBundle.passwordHash = cloudBundle.passwordHash || data.password_hash; }
           } catch (e) {}
         }
-
         const existingBundle = cloudBundle || vault[u] || null;
-        if (existingBundle && existingBundle.passwordHash && existingBundle.passwordHash !== passHash) {
-          showToast("Password errata per questo account");
-          return;
-        }
-
+        if (existingBundle && existingBundle.passwordHash && existingBundle.passwordHash !== passHash) { showToast("Password errata per questo account"); return; }
         if (existingBundle && existingBundle.user) {
           const localUser = state.users[u];
-          const useBundle = !localUser || (new Date(existingBundle.updatedAt || 0) >= new Date(localUser.lastUpdatedAt || 0));
-          if (useBundle) {
+          if (!localUser || (new Date(existingBundle.updatedAt || 0) >= new Date(localUser.lastUpdatedAt || 0))) {
             state.users[u] = existingBundle.user;
             if (existingBundle.cards) { cardsData = existingBundle.cards; saveCards(); }
             if (existingBundle.shop) { shopData = existingBundle.shop; saveShop(); }
           }
         }
-
         if (!state.users[u]) {
-          state.users[u] = {
-            username: u, password: p, passwordHash: passHash, balance: 1000, lastBonusDate: todayKey(), bets: [],
-            streak: 0, bestStreak: 0, bestOddsWon: 0, bestWinAmount: 0, challengePoints: 0,
-            lastUpdatedAt: new Date().toISOString()
-          };
+          state.users[u] = { username: u, password: p, passwordHash: passHash, balance: 1000, lastBonusDate: todayKey(), bets: [], streak: 0, bestStreak: 0, bestOddsWon: 0, bestWinAmount: 0, challengePoints: 0, lastUpdatedAt: new Date().toISOString() };
           showToast("Account creato! +1.000,00 €");
         } else {
-          state.users[u].passwordHash = passHash;
-          applyDailyBonus(state.users[u]);
-          showToast("Bentornato " + u);
+          state.users[u].passwordHash = passHash; applyDailyBonus(state.users[u]); showToast("Bentornato " + u);
         }
-
-        state.currentUser = u;
-        saveState();
-        persistAccountBundle(state.users[u], passHash);
-        syncUserToCloud(state.users[u], passHash);
+        state.currentUser = u; saveState(); persistAccountBundle(state.users[u], passHash); syncUserToCloud(state.users[u], passHash);
         fetchFixturesFromCloud(true).then(function() { renderAll(); });
         renderAll();
       }
 
-      function logout() {
-        const u = getUser();
-        if (u) persistAccountBundle(u);
-        destroyStadium3D(); state.currentUser = null; selectedMatchId = null; slip = [];
-        saveState(); renderAll();
-      }
-
+      function logout() { const u = getUser(); if (u) persistAccountBundle(u); destroyStadium3D(); state.currentUser = null; selectedMatchId = null; slip = []; saveState(); renderAll(); }
       function exportBackup(notify) {
-        const user = getUser();
-        if (!user) return;
-        const payload = { user: user, cards: cardsData, shop: shopData };
-        const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const user = getUser(); if (!user) return;
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify({ user: user, cards: cardsData, shop: shopData }))));
         document.getElementById("backupArea").value = code;
-        if (notify && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).catch(function() {});
-          showToast("Backup completo copiato!");
-        }
+        if (notify && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).catch(function() {}); showToast("Backup completo copiato!"); }
       }
-
       function importBackup() {
-        const raw = document.getElementById("backupArea").value.trim();
-        if (!raw) { showToast("Incolla prima un backup"); return; }
+        const raw = document.getElementById("backupArea").value.trim(); if (!raw) { showToast("Incolla prima un backup"); return; }
         try {
-          const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-          const u = parsed.user || parsed;
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(raw)))), u = parsed.user || parsed;
           if (!u || !u.username || typeof u.balance !== "number") { showToast("Backup non valido"); return; }
           state.users[u.username] = u; state.currentUser = u.username;
           if (parsed.cards) { cardsData = parsed.cards; saveCards(); }
           if (parsed.shop) { shopData = parsed.shop; saveShop(); }
-          applyDailyBonus(u); saveState(); syncUserToCloud(u);
-          showToast("Account ripristinato!"); renderAll();
+          applyDailyBonus(u); saveState(); syncUserToCloud(u); showToast("Account ripristinato!"); renderAll();
         } catch (e) { showToast("Errore nel codice backup"); }
       }
 
@@ -1452,6 +943,39 @@
         if (code === "PARI") return tot % 2 === 0; if (code === "DISPARI") return tot % 2 !== 0;
         if (code.indexOf("CS_") === 0) return (h + "-" + a) === code.slice(3);
         return false;
+      }
+
+      function getEventClockInfo(ev, now) {
+        if (!ev) return { text: "N/D", phase: "unknown", scoreText: "0-0" };
+        const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
+        if (ev.mode === "virtual") {
+          if (ev.settled || now >= ev.endTime) return { text: "FT · 01:00", phase: "finished", scoreText: scoreText };
+          if (now < ev.startTime) {
+            const rem = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
+            return { text: "Pre-match -" + formatClock(rem), phase: "prematch", scoreText: scoreText };
+          }
+          const el = Math.min(VIRTUAL_PLAY_SEC, Math.max(0, Math.floor((now - ev.startTime) / 1000)));
+          const halfLabel = el < 30 ? "1°T" : "2°T";
+          return { text: halfLabel + " · " + formatClock(el), phase: "live", scoreText: scoreText };
+        }
+        if (ev.mode === "live") return { text: "LIVE (" + (ev.rawStatus || "IN_PLAY") + ")", phase: "live", scoreText: scoreText };
+        const label = [formatKickoffDateShort(ev.kickoffAt), formatKickoffTime(ev.kickoffAt)].filter(Boolean).join(" ");
+        return { text: label ? "Kickoff " + label : "Pre-Partita", phase: "prematch", scoreText: scoreText };
+      }
+
+      function getSelectionLiveInfo(sel, now) {
+        const ev = state.events.find(function(e) { return e.id === sel.eventId; });
+        if (!ev) {
+          if (sel.outcome === "won") return { scoreText: sel.finalScore || "FT", clockText: "FT", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
+          if (sel.outcome === "lost") return { scoreText: sel.finalScore || "FT", clockText: "FT", statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+          return { scoreText: sel.finalScore || "0-0", clockText: "Archiviata", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
+        }
+        const clk = getEventClockInfo(ev, now);
+        if (sel.outcome === "won") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
+        if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+        const passing = evaluateCode(ev, sel.pick);
+        if (clk.phase === "prematch") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "pending", statusLabel: passing ? "ATTESA (OK)" : "ATTESA", badgeClass: "pending" };
+        return { scoreText: clk.scoreText, clockText: clk.text, statusKey: passing ? "winning" : "losing", statusLabel: passing ? "STA VINCENDO" : "SOTTO", badgeClass: passing ? "won" : "lost" };
       }
 
       function settleEvent(ev) {
@@ -1479,6 +1003,13 @@
         });
       }
 
+      function normalizeBetStatus(bet) {
+        const st = String(bet && bet.status || "pending").toLowerCase();
+        if (st === "won" || st === "cashed_out") return "won";
+        if (st === "lost") return "lost";
+        return "pending";
+      }
+
       function hasVirtualSelection(bet) {
         return (bet.selections || []).some(function(s) {
           if (s.mode === "virtual") return true;
@@ -1488,9 +1019,9 @@
       }
 
       function computeCashOutValue(bet, now) {
-        if (!bet || bet.status !== "pending" || hasVirtualSelection(bet)) return { available: false, amount: 0, reason: "Non disponibile sui virtuali" };
+        if (!bet || normalizeBetStatus(bet) !== "pending" || hasVirtualSelection(bet)) return { available: false, amount: 0, reason: "Non disponibile sui virtuali" };
         const sels = bet.selections || [];
-        if (sels.length === 0) return { available: false, amount: 0, reason: "Nessuna selezione" };
+        if (!sels.length) return { available: false, amount: 0, reason: "Nessuna selezione" };
         let factor = 0.72, allPassing = true;
         sels.forEach(function(s) {
           const ev = state.events.find(function(e) { return e.id === s.eventId; });
@@ -1506,13 +1037,12 @@
       function executeCashOut(betId) {
         const user = getUser(); if (!user) return;
         const bet = (user.bets || []).find(function(b) { return b.id === betId; });
-        if (!bet || bet.status !== "pending") return;
+        if (!bet || normalizeBetStatus(bet) !== "pending") return;
         const info = computeCashOutValue(bet, Date.now());
         if (!info.available) { showToast(info.reason || "Cash out non disponibile"); return; }
         bet.status = "cashed_out"; bet.cashOutAmount = info.amount;
         user.balance = +(user.balance + info.amount).toFixed(2);
-        saveState(); syncUserToCloud(user);
-        showToast("Cash Out incassato: +" + info.amount.toFixed(2) + " €"); renderAll();
+        saveState(); syncUserToCloud(user); showToast("Cash Out incassato: +" + info.amount.toFixed(2) + " €"); renderAll();
       }
 
       function pruneClosedVirtuals() {
@@ -1554,14 +1084,8 @@
         if (changed) saveState();
         if (getUser()) {
           renderHeader();
-          const calendarFocused = Boolean(
-            document.activeElement && document.activeElement.closest("#calendarFilterBar")
-          );
-          if (
-            !selectedMatchId &&
-            !calendarFocused &&
-            !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)
-          ) {
+          const calendarFocused = Boolean(document.activeElement && document.activeElement.closest("#calendarFilterBar"));
+          if (!selectedMatchId && !calendarFocused && !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)) {
             renderViews();
           }
           updateSlipUI();
@@ -1582,7 +1106,7 @@
       }
 
       function placeBet() {
-        const user = getUser(); if (!user || slip.length === 0) return;
+        const user = getUser(); if (!user || !slip.length) return;
         const stake = parseFloat(document.getElementById("stakeInput").value);
         if (!stake || stake <= 0 || stake > user.balance) { showToast("Saldo insufficiente"); return; }
         const b = computeSlipBonuses(slip);
@@ -1593,7 +1117,7 @@
 
       function updateSlipUI() {
         const bar = document.getElementById("slipBar"), user = getUser();
-        if (!user || slip.length === 0) { bar.style.display = "none"; return; }
+        if (!user || !slip.length) { bar.style.display = "none"; return; }
         bar.style.display = "block";
         const b = computeSlipBonuses(slip), stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
         document.getElementById("slipCount").textContent = slip.length;
@@ -1643,20 +1167,9 @@
         const ownedSet = new Set(cardsData.owned || []);
         const leagues = ["ALL"].concat(Array.from(new Set(CATALOG.map(function(c) { return c.league; }))));
         const totalHave = CATALOG.filter(function(c) { return ownedSet.has(c.id); }).length;
-
         const rarityCounts = { comune: [0, 0], rara: [0, 0], epica: [0, 0], mitica: [0, 0], leggendaria: [0, 0] };
-        for (let i = 0; i < CATALOG.length; i++) {
-          const c = CATALOG[i];
-          if (!rarityCounts[c.rarity]) continue;
-          rarityCounts[c.rarity][1] += 1;
-          if (ownedSet.has(c.id)) rarityCounts[c.rarity][0] += 1;
-        }
-
-        const rarityBoxes = Object.keys(RARITIES).map(function(r) {
-          const pair = rarityCounts[r] || [0, 0];
-          return '<div class="album-box"><strong>' + pair[0] + '/' + pair[1] + '</strong><div class="muted">' + RARITIES[r].label + ' · Mancano ' + (pair[1] - pair[0]) + '</div></div>';
-        }).join("");
-
+        for (let i = 0; i < CATALOG.length; i++) { const c = CATALOG[i]; if (!rarityCounts[c.rarity]) continue; rarityCounts[c.rarity][1] += 1; if (ownedSet.has(c.id)) rarityCounts[c.rarity][0] += 1; }
+        const rarityBoxes = Object.keys(RARITIES).map(function(r) { const pair = rarityCounts[r] || [0, 0]; return '<div class="album-box"><strong>' + pair[0] + '/' + pair[1] + '</strong><div class="muted">' + RARITIES[r].label + ' · Mancano ' + (pair[1] - pair[0]) + '</div></div>'; }).join("");
         const q = cardSearchText.trim().toLowerCase();
         const filtered = CATALOG.filter(function(c) {
           if (cardFilterLeague !== "ALL" && c.league !== cardFilterLeague) return false;
@@ -1664,35 +1177,19 @@
           if (q && !c.name.toLowerCase().includes(q) && !c.league.toLowerCase().includes(q)) return false;
           return true;
         });
-
-        const visible = filtered.slice(0, cardPageLimit);
-        const remaining = Math.max(0, filtered.length - visible.length);
-
+        const visible = filtered.slice(0, cardPageLimit), remaining = Math.max(0, filtered.length - visible.length);
         const card = document.createElement("div"); card.className = "card";
         card.innerHTML =
           '<h3 style="margin:0 0 8px;color:var(--blue-dark);">' + (mode === "shop_cards" ? "🃏 Shop Carte Giocatori" : "📚 Collezione Completa") + '</h3>' +
           '<div class="album-summary-grid"><div class="album-box"><strong>' + totalHave + '/' + CATALOG.length + '</strong><div class="muted">Totali · Mancano ' + (CATALOG.length - totalHave) + '</div></div>' + rarityBoxes + '</div>' +
-          '<div class="cards-toolbar">' +
-            '<input type="search" id="cardSearchInput" placeholder="Cerca giocatore o lega..." value="' + cardSearchText.replace(/"/g, "&quot;") + '" />' +
-            '<select id="cardLeagueSel">' + leagues.map(function(l) { return '<option value="' + l + '"' + (l === cardFilterLeague ? " selected" : "") + '>' + (l === "ALL" ? "Tutte le leghe" : l) + '</option>'; }).join("") + '</select>' +
-            '<select id="cardRaritySel"><option value="ALL">Tutte le rarità</option>' + Object.keys(RARITIES).map(function(k) { return '<option value="' + k + '"' + (k === cardFilterRarity ? " selected" : "") + '>' + RARITIES[k].label + '</option>'; }).join("") + '</select>' +
-          '</div>' +
+          '<div class="cards-toolbar"><input type="search" id="cardSearchInput" placeholder="Cerca giocatore o lega..." value="' + cardSearchText.replace(/"/g, "&quot;") + '" /><select id="cardLeagueSel">' + leagues.map(function(l) { return '<option value="' + l + '"' + (l === cardFilterLeague ? " selected" : "") + '>' + (l === "ALL" ? "Tutte le leghe" : l) + '</option>'; }).join("") + '</select><select id="cardRaritySel"><option value="ALL">Tutte le rarità</option>' + Object.keys(RARITIES).map(function(k) { return '<option value="' + k + '"' + (k === cardFilterRarity ? " selected" : "") + '>' + RARITIES[k].label + '</option>'; }).join("") + '</select></div>' +
           '<div class="muted" style="margin-bottom:8px;">Visualizzate <strong>' + visible.length + '</strong> su <strong>' + filtered.length + '</strong> carte filtrate</div>' +
           '<div class="cards-grid">' + visible.map(function(c) {
             const r = RARITIES[c.rarity], owned = ownedSet.has(c.id), canBuy = !owned && user.balance >= r.price;
-            return '<article class="player-card ' + r.card + (mode === "collection" && !owned ? " locked" : "") + '">' + portraitSvg(c) +
-              '<div class="row"><span class="rarity-pill ' + r.pill + '">' + r.label + '</span><span class="muted">' + c.role + '</span></div>' +
-              '<div style="font-weight:900;">' + c.name + '</div><div class="muted">' + c.league + '</div>' +
-              (mode === "shop_cards"
-                ? '<button type="button" class="' + (owned ? "secondary" : "primary") + '" data-buy-card="' + c.id + '" ' + (!canBuy ? "disabled" : "") + '>' + (owned ? "In collezione" : "Compra · " + fmtCardPrice(r.price)) + '</button>'
-                : '<div class="scale-sub">' + (owned ? "✔ Posseduta" : "✖ Mancante · " + fmtCardPrice(r.price)) + '</div>') +
-            '</article>';
+            return '<article class="player-card ' + r.card + (mode === "collection" && !owned ? " locked" : "") + '">' + portraitSvg(c) + '<div class="row"><span class="rarity-pill ' + r.pill + '">' + r.label + '</span><span class="muted">' + c.role + '</span></div><div style="font-weight:900;">' + c.name + '</div><div class="muted">' + c.league + '</div>' + (mode === "shop_cards" ? '<button type="button" class="' + (owned ? "secondary" : "primary") + '" data-buy-card="' + c.id + '" ' + (!canBuy ? "disabled" : "") + '>' + (owned ? "In collezione" : "Compra · " + fmtCardPrice(r.price)) + '</button>' : '<div class="scale-sub">' + (owned ? "✔ Posseduta" : "✖ Mancante · " + fmtCardPrice(r.price)) + '</div>') + '</article>';
           }).join("") + '</div>' +
-          (remaining > 0
-            ? '<div style="margin-top:12px;"><button type="button" class="secondary" id="btnLoadMoreCards">Mostra altre ' + Math.min(CARD_PAGE_STEP, remaining) + ' carte (' + remaining + ' rimanenti)</button></div>'
-            : '');
+          (remaining > 0 ? '<div style="margin-top:12px;"><button type="button" class="secondary" id="btnLoadMoreCards">Mostra altre ' + Math.min(CARD_PAGE_STEP, remaining) + ' carte (' + remaining + ' rimanenti)</button></div>' : '');
         area.appendChild(card);
-
         document.getElementById("cardSearchInput").addEventListener("input", function(e) { cardSearchText = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
         document.getElementById("cardLeagueSel").addEventListener("change", function(e) { cardFilterLeague = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
         document.getElementById("cardRaritySel").addEventListener("change", function(e) { cardFilterRarity = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
@@ -1703,8 +1200,7 @@
             const c = CATALOG.find(function(x) { return x.id === btn.getAttribute("data-buy-card"); });
             if (!c || ownedSet.has(c.id) || user.balance < RARITIES[c.rarity].price) return;
             user.balance = +(user.balance - RARITIES[c.rarity].price).toFixed(2);
-            cardsData.owned.push(c.id); saveCards(); saveState(); syncUserToCloud(user);
-            showToast("Carta sbloccata: " + c.name); renderAll();
+            cardsData.owned.push(c.id); saveCards(); saveState(); syncUserToCloud(user); showToast("Carta sbloccata: " + c.name); renderAll();
           });
         });
       }
@@ -1712,16 +1208,11 @@
       function renderPrestigeSection(area, user) {
         const gained = user.balance >= 1e9 ? Math.max(1, Math.floor(Math.log10(user.balance) - 8)) : 0;
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML =
-          '<h3 style="margin:0 0 8px;color:var(--blue-dark);">✨ Prestigio & Rinascita</h3>' +
-          '<p class="muted">Livello Prestigio attuale: <strong>' + (shopData.prestige || 0) + '</strong> · Saldo: <strong>' + formatMoneyCompact(user.balance) + '</strong></p>' +
-          '<p class="muted">Da 1 Md € puoi azzerare il saldo a 1.000 € per guadagnare <strong>+' + gained + ' Livelli Prestigio</strong> e Punti Sfida (carte e collezione restano salvate).</p>' +
-          '<button type="button" class="primary" id="btnDoPrestige" ' + (gained <= 0 ? "disabled" : "") + '>Attiva Rinascita (+' + gained + ' Prestigio)</button>';
+        card.innerHTML = '<h3 style="margin:0 0 8px;color:var(--blue-dark);">✨ Prestigio & Rinascita</h3><p class="muted">Livello Prestigio attuale: <strong>' + (shopData.prestige || 0) + '</strong> · Saldo: <strong>' + formatMoneyCompact(user.balance) + '</strong></p><button type="button" class="primary" id="btnDoPrestige" ' + (gained <= 0 ? "disabled" : "") + '>Attiva Rinascita (+' + gained + ' Prestigio)</button>';
         area.appendChild(card);
         document.getElementById("btnDoPrestige").addEventListener("click", function() {
           if (gained <= 0) return;
-          shopData.prestige = (shopData.prestige || 0) + gained;
-          user.balance = 1000; user.challengePoints = (user.challengePoints || 0) + gained * 50;
+          shopData.prestige = (shopData.prestige || 0) + gained; user.balance = 1000; user.challengePoints = (user.challengePoints || 0) + gained * 50;
           saveShop(); saveState(); syncUserToCloud(user); showToast("Prestigio +" + gained + "!"); renderAll();
         });
       }
@@ -1730,16 +1221,7 @@
         const bar = document.createElement("div"); bar.className = "card"; bar.id = "calendarFilterBar";
         const jan31ISO = toLocalISO(new Date(getJan31CutoffMs()));
         const dateLabel = calendarRangeEndMs ? "Da oggi fino al " + jan31ISO + " (23:00)" : (selectedCalendarDate || "Tutti i giorni");
-        bar.innerHTML =
-          '<div class="row" style="margin-bottom:8px;"><div><strong>📅 Calendario Partite</strong> <span class="muted">(' + dateLabel + ')</span></div><button type="button" class="secondary" id="calResetBtn">Tutti</button></div>' +
-          '<div class="calendar-bar">' +
-            '<input type="date" id="calDateInput" value="' + (selectedCalendarDate || "") + '" max="' + jan31ISO + '" />' +
-            '<button type="button" class="secondary ' + (calendarPreset === "today" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(0) + '" data-cal-preset="today">Oggi</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "tomorrow" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(1) + '" data-cal-preset="tomorrow">Domani</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "sat" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(6) + '" data-cal-preset="sat">Sabato</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "sun" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(0) + '" data-cal-preset="sun">Domenica</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "jan31" ? "active-sort" : "") + '" id="calJan31Btn">Fino al 31/01 (23:00)</button>' +
-          '</div>';
+        bar.innerHTML = '<div class="row" style="margin-bottom:8px;"><div><strong>📅 Calendario Partite</strong> <span class="muted">(' + dateLabel + ')</span></div><button type="button" class="secondary" id="calResetBtn">Tutti</button></div><div class="calendar-bar"><input type="date" id="calDateInput" value="' + (selectedCalendarDate || "") + '" max="' + jan31ISO + '" /><button type="button" class="secondary ' + (calendarPreset === "today" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(0) + '" data-cal-preset="today">Oggi</button><button type="button" class="secondary ' + (calendarPreset === "tomorrow" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(1) + '" data-cal-preset="tomorrow">Domani</button><button type="button" class="secondary ' + (calendarPreset === "sat" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(6) + '" data-cal-preset="sat">Sabato</button><button type="button" class="secondary ' + (calendarPreset === "sun" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(0) + '" data-cal-preset="sun">Domenica</button><button type="button" class="secondary ' + (calendarPreset === "jan31" ? "active-sort" : "") + '" id="calJan31Btn">Fino al 31/01 (23:00)</button></div>';
         area.appendChild(bar);
         document.getElementById("calResetBtn").addEventListener("click", function() { selectedCalendarDate = null; calendarRangeEndMs = null; calendarPreset = "all"; renderViews(); });
         document.getElementById("calDateInput").addEventListener("change", function(e) { calendarRangeEndMs = null; selectedCalendarDate = e.target.value || null; calendarPreset = selectedCalendarDate ? "custom" : "all"; renderViews(); });
@@ -1749,31 +1231,16 @@
 
       function renderRecommendedView(area, now) {
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML =
-          '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate (Alta Probabilità)</h3>' +
-          '<select id="recModeSelect"><option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (A Casi · 3m+1m)</option><option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte</option><option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live</option><option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Partita</option></select>' +
-          '<input id="recTargetInput" type="number" min="1" max="500000" step="1" value="' + recTargetOdds + '" />' +
-          '<div class="row" style="gap:8px;"><button type="button" class="primary" style="flex:1;" id="btnGenRec">Genera Schedina Consigliata</button><button type="button" class="secondary" id="btnApplyRecToSlip">Carica in Schedina</button></div>' +
-          '<div id="recPreviewBox" style="margin-top:12px;"></div>';
+        card.innerHTML = '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate</h3><select id="recModeSelect"><option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali</option><option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte</option><option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Live</option><option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Pre-Partita</option></select><input id="recTargetInput" type="number" min="1" max="500000" step="1" value="' + recTargetOdds + '" /><div class="row" style="gap:8px;"><button type="button" class="primary" style="flex:1;" id="btnGenRec">Genera</button><button type="button" class="secondary" id="btnApplyRecToSlip">Carica</button></div><div id="recPreviewBox" style="margin-top:12px;"></div>';
         area.appendChild(card);
         function refreshPreview() {
           const box = document.getElementById("recPreviewBox");
-          if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) { box.innerHTML = '<div class="muted">Premi Genera Schedina Consigliata.</div>'; return; }
+          if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) { box.innerHTML = '<div class="muted">Premi Genera.</div>'; return; }
           const bInfo = computeSlipBonuses(lastGeneratedPreview.selections);
-          box.innerHTML = '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);"><strong>Quota: ' + bInfo.finalOdds.toFixed(2) + '</strong><span class="badge won">Prob. ~' + lastGeneratedPreview.estProbPct + '%</span></div>' +
-            lastGeneratedPreview.selections.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong>' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
+          box.innerHTML = '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);"><strong>Quota: ' + bInfo.finalOdds.toFixed(2) + '</strong><span class="badge won">Prob. ~' + lastGeneratedPreview.estProbPct + '%</span></div>' + lastGeneratedPreview.selections.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong>' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
         }
-        document.getElementById("btnGenRec").addEventListener("click", function() {
-          recSourceMode = document.getElementById("recModeSelect").value;
-          recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1));
-          lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now());
-          refreshPreview();
-        });
-        document.getElementById("btnApplyRecToSlip").addEventListener("click", function() {
-          if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) return;
-          slip = lastGeneratedPreview.selections.map(function(s) { return Object.assign({}, s); });
-          updateSlipUI(); showToast("Caricata in schedina!");
-        });
+        document.getElementById("btnGenRec").addEventListener("click", function() { recSourceMode = document.getElementById("recModeSelect").value; recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1)); lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now()); refreshPreview(); });
+        document.getElementById("btnApplyRecToSlip").addEventListener("click", function() { if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) return; slip = lastGeneratedPreview.selections.map(function(s) { return Object.assign({}, s); }); updateSlipUI(); showToast("Caricata in schedina!"); });
         refreshPreview();
       }
 
@@ -1781,18 +1248,23 @@
         ensureUserStats(user);
         const totalWins = getUserWinsCount(user);
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML =
-          '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide di Natale & Trofei</h3>' +
-          '<div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + Number(user.bestOddsWon || 0).toFixed(2) + '</span></div>' +
-          '<div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div>' +
-          '<div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>';
+        card.innerHTML = '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide di Natale & Trofei</h3><div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + Number(user.bestOddsWon || 0).toFixed(2) + '</span></div><div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div><div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>';
         area.appendChild(card);
       }
 
       function renderHistoryView(area, user, now) {
         area.innerHTML = "";
+        const allBets = user.bets || [];
+        const pendingCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "pending"; }).length;
+        const wonCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "won"; }).length;
+        const lostCount = allBets.filter(function(b) { return normalizeBetStatus(b) === "lost"; }).length;
+
         const tabsBar = document.createElement("div"); tabsBar.className = "filter-tabs";
-        [{ key: "pending", label: "Aperte" }, { key: "won", label: "Vinte" }, { key: "lost", label: "Perse" }].forEach(function(t) {
+        [
+          { key: "pending", label: "Aperte (" + pendingCount + ")" },
+          { key: "won", label: "Vinte (" + wonCount + ")" },
+          { key: "lost", label: "Perse (" + lostCount + ")" }
+        ].forEach(function(t) {
           const btn = document.createElement("button"); btn.type = "button";
           btn.className = "filter-tab-btn" + (historyFilter === t.key ? " active" : "");
           btn.textContent = t.label;
@@ -1800,19 +1272,38 @@
           tabsBar.appendChild(btn);
         });
         area.appendChild(tabsBar);
-        const list = (user.bets || []).filter(function(b) {
-          if (historyFilter === "won") return b.status === "won" || b.status === "cashed_out";
-          if (historyFilter === "lost") return b.status === "lost";
-          return b.status === "pending";
-        });
-        if (!list.length) { area.innerHTML += '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina.</p></div>'; return; }
+
+        const list = allBets.filter(function(b) { return normalizeBetStatus(b) === historyFilter; });
+        if (!list.length) { area.innerHTML += '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina in questa sezione.</p></div>'; return; }
+
         list.forEach(function(b) {
+          const norm = normalizeBetStatus(b);
+          const sels = b.selections || [];
+          const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now) }; });
+          const passingCount = legInfos.filter(function(x) { return x.info.statusKey === "won" || x.info.statusKey === "winning"; }).length;
+          const losingCount = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; }).length;
+
+          const overallBadge = norm === "won"
+            ? '<span class="badge won">' + (b.status === "cashed_out" ? "CASH OUT" : "VINTA") + '</span>'
+            : norm === "lost"
+              ? '<span class="badge lost">PERSA</span>'
+              : '<span class="badge ' + (losingCount > 0 ? "lost" : "pending") + '">' + (losingCount > 0 ? "SOTTO (" + passingCount + "/" + sels.length + ")" : "VINCENDO (" + passingCount + "/" + sels.length + ")") + '</span>';
+
           const card = document.createElement("div"); card.className = "card";
-          card.innerHTML = '<div class="row"><strong>' + b.createdAt + '</strong><span class="badge ' + (b.status === "won" || b.status === "cashed_out" ? "won" : b.status === "lost" ? "lost" : "pending") + '">' + b.status.toUpperCase() + '</span></div>' +
-            '<div class="muted" style="margin-top:6px;">Puntata: ' + b.stake.toFixed(2) + ' € · Quota: ' + b.totalOdds.toFixed(2) + ' · Vincita: ' + b.payout.toFixed(2) + ' €</div>';
-          if (b.status === "pending") {
+          card.innerHTML =
+            '<div class="row"><strong>' + b.createdAt + '</strong>' + overallBadge + '</div>' +
+            '<div class="muted" style="margin-top:6px;">Puntata: ' + Number(b.stake || 0).toFixed(2) + ' € · Quota: ' + Number(b.totalOdds || 1).toFixed(2) + ' · Vincita: ' + Number(b.payout || 0).toFixed(2) + ' €</div>' +
+            legInfos.map(function(item) {
+              const s = item.sel, info = item.info;
+              return '<div class="bet-leg">' +
+                '<div><strong>' + s.matchLabel + '</strong> · <span class="muted">' + (s.marketLabel || "Esito") + '</span> <strong>' + s.pickLabel + '</strong> <span class="muted">@ ' + Number(s.odds || 1).toFixed(2) + '</span></div>' +
+                '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
+              '</div>';
+            }).join("");
+
+          if (norm === "pending") {
             const co = computeCashOutValue(b, now);
-            const btn = document.createElement("button"); btn.type = "button"; btn.className = "cashout-btn"; btn.style.marginTop = "8px"; btn.disabled = !co.available;
+            const btn = document.createElement("button"); btn.type = "button"; btn.className = "cashout-btn"; btn.style.marginTop = "10px"; btn.disabled = !co.available;
             btn.textContent = co.available ? "Cash Out · " + co.amount.toFixed(2) + " €" : "Cash Out non disponibile";
             btn.addEventListener("click", function() { executeCashOut(b.id); });
             card.appendChild(btn);
@@ -1827,8 +1318,7 @@
         Object.keys(state.users).forEach(function(u) { const usr = state.users[u]; map[usr.username] = { username: usr.username, balance: usr.balance, wins: getUserWinsCount(usr), totalBets: getUserTotalBetsCount(usr) }; });
         const list = Object.values(map).sort(function(a, b) { return rankingSort === "wins" ? (b.wins - a.wins) : (b.balance - a.balance); });
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML = '<div class="row"><strong>🏆 Classifica</strong><div class="row" style="gap:6px;"><button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortMoney">Soldi</button><button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortWins">Vittorie</button></div></div>' +
-          list.map(function(it, i) { return '<div class="rank-row"><div><span class="rank-pos">#' + (i + 1) + '</span><strong>' + it.username + '</strong> ' + (currentUser && it.username === currentUser.username ? '<span class="badge virtual">TU</span>' : '') + '</div><div style="text-align:right;"><strong>' + formatMoneyCompact(it.balance) + '</strong><div class="muted">Vittorie: ' + it.wins + '</div></div></div>'; }).join("");
+        card.innerHTML = '<div class="row"><strong>🏆 Classifica</strong><div class="row" style="gap:6px;"><button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortMoney">Soldi</button><button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortWins">Vittorie</button></div></div>' + list.map(function(it, i) { return '<div class="rank-row"><div><span class="rank-pos">#' + (i + 1) + '</span><strong>' + it.username + '</strong> ' + (currentUser && it.username === currentUser.username ? '<span class="badge virtual">TU</span>' : '') + '</div><div style="text-align:right;"><strong>' + formatMoneyCompact(it.balance) + '</strong><div class="muted">Vittorie: ' + it.wins + '</div></div></div>'; }).join("");
         area.appendChild(card);
         document.getElementById("sortMoney").addEventListener("click", function() { rankingSort = "balance"; renderViews(); });
         document.getElementById("sortWins").addEventListener("click", function() { rankingSort = "wins"; renderViews(); });
@@ -1836,8 +1326,9 @@
 
       function getStatusInfo(ev, now, setNum) {
         if (ev.mode === "virtual") {
-          if (now < ev.startTime) return { locked: false, html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · ' + formatClock(Math.ceil((ev.startTime - now) / 1000)) + '</span>' };
-          return { locked: true, html: '<span class="badge live">IN CORSO</span>' };
+          const clk = getEventClockInfo(ev, now);
+          if (clk.phase === "prematch") return { locked: false, html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · ' + clk.text + '</span>' };
+          return { locked: true, html: '<span class="badge live">' + clk.text + '</span>' };
         }
         if (ev.mode === "live") return { locked: false, html: '<span class="badge live">LIVE REALE</span>' };
         const label = [formatKickoffDateShort(ev.kickoffAt), formatKickoffTime(ev.kickoffAt)].filter(Boolean).join(" · ");
@@ -1858,18 +1349,14 @@
         const backBtn = document.createElement("button"); backBtn.type = "button"; backBtn.className = "back-btn"; backBtn.textContent = "← Torna alle partite";
         backBtn.addEventListener("click", function() { destroyStadium3D(); selectedMatchId = null; renderViews(); });
         detail.appendChild(backBtn);
-        const info = getStatusInfo(ev, now, setNum);
-        const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
+        const info = getStatusInfo(ev, now, setNum), m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
         const headCard = document.createElement("div"); headCard.className = "card";
-        headCard.innerHTML = '<div class="row"><span class="muted">' + ev.league + '</span>' + info.html + '</div><div class="row" style="margin-top:12px;"><strong>' + ev.homeTeam + '</strong><span class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</span><strong>' + ev.awayTeam + '</strong></div>' +
-          '<div class="pitch-3d-wrap" id="pitch3DWrap"><div class="pitch-overlay-banner" id="pitchBanner">Stadio 3D Live</div><div class="pitch-goal-flash" id="pitchGoalFlash">⚽ GOOOL!</div></div>' +
-          '<div class="ticker-box" id="detailTickerBox"></div>';
+        headCard.innerHTML = '<div class="row"><span class="muted">' + ev.league + '</span>' + info.html + '</div><div class="row" style="margin-top:12px;"><strong>' + ev.homeTeam + '</strong><span class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</span><strong>' + ev.awayTeam + '</strong></div><div class="pitch-3d-wrap" id="pitch3DWrap"><div class="pitch-overlay-banner" id="pitchBanner">Stadio 3D Live</div><div class="pitch-goal-flash" id="pitchGoalFlash">⚽ GOOOL!</div></div><div class="ticker-box" id="detailTickerBox"></div>';
         detail.appendChild(headCard);
         document.getElementById("detailTickerBox").innerHTML = (ev.actionLog || []).map(function(l) { return '<div class="ticker-row">' + l.text + '</div>'; }).join("");
         initStadium3D(document.getElementById("pitch3DWrap"), document.getElementById("pitchBanner"), document.getElementById("pitchGoalFlash"));
         Object.keys(m).forEach(function(k) {
-          const sec = document.createElement("div"); sec.className = "market-section";
-          sec.innerHTML = '<div class="market-title">' + k + '</div>';
+          const sec = document.createElement("div"); sec.className = "market-section"; sec.innerHTML = '<div class="market-title">' + k + '</div>';
           const grid = document.createElement("div"); grid.className = (m[k].length === 2 ? "odds-grid-2" : "odds-grid");
           (m[k] || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, k, it, info.locked)); });
           sec.appendChild(grid); detail.appendChild(sec);
@@ -1877,8 +1364,7 @@
       }
 
       function renderHeader() {
-        const user = getUser();
-        const dbEl = document.getElementById("dbStatusLabel");
+        const user = getUser(), dbEl = document.getElementById("dbStatusLabel");
         if (dbEl) dbEl.textContent = supabaseClient ? "Database cloud: connesso (profiles + fixtures_feed + classifica)" : "Database cloud: locale";
         document.getElementById("headerRight").innerHTML = user
           ? '<div class="wallet-pill"><span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span><span class="wallet-scale">' + formatScaleLabel(user.balance) + ' · P' + (shopData.prestige || 0) + '</span></div>'
@@ -1900,10 +1386,7 @@
 
       function renderViews() {
         const user = getUser(); if (!user) return; ensureUserStats(user);
-        document.getElementById("userStatsStrip").innerHTML =
-          '<div class="stat-mini"><strong>🔥 ' + (user.streak || 0) + '</strong><span>Streak</span></div>' +
-          '<div class="stat-mini"><strong>🃏 ' + (cardsData.owned || []).length + '/' + CATALOG.length + '</strong><span>Carte</span></div>' +
-          '<div class="stat-mini"><strong>✨ ' + (shopData.prestige || 0) + '</strong><span>Prestigio</span></div>';
+        document.getElementById("userStatsStrip").innerHTML = '<div class="stat-mini"><strong>🔥 ' + (user.streak || 0) + '</strong><span>Streak</span></div><div class="stat-mini"><strong>🃏 ' + (cardsData.owned || []).length + '/' + CATALOG.length + '</strong><span>Carte</span></div><div class="stat-mini"><strong>✨ ' + (shopData.prestige || 0) + '</strong><span>Prestigio</span></div>';
         document.querySelectorAll(".side-btn").forEach(function(btn) { btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab); });
         const now = Date.now(), setNum = state.virtualSetNumber || 1;
         const listView = document.getElementById("listView"), detailView = document.getElementById("matchDetailView");
@@ -1927,15 +1410,7 @@
           if (e.mode !== activeTab) return false;
           return e.mode === "virtual" ? true : eventMatchesCalendarDate(e, selectedCalendarDate);
         });
-        renderMatchCardList(
-          area,
-          filtered,
-          now,
-          setNum,
-          (selectedCalendarDate || calendarRangeEndMs)
-            ? "Nessuna partita reale in fixtures_feed per il periodo selezionato. Usa 'Tutti' per rivedere il feed o apri Virtuali (A Casi)."
-            : "Nessuna partita disponibile per il filtro selezionato."
-        );
+        renderMatchCardList(area, filtered, now, setNum, (selectedCalendarDate || calendarRangeEndMs) ? "Nessuna partita reale in fixtures_feed per il periodo selezionato. Usa 'Tutti' per rivedere il feed o apri Virtuali (A Casi)." : "Nessuna partita disponibile per il filtro selezionato.");
       }
 
       function renderAll() {
@@ -1964,19 +1439,10 @@
       setInterval(tickSimulation, 1000);
       setInterval(function() { const u = getUser(); if (u) syncUserToCloud(u); }, 25000);
 
-      /* === BLOCCO FEED SUPABASE (fixtures_feed) === */
       const feedSection = document.createElement("section");
       feedSection.id = "fixturesFeedMonitor";
       feedSection.style.cssText = "max-width:1060px;margin:12px auto 0;padding:0 14px;";
-      feedSection.innerHTML =
-        '<div style="background:#ffffff;border:1px solid #bfdbfe;border-top:3px solid #15803d;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(30,58,138,0.05);">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-            '<strong style="color:#1e3a8a;font-size:0.9rem;">📡 Stato Feed Supabase (fixtures_feed)</strong>' +
-            '<button type="button" id="btnRefreshFixturesFeed" style="background:#f4f8ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Aggiorna ora</button>' +
-          '</div>' +
-          '<div id="fixturesFeedStatus" style="color:#475569;font-size:0.82rem;margin-top:6px;">Controllo tabella fixtures_feed...</div>' +
-          '<div id="fixturesFeedPreview" style="margin-top:8px;font-size:0.8rem;"></div>' +
-        '</div>';
+      feedSection.innerHTML = '<div style="background:#ffffff;border:1px solid #bfdbfe;border-top:3px solid #15803d;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(30,58,138,0.05);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="color:#1e3a8a;font-size:0.9rem;">📡 Stato Feed Supabase (fixtures_feed)</strong><button type="button" id="btnRefreshFixturesFeed" style="background:#f4f8ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Aggiorna ora</button></div><div id="fixturesFeedStatus" style="color:#475569;font-size:0.82rem;margin-top:6px;">Controllo tabella fixtures_feed...</div><div id="fixturesFeedPreview" style="margin-top:8px;font-size:0.8rem;"></div></div>';
       document.body.appendChild(feedSection);
 
       async function aggiornaRiepilogoFeed() {
