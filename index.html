@@ -313,6 +313,7 @@
     }
     input, select, textarea { background: var(--surface-2); color: var(--text); margin-bottom: 10px; }
     button.primary { background: var(--blue); color: #ffffff; font-weight: 800; border: none; cursor: pointer; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
     button.secondary {
       background: var(--surface-2);
       color: var(--blue-dark);
@@ -493,6 +494,29 @@
       z-index: 60;
       display: none;
     }
+    .cards-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cards-toolbar select, .cards-toolbar input { width: auto; min-width: 150px; margin: 0; padding: 8px 10px; font-size: 0.85rem; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .player-card { border-radius: 14px; padding: 12px; border: 2px solid #cbd5e1; background: #ffffff; display: flex; flex-direction: column; gap: 8px; }
+    .player-card.locked { opacity: 0.62; filter: grayscale(0.45); }
+    .rarity-comune { border-color: #64748b; background: linear-gradient(180deg, #f8fafc, #e2e8f0); }
+    .rarity-rara { border-color: #2563eb; background: linear-gradient(180deg, #eff6ff, #dbeafe); }
+    .rarity-epica { border-color: #9333ea; background: linear-gradient(180deg, #faf5ff, #f3e8ff); }
+    .rarity-mitica { border-color: #0891b2; background: linear-gradient(180deg, #ecfeff, #fef9c3); }
+    .rarity-leggendaria {
+      border-color: #eab308;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef08a 45%, #fee2e2 100%);
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28);
+    }
+    .player-photo { width: 100%; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.12); background: #0f172a; }
+    .rarity-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; color: #ffffff; }
+    .pill-comune { background: #475569; }
+    .pill-rara { background: #1d4ed8; }
+    .pill-epica { background: #7e22ce; }
+    .pill-mitica { background: #0e7490; }
+    .pill-leggendaria { background: linear-gradient(90deg, #b45309, #dc2626); }
+    .album-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .album-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
   </style>
 </head>
 <body>
@@ -540,7 +564,7 @@
 
     <div id="authBox" class="card">
       <h2 style="margin-top:0;color:var(--blue-dark);">Accedi o Registrati</h2>
-      <p class="muted">Solo username e password. Ricevi <strong>1.000,00 €</strong> iniziali e <strong>+1.000,00 €</strong> automatici ogni giorno.</p>
+      <p class="muted">Solo username e password. Ricevi <strong>1.000,00 €</strong> iniziali e <strong>+1.000,00 €</strong> automatici ogni giorno · Salvato su <strong>betforfun_profiles</strong>.</p>
       <input id="authUser" type="text" placeholder="Username" autocomplete="username" />
       <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" />
       <button class="primary" id="authBtn">Entra / Crea Account</button>
@@ -561,7 +585,7 @@
         </div>
         <div class="stats-strip" id="userStatsStrip"></div>
         <div id="backupBox" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
-          <p class="muted" style="margin-top:0;">Salva o ripristina il tuo account quando cambi dispositivo o apri il link in Safari:</p>
+          <p class="muted" style="margin-top:0;">Backup completo (saldo, schedine, carte e prestigio):</p>
           <textarea id="backupArea" rows="3" placeholder="Codice backup account..."></textarea>
           <div class="row" style="gap:8px;">
             <button class="secondary" style="flex:1;" id="btnExportBackup">Copia Backup</button>
@@ -581,6 +605,9 @@
           <button type="button" class="side-btn" data-tab="challenges"><span>🎯 Sfide & Trofei</span></button>
           <button type="button" class="side-btn" data-tab="history"><span>Schedine</span></button>
           <button type="button" class="side-btn" data-tab="ranking"><span>Classifica</span></button>
+          <button type="button" class="side-btn" data-tab="shop_cards"><span>🃏 Shop Carte</span></button>
+          <button type="button" class="side-btn" data-tab="collection"><span>📚 Collezione</span></button>
+          <button type="button" class="side-btn" data-tab="prestige"><span>✨ Prestigio</span></button>
         </aside>
 
         <main style="min-width:0;">
@@ -620,8 +647,13 @@
       const SUPABASE_ANON_KEY = "sb_publishable_nghOONwGHrEdFA9DJCLt3Q_fBfI4waH";
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
       const FIXTURES_TABLE = "fixtures_feed";
+      const PROFILES_TABLE = "betforfun_profiles";
 
       const STORAGE_KEY = "betforfun_state_v16";
+      const VAULT_KEY = "betforfun_accounts_vault_v1";
+      const CARDS_KEY = "betforfun_cards_v1";
+      const SHOP_KEY = "betforfun_shop_v1";
+
       const MAX_PICKS_PER_MATCH = 2;
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
@@ -639,6 +671,61 @@
       const LEAGUES = [
         "Serie A", "Premier League", "La Liga", "Bundesliga",
         "Ligue 1", "Champions League", "Europa League", "Coppa Italia"
+      ];
+
+      const RARITIES = {
+        comune:      { label: "Comune",      price: 1e6,    pill: "pill-comune",      card: "rarity-comune" },
+        rara:        { label: "Rara",        price: 1e9,    pill: "pill-rara",        card: "rarity-rara" },
+        epica:       { label: "Epica",       price: 1e12,   pill: "pill-epica",       card: "rarity-epica" },
+        mitica:      { label: "Mitica",      price: 1e14,   pill: "pill-mitica",      card: "rarity-mitica" },
+        leggendaria: { label: "Leggendaria", price: 1e15,   pill: "pill-leggendaria", card: "rarity-leggendaria" }
+      };
+
+      const CATALOG = [
+        { id: "mbappe",      name: "Kylian Mbappé",         league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+        { id: "haaland",     name: "Erling Haaland",        league: "Premier League",   role: "ATT", rarity: "leggendaria" },
+        { id: "bellingham",  name: "Jude Bellingham",       league: "La Liga",          role: "CEN", rarity: "leggendaria" },
+        { id: "vinicius",    name: "Vinícius Júnior",       league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+        { id: "yamal",       name: "Lamine Yamal",          league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+        { id: "rodri",       name: "Rodri",                 league: "Premier League",   role: "CEN", rarity: "leggendaria" },
+        { id: "kane",        name: "Harry Kane",            league: "Bundesliga",       role: "ATT", rarity: "leggendaria" },
+        { id: "salah",       name: "Mohamed Salah",         league: "Premier League",   role: "ATT", rarity: "leggendaria" },
+        { id: "musiala",     name: "Jamal Musiala",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
+        { id: "wirtz",       name: "Florian Wirtz",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
+        { id: "saka",        name: "Bukayo Saka",           league: "Premier League",   role: "ATT", rarity: "mitica" },
+        { id: "pedri",       name: "Pedri",                 league: "La Liga",          role: "CEN", rarity: "mitica" },
+        { id: "lautaro",     name: "Lautaro Martínez",      league: "Serie A",          role: "ATT", rarity: "mitica" },
+        { id: "barella",     name: "Nicolò Barella",        league: "Serie A",          role: "CEN", rarity: "mitica" },
+        { id: "dembele",     name: "Ousmane Dembélé",       league: "Ligue 1",          role: "ATT", rarity: "mitica" },
+        { id: "gyokeres",    name: "Viktor Gyökeres",       league: "Liga Portugal",    role: "ATT", rarity: "mitica" },
+        { id: "leao",        name: "Rafael Leão",           league: "Serie A",          role: "ATT", rarity: "epica" },
+        { id: "kvara",       name: "Khvicha Kvaratskhelia", league: "Ligue 1",          role: "ATT", rarity: "epica" },
+        { id: "palmer",      name: "Cole Palmer",           league: "Premier League",   role: "CEN", rarity: "epica" },
+        { id: "valverde",    name: "Federico Valverde",     league: "La Liga",          role: "CEN", rarity: "epica" },
+        { id: "kim",         name: "Kim Min-jae",           league: "Bundesliga",       role: "DIF", rarity: "epica" },
+        { id: "diogo_c",     name: "Diogo Costa",           league: "Liga Portugal",    role: "POR", rarity: "epica" },
+        { id: "estevao",     name: "Estêvão",               league: "Brasileirão",      role: "ATT", rarity: "epica" },
+        { id: "simons",      name: "Xavi Simons",           league: "Bundesliga",       role: "CEN", rarity: "epica" },
+        { id: "buongiorno",  name: "Alessandro Buongiorno", league: "Serie A",          role: "DIF", rarity: "rara" },
+        { id: "lookman",     name: "Ademola Lookman",       league: "Serie A",          role: "ATT", rarity: "rara" },
+        { id: "nico_w",      name: "Nico Williams",         league: "La Liga",          role: "ATT", rarity: "rara" },
+        { id: "schlotter",   name: "Nico Schlotterbeck",    league: "Bundesliga",       role: "DIF", rarity: "rara" },
+        { id: "mora",        name: "Rodrigo Mora",          league: "Liga Portugal",    role: "CEN", rarity: "rara" },
+        { id: "cherki",      name: "Rayan Cherki",          league: "Ligue 1",          role: "CEN", rarity: "rara" },
+        { id: "hansen",      name: "Isak Hansen",           league: "Eredivisie",       role: "CEN", rarity: "rara" },
+        { id: "almeida",     name: "Pedro Gonçalves",       league: "Liga Portugal",    role: "CEN", rarity: "rara" },
+        { id: "berardi_b",   name: "Luca Moro",             league: "Serie B",          role: "ATT", rarity: "comune" },
+        { id: "palermo_b",   name: "Matteo Brunori",        league: "Serie B",          role: "ATT", rarity: "comune" },
+        { id: "cerignola_c", name: "Michele Cuppone",       league: "Serie C",          role: "ATT", rarity: "comune" },
+        { id: "avellino_c",  name: "Cosimo Patierno",       league: "Serie C",          role: "ATT", rarity: "comune" },
+        { id: "liga2_1",     name: "Luis Suárez",           league: "La Liga 2",        role: "ATT", rarity: "comune" },
+        { id: "liga2_2",     name: "Jonathan Viera",        league: "La Liga 2",        role: "CEN", rarity: "comune" },
+        { id: "bund2_1",     name: "Davie Selke",           league: "2. Bundesliga",    role: "ATT", rarity: "comune" },
+        { id: "bund2_2",     name: "Marcel Hartel",         league: "2. Bundesliga",    role: "CEN", rarity: "comune" },
+        { id: "port2_1",     name: "André Clóvis",          league: "Liga Portugal 2",  role: "ATT", rarity: "comune" },
+        { id: "champ_1",     name: "Gustavo Hamer",         league: "Championship",     role: "CEN", rarity: "comune" },
+        { id: "ligue2_1",    name: "Gauthier Hein",         league: "Ligue 2",          role: "CEN", rarity: "comune" },
+        { id: "mls_1",       name: "Riqui Puig",            league: "MLS",              role: "CEN", rarity: "comune" }
       ];
 
       let supabaseClient = null;
@@ -661,15 +748,21 @@
       }
 
       let state = loadState();
+      let cardsData = loadCards();
+      let shopData = loadShop();
       let activeTab = "top";
       let historyFilter = "pending";
       let rankingSort = "balance";
       let selectedMatchId = null;
       let slip = [];
 
-      // Filtro calendario per match reali (null = tutti i giorni disponibili)
       let selectedCalendarDate = null;
+      let calendarRangeEndMs = null;
       let calendarPreset = "all";
+
+      let cardFilterLeague = "ALL";
+      let cardFilterRarity = "ALL";
+      let cardSearchText = "";
 
       let recSourceMode = "virtual";
       let recTargetOdds = 5;
@@ -677,6 +770,22 @@
 
       let stadium3D = null;
       let stadiumAnimId = null;
+
+      function readJson(key, fallback) {
+        try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch (e) { return fallback; }
+      }
+      function loadCards() { return readJson(CARDS_KEY, { owned: [] }); }
+      function saveCards() { try { localStorage.setItem(CARDS_KEY, JSON.stringify(cardsData)); } catch (e) {} }
+      function loadShop() { return readJson(SHOP_KEY, { prestige: 0 }); }
+      function saveShop() { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shopData)); } catch (e) {} }
+      function loadVault() { return readJson(VAULT_KEY, {}); }
+      function saveVault(v) { try { localStorage.setItem(VAULT_KEY, JSON.stringify(v)); } catch (e) {} }
+
+      async function hashPassword(username, password) {
+        const raw = new TextEncoder().encode("betforfun:" + String(username).toLowerCase() + ":" + password);
+        const buf = await crypto.subtle.digest("SHA-256", raw);
+        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
 
       function toLocalISO(dateObj) {
         const y = dateObj.getFullYear();
@@ -698,11 +807,23 @@
         return toLocalISO(d);
       }
 
+      function getJan31CutoffMs() {
+        const now = new Date();
+        const targetYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+        return new Date(targetYear, 0, 31, 23, 0, 0, 0).getTime();
+      }
+
       function eventMatchesCalendarDate(ev, isoDate) {
+        const startTs = ev.kickoffAt ? new Date(ev.kickoffAt).getTime() : ev.startTime;
+        if (!startTs || Number.isNaN(startTs)) return false;
+        if (calendarRangeEndMs) {
+          const endTs = ev.endTime && !Number.isNaN(Number(ev.endTime)) ? Number(ev.endTime) : startTs + 5400 * 1000;
+          const nowStart = new Date();
+          nowStart.setHours(0, 0, 0, 0);
+          return startTs >= nowStart.getTime() && endTs <= calendarRangeEndMs;
+        }
         if (!isoDate) return true;
-        const ts = ev.kickoffAt ? new Date(ev.kickoffAt).getTime() : ev.startTime;
-        if (!ts || Number.isNaN(ts)) return false;
-        return toLocalISO(new Date(ts)) === isoDate;
+        return toLocalISO(new Date(startTs)) === isoDate;
       }
 
       function mountBrandSnow() {
@@ -737,6 +858,7 @@
 
       function formatScaleLabel(amount) {
         const abs = Math.abs(Number(amount) || 0);
+        if (abs >= 1e15) return "Scala: Quadrilioni";
         if (abs >= 1e12) return "Scala: Trilioni";
         if (abs >= 1e9) return "Scala: Miliardi";
         if (abs >= 1e6) return "Scala: Milioni";
@@ -747,9 +869,21 @@
       function formatMoneyCompact(amount) {
         const n = Number(amount) || 0;
         const abs = Math.abs(n);
+        if (!Number.isFinite(abs)) return "∞ €";
+        if (abs >= 1e21) return n.toExponential(2) + " €";
+        if (abs >= 1e15) return (n / 1e15).toFixed(2) + " Qa €";
         if (abs >= 1e12) return (n / 1e12).toFixed(2) + " T €";
         if (abs >= 1e9) return (n / 1e9).toFixed(2) + " Md €";
         if (abs >= 1e6) return (n / 1e6).toFixed(2) + " M €";
+        return n.toFixed(2) + " €";
+      }
+
+      function fmtCardPrice(n) {
+        if (n >= 1e15) return "1.000 T €";
+        if (n >= 1e14) return "100 T €";
+        if (n >= 1e12) return "1 T €";
+        if (n >= 1e9) return "1 Md €";
+        if (n >= 1e6) return "1 M €";
         return n.toFixed(2) + " €";
       }
 
@@ -834,7 +968,6 @@
 
       function generateRecommendedSlip(modeFilter, targetOddsRaw, now) {
         const clampedTarget = Math.max(1, Math.min(500000, Number(targetOddsRaw) || 1));
-
         let candidates = state.events.filter(function(ev) {
           if (!isMatchOpenForBetting(ev, now)) return false;
           if (modeFilter === "virtual") return ev.mode === "virtual";
@@ -842,10 +975,7 @@
           if (modeFilter === "prematch") return ev.mode === "prematch";
           return ev.mode === "live" || ev.mode === "prematch" || ev.mode === "virtual";
         });
-
-        if (candidates.length === 0) {
-          candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
-        }
+        if (candidates.length === 0) candidates = state.events.filter(function(ev) { return isMatchOpenForBetting(ev, now); });
 
         const safePool = [];
         candidates.forEach(function(ev) {
@@ -860,15 +990,9 @@
             g.items.forEach(function(it) {
               if (it && it.odds >= 1.12 && it.odds <= 1.75) {
                 safePool.push({
-                  eventId: ev.id,
-                  mode: ev.mode,
-                  matchLabel: ev.homeTeam + " - " + ev.awayTeam,
-                  marketLabel: g.title,
-                  pick: it.code,
-                  pickLabel: it.label,
-                  odds: it.odds,
-                  outcome: "pending",
-                  finalScore: null
+                  eventId: ev.id, mode: ev.mode, matchLabel: ev.homeTeam + " - " + ev.awayTeam,
+                  marketLabel: g.title, pick: it.code, pickLabel: it.label, odds: it.odds,
+                  outcome: "pending", finalScore: null
                 });
               }
             });
@@ -876,62 +1000,37 @@
         });
 
         safePool.sort(function(a, b) { return a.odds - b.odds; });
-
         const chosen = [];
         const matchCounts = {};
         let prod = 1;
-
         for (let pass = 0; pass < 3 && prod < clampedTarget; pass++) {
           for (let i = 0; i < safePool.length && prod < clampedTarget; i++) {
             const cand = safePool[i];
-            const already = chosen.some(function(s) { return s.eventId === cand.eventId && s.pick === cand.pick; });
-            if (already) continue;
+            if (chosen.some(function(s) { return s.eventId === cand.eventId && s.pick === cand.pick; })) continue;
             const cCount = matchCounts[cand.eventId] || 0;
             if (cCount >= MAX_PICKS_PER_MATCH) continue;
-
             chosen.push(Object.assign({}, cand));
             matchCounts[cand.eventId] = cCount + 1;
             prod *= cand.odds;
           }
         }
-
-        const estProbPct = chosen.length === 0
-          ? 0
-          : Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100)));
-
-        return {
-          targetOdds: clampedTarget,
-          selections: chosen,
-          estProbPct: estProbPct
-        };
+        const estProbPct = chosen.length === 0 ? 0 : Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100)));
+        return { targetOdds: clampedTarget, selections: chosen, estProbPct: estProbPct };
       }
 
       function computeSlipBonuses(selections) {
         if (!selections || selections.length === 0) {
           return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
         }
-        let baseOdds = 1;
-        let maxOdd = 0;
-        let queenLabel = "";
+        let baseOdds = 1, maxOdd = 0, queenLabel = "";
         const matchCounts = {};
-
         selections.forEach(function(s) {
           baseOdds *= s.odds;
-          if (s.odds > maxOdd) {
-            maxOdd = s.odds;
-            queenLabel = s.pickLabel;
-          }
+          if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; }
           matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1;
         });
-
-        let queenBonusPct = 0;
-        if (maxOdd >= 7.0) queenBonusPct = 15;
-        else if (maxOdd >= 4.0) queenBonusPct = 10;
-        else if (maxOdd >= 2.5) queenBonusPct = 5;
-
-        const hasDoubleHit = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; });
-        const doubleHitBonusPct = hasDoubleHit ? 5 : 0;
-
+        const queenBonusPct = maxOdd >= 7.0 ? 15 : maxOdd >= 4.0 ? 10 : maxOdd >= 2.5 ? 5 : 0;
+        const doubleHitBonusPct = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; }) ? 5 : 0;
         const totalMult = (1 + queenBonusPct / 100) * (1 + doubleHitBonusPct / 100);
         return {
           baseOdds: +baseOdds.toFixed(2),
@@ -956,9 +1055,7 @@
         if (!Array.isArray(ev.actionLog)) ev.actionLog = [];
         ev.actionLog.unshift({ text: text, type: type || "info", ts: Date.now() });
         if (ev.actionLog.length > 10) ev.actionLog.pop();
-        if (selectedMatchId === ev.id && stadium3D) {
-          stadium3D.triggerAction(type || "attack", text);
-        }
+        if (selectedMatchId === ev.id && stadium3D) stadium3D.triggerAction(type || "attack", text);
       }
 
       function pickRandomPair() {
@@ -967,28 +1064,20 @@
         if (i2 >= i1) i2 += 1;
         return [TEAMS[i1], TEAMS[i2]];
       }
-
-      function pickRandomLeague() {
-        return LEAGUES[Math.floor(Math.random() * LEAGUES.length)];
-      }
-
+      function pickRandomLeague() { return LEAGUES[Math.floor(Math.random() * LEAGUES.length)]; }
       function formatClock(sec) {
         const s = Math.max(0, Math.floor(sec));
         return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       }
-
       function formatKickoffTime(isoStr) {
         if (!isoStr) return "";
         const d = new Date(isoStr);
-        if (Number.isNaN(d.getTime())) return "";
-        return d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
       }
-
       function formatKickoffDateShort(isoStr) {
         if (!isoStr) return "";
         const d = new Date(isoStr);
-        if (Number.isNaN(d.getTime())) return "";
-        return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+        return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
       }
 
       function createVirtualSet(nowMs, setNum) {
@@ -996,36 +1085,19 @@
         const kickoffMs = nowMs + VIRTUAL_PREMATCH_SEC * 1000;
         const endMs = kickoffMs + VIRTUAL_PLAY_SEC * 1000;
         const usedTeams = new Set();
-
         for (let i = 0; i < VIRTUAL_SET_COUNT; i++) {
           let pair = pickRandomPair();
           let guard = 0;
-          while ((usedTeams.has(pair[0]) || usedTeams.has(pair[1])) && guard < 25) {
-            pair = pickRandomPair();
-            guard += 1;
-          }
-          usedTeams.add(pair[0]);
-          usedTeams.add(pair[1]);
-
+          while ((usedTeams.has(pair[0]) || usedTeams.has(pair[1])) && guard < 25) { pair = pickRandomPair(); guard += 1; }
+          usedTeams.add(pair[0]); usedTeams.add(pair[1]);
           const leagueName = pickRandomLeague();
           out.push({
-            id: "v-" + setNum + "-" + nowMs + "-" + i,
-            mode: "virtual",
-            setNumber: setNum,
+            id: "v-" + setNum + "-" + nowMs + "-" + i, mode: "virtual", setNumber: setNum,
             league: leagueName + " · Virtual #" + setNum + " (" + (i + 1) + "/" + VIRTUAL_SET_COUNT + ")",
-            homeTeam: pair[0],
-            awayTeam: pair[1],
-            startTime: kickoffMs,
-            bettingClosesAt: kickoffMs,
-            endTime: endMs,
-            homeScore: 0,
-            awayScore: 0,
-            htHome: 0,
-            htAway: 0,
-            htCaptured: false,
+            homeTeam: pair[0], awayTeam: pair[1], startTime: kickoffMs, bettingClosesAt: kickoffMs, endTime: endMs,
+            homeScore: 0, awayScore: 0, htHome: 0, htAway: 0, htCaptured: false,
             actionLog: [{ text: "Match virtuale a caso (" + leagueName + ") · Riscaldamento 3D", type: "info" }],
-            markets: buildMarkets(pair[0], pair[1]),
-            settled: false
+            markets: buildMarkets(pair[0], pair[1]), settled: false
           });
         }
         return out;
@@ -1041,47 +1113,21 @@
         const awayScore = Number(row.away_score ?? 0) || 0;
         const kickoffMs = row.kickoff_at ? new Date(row.kickoff_at).getTime() : Date.now();
         const evId = "db-" + String(row.external_id || (homeTeam + "-" + awayTeam + "-" + kickoffMs));
-
         const prevMarkets = existingEv && existingEv.markets ? existingEv.markets : buildMarkets(homeTeam, awayTeam);
         const prevLog = existingEv && Array.isArray(existingEv.actionLog) && existingEv.actionLog.length > 0
           ? existingEv.actionLog
-          : [{
-              text: isLive
-                ? "Partita LIVE da football-data.org (" + homeScore + "-" + awayScore + ")"
-                : "Pre-Partita in programma" + (row.kickoff_at ? " il " + formatKickoffDateShort(row.kickoff_at) + " alle " + formatKickoffTime(row.kickoff_at) : ""),
-              type: "info"
-            }];
-
+          : [{ text: isLive ? "Partita LIVE (" + homeScore + "-" + awayScore + ")" : "Pre-Partita", type: "info" }];
         if (existingEv && (existingEv.homeScore !== homeScore || existingEv.awayScore !== awayScore)) {
-          const diffHome = homeScore > existingEv.homeScore;
-          prevLog.unshift({
-            text: "⚽ Aggiornamento punteggio: " + homeTeam + " " + homeScore + "-" + awayScore + " " + awayTeam,
-            type: diffHome ? "goal_home" : "goal_away",
-            ts: Date.now()
-          });
+          prevLog.unshift({ text: "⚽ Aggiornamento: " + homeTeam + " " + homeScore + "-" + awayScore + " " + awayTeam, type: homeScore > existingEv.homeScore ? "goal_home" : "goal_away", ts: Date.now() });
           if (prevLog.length > 10) prevLog.pop();
         }
-
         return {
-          id: evId,
-          externalId: row.external_id || evId,
-          mode: mode,
-          rawStatus: rawStatus,
+          id: evId, externalId: row.external_id || evId, mode: mode, rawStatus: rawStatus,
           league: (row.league || row.competition_code || "Campionato") + (isLive ? " · LIVE" : " · Pre-Partita"),
-          kickoffAt: row.kickoff_at || null,
-          homeTeam: homeTeam,
-          awayTeam: awayTeam,
-          startTime: kickoffMs,
-          bettingClosesAt: null,
-          endTime: kickoffMs + 5400 * 1000,
-          homeScore: homeScore,
-          awayScore: awayScore,
-          htHome: homeScore,
-          htAway: awayScore,
-          htCaptured: false,
-          actionLog: prevLog,
-          markets: prevMarkets,
-          settled: false
+          kickoffAt: row.kickoff_at || null, homeTeam: homeTeam, awayTeam: awayTeam,
+          startTime: kickoffMs, bettingClosesAt: null, endTime: kickoffMs + 5400 * 1000,
+          homeScore: homeScore, awayScore: awayScore, htHome: homeScore, htAway: awayScore, htCaptured: false,
+          actionLog: prevLog, markets: prevMarkets, settled: false
         };
       }
 
@@ -1089,35 +1135,21 @@
         if (!supabaseClient || fixturesSyncing) return;
         const now = Date.now();
         if (!force && now - lastFixturesSyncAt < 20000) return;
-
         fixturesSyncing = true;
         try {
-          const { data, error } = await supabaseClient
-            .from(FIXTURES_TABLE)
-            .select("*")
-            .order("kickoff_at", { ascending: true });
-
+          const { data, error } = await supabaseClient.from(FIXTURES_TABLE).select("*").order("kickoff_at", { ascending: true });
           if (!error && Array.isArray(data)) {
             lastFixturesSyncAt = Date.now();
             const validRows = data.filter(function(r) {
-              const st = String(r.status || "").toUpperCase();
-              return ["LIVE", "IN_PLAY", "PAUSED", "PRE_PARTITA", "SCHEDULED", "TIMED"].includes(st);
+              return ["LIVE", "IN_PLAY", "PAUSED", "PRE_PARTITA", "SCHEDULED", "TIMED"].includes(String(r.status || "").toUpperCase());
             });
-
             const existingById = {};
-            state.events.forEach(function(e) {
-              if (e.mode === "live" || e.mode === "prematch") {
-                existingById[e.id] = e;
-              }
-            });
-
+            state.events.forEach(function(e) { if (e.mode === "live" || e.mode === "prematch") existingById[e.id] = e; });
             const cloudRealEvents = validRows.map(function(r) {
               const mapped = mapDbRowToEvent(r, null);
               return mapDbRowToEvent(r, existingById[mapped.id]);
             });
-
-            const virtualEvents = state.events.filter(function(e) { return e.mode === "virtual"; });
-            state.events = virtualEvents.concat(cloudRealEvents);
+            state.events = state.events.filter(function(e) { return e.mode === "virtual"; }).concat(cloudRealEvents);
             saveState();
           }
         } catch (e) {}
@@ -1125,76 +1157,68 @@
       }
 
       function freshState() {
-        const now = Date.now();
-        return {
-          currentUser: null,
-          users: {},
-          virtualSetNumber: 1,
-          events: createVirtualSet(now, 1)
-        };
+        return { currentUser: null, users: {}, virtualSetNumber: 1, events: createVirtualSet(Date.now(), 1) };
       }
-
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.events) && parsed.users) {
-              return parsed;
-            }
-          }
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (parsed && Array.isArray(parsed.events) && parsed.users) return parsed;
         } catch (e) {}
         const initial = freshState();
         saveState(initial);
         return initial;
       }
-
-      function saveState(s) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {}
-      }
-
+      function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {} }
       function showToast(msg) {
         const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.style.display = "block";
+        el.textContent = msg; el.style.display = "block";
         clearTimeout(window._toastTimer);
         window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2600);
       }
-
       function todayKey() { return new Date().toISOString().slice(0, 10); }
-
       function applyDailyBonus(user) {
         ensureUserStats(user);
         const t = todayKey();
-        if (user.lastBonusDate !== t) {
-          user.balance = +(user.balance + 1000).toFixed(2);
-          user.lastBonusDate = t;
-        }
+        if (user.lastBonusDate !== t) { user.balance = +(user.balance + 1000).toFixed(2); user.lastBonusDate = t; }
       }
-
-      function getUser() {
-        return state.currentUser && state.users[state.currentUser] ? state.users[state.currentUser] : null;
-      }
-
-      function getUserWinsCount(user) {
-        return (user.bets || []).filter(function(b) { return b.status === "won"; }).length;
-      }
-
+      function getUser() { return state.currentUser && state.users[state.currentUser] ? state.users[state.currentUser] : null; }
+      function getUserWinsCount(user) { return (user.bets || []).filter(function(b) { return b.status === "won"; }).length; }
       function getUserTotalBetsCount(user) { return (user.bets || []).length; }
 
-      async function syncUserToCloud(user) {
+      function persistAccountBundle(user, explicitHash) {
+        if (!user) return null;
+        user.lastUpdatedAt = new Date().toISOString();
+        const vault = loadVault();
+        const prev = vault[user.username] || {};
+        const bundle = {
+          username: user.username,
+          passwordHash: explicitHash || user.passwordHash || prev.passwordHash || "",
+          user: user,
+          cards: cardsData,
+          shop: shopData,
+          updatedAt: user.lastUpdatedAt
+        };
+        vault[user.username] = bundle;
+        saveVault(vault);
+        return bundle;
+      }
+
+      async function syncUserToCloud(user, explicitHash) {
         if (!supabaseClient || !user || cloudSyncing) return;
         cloudSyncing = true;
         try {
-          await supabaseClient
-            .from(LEADERBOARD_TABLE)
-            .upsert({
-              username: user.username,
-              balance: Number(user.balance) || 0,
-              wins: getUserWinsCount(user),
-              total_bets: getUserTotalBetsCount(user),
-              updated_at: new Date().toISOString()
+          const bundle = persistAccountBundle(user, explicitHash);
+          await supabaseClient.from(LEADERBOARD_TABLE).upsert({
+            username: user.username, balance: Number(user.balance) || 0,
+            wins: getUserWinsCount(user), total_bets: getUserTotalBetsCount(user),
+            updated_at: new Date().toISOString()
+          }, { onConflict: "username" });
+          if (bundle && bundle.passwordHash) {
+            await supabaseClient.from(PROFILES_TABLE).upsert({
+              username: user.username, password_hash: bundle.passwordHash,
+              payload: bundle, balance: Number(user.balance) || 0, updated_at: bundle.updatedAt
             }, { onConflict: "username" });
+          }
           await fetchCloudLeaderboard();
         } catch (e) {}
         cloudSyncing = false;
@@ -1203,65 +1227,85 @@
       async function fetchCloudLeaderboard() {
         if (!supabaseClient) return;
         try {
-          const { data, error } = await supabaseClient
-            .from(LEADERBOARD_TABLE)
-            .select("username, balance, wins, total_bets")
-            .order("balance", { ascending: false })
-            .limit(100);
+          const { data, error } = await supabaseClient.from(LEADERBOARD_TABLE)
+            .select("username, balance, wins, total_bets").order("balance", { ascending: false }).limit(100);
           if (!error && Array.isArray(data)) {
             cloudLeaderboard = data.map(function(r) {
-              return {
-                username: r.username,
-                balance: Number(r.balance) || 0,
-                wins: Number(r.wins) || 0,
-                totalBets: Number(r.total_bets) || 0
-              };
+              return { username: r.username, balance: Number(r.balance) || 0, wins: Number(r.wins) || 0, totalBets: Number(r.total_bets) || 0 };
             });
           }
         } catch (e) {}
       }
 
-      function loginOrRegister() {
+      async function loginOrRegister() {
         const u = document.getElementById("authUser").value.trim();
         const p = document.getElementById("authPass").value;
         if (!u || !p) { showToast("Inserisci username e password"); return; }
+
+        const passHash = await hashPassword(u, p);
+        const vault = loadVault();
+        let cloudBundle = null;
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.from(PROFILES_TABLE)
+              .select("password_hash, payload, updated_at").eq("username", u).maybeSingle();
+            if (data && data.payload) { cloudBundle = data.payload; cloudBundle.passwordHash = cloudBundle.passwordHash || data.password_hash; }
+          } catch (e) {}
+        }
+
+        const existingBundle = cloudBundle || vault[u] || null;
+        if (existingBundle && existingBundle.passwordHash && existingBundle.passwordHash !== passHash) {
+          showToast("Password errata per questo account");
+          return;
+        }
+
+        if (existingBundle && existingBundle.user) {
+          const localUser = state.users[u];
+          const useBundle = !localUser || (new Date(existingBundle.updatedAt || 0) >= new Date(localUser.lastUpdatedAt || 0));
+          if (useBundle) {
+            state.users[u] = existingBundle.user;
+            if (existingBundle.cards) { cardsData = existingBundle.cards; saveCards(); }
+            if (existingBundle.shop) { shopData = existingBundle.shop; saveShop(); }
+          }
+        }
+
         if (!state.users[u]) {
           state.users[u] = {
-            username: u, password: p, balance: 1000, lastBonusDate: todayKey(), bets: [],
-            streak: 0, bestStreak: 0, bestOddsWon: 0, bestWinAmount: 0, challengePoints: 0
+            username: u, password: p, passwordHash: passHash, balance: 1000, lastBonusDate: todayKey(), bets: [],
+            streak: 0, bestStreak: 0, bestOddsWon: 0, bestWinAmount: 0, challengePoints: 0,
+            lastUpdatedAt: new Date().toISOString()
           };
           showToast("Account creato! +1.000,00 €");
-        } else if (state.users[u].password !== p) {
-          showToast("Password errata");
-          return;
         } else {
+          state.users[u].passwordHash = passHash;
           applyDailyBonus(state.users[u]);
           showToast("Bentornato " + u);
         }
+
         state.currentUser = u;
         saveState();
-        syncUserToCloud(state.users[u]);
+        persistAccountBundle(state.users[u], passHash);
+        syncUserToCloud(state.users[u], passHash);
         fetchFixturesFromCloud(true).then(function() { renderAll(); });
         renderAll();
       }
 
       function logout() {
-        destroyStadium3D();
-        state.currentUser = null;
-        selectedMatchId = null;
-        slip = [];
-        saveState();
-        renderAll();
+        const u = getUser();
+        if (u) persistAccountBundle(u);
+        destroyStadium3D(); state.currentUser = null; selectedMatchId = null; slip = [];
+        saveState(); renderAll();
       }
 
       function exportBackup(notify) {
         const user = getUser();
         if (!user) return;
-        const code = btoa(unescape(encodeURIComponent(JSON.stringify(user))));
+        const payload = { user: user, cards: cardsData, shop: shopData };
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         document.getElementById("backupArea").value = code;
         if (notify && navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).catch(function() {});
-          showToast("Backup copiato!");
+          showToast("Backup completo copiato!");
         }
       }
 
@@ -1270,63 +1314,33 @@
         if (!raw) { showToast("Incolla prima un backup"); return; }
         try {
           const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-          if (!parsed || !parsed.username || typeof parsed.balance !== "number") {
-            showToast("Backup non valido");
-            return;
-          }
-          state.users[parsed.username] = parsed;
-          state.currentUser = parsed.username;
-          applyDailyBonus(state.users[parsed.username]);
-          saveState();
-          syncUserToCloud(state.users[parsed.username]);
-          showToast("Account ripristinato!");
-          renderAll();
-        } catch (e) {
-          showToast("Errore nel codice backup");
-        }
+          const u = parsed.user || parsed;
+          if (!u || !u.username || typeof u.balance !== "number") { showToast("Backup non valido"); return; }
+          state.users[u.username] = u; state.currentUser = u.username;
+          if (parsed.cards) { cardsData = parsed.cards; saveCards(); }
+          if (parsed.shop) { shopData = parsed.shop; saveShop(); }
+          applyDailyBonus(u); saveState(); syncUserToCloud(u);
+          showToast("Account ripristinato!"); renderAll();
+        } catch (e) { showToast("Errore nel codice backup"); }
       }
 
       function evaluateCode(ev, code) {
-        const h = ev.homeScore || 0;
-        const a = ev.awayScore || 0;
-        const tot = h + a;
-        const htH = ev.htHome != null ? ev.htHome : h;
-        const htA = ev.htAway != null ? ev.htAway : a;
-        const stH = Math.max(0, h - htH);
-        const stA = Math.max(0, a - htA);
-
-        if (code === "1") return h > a;
-        if (code === "X") return h === a;
-        if (code === "2") return a > h;
-        if (code === "1X") return h >= a;
-        if (code === "12") return h !== a;
-        if (code === "X2") return a >= h;
-        if (code === "GG") return h > 0 && a > 0;
-        if (code === "NG") return h === 0 || a === 0;
-        if (code === "OVER_1.5") return tot >= 2;
-        if (code === "UNDER_1.5") return tot <= 1;
-        if (code === "OVER_2.5") return tot >= 3;
-        if (code === "UNDER_2.5") return tot <= 2;
-        if (code === "OVER_3.5") return tot >= 4;
-        if (code === "UNDER_3.5") return tot <= 3;
-
-        if (code === "H_OVER_0.5") return h >= 1;
-        if (code === "H_UNDER_0.5") return h === 0;
-        if (code === "H_OVER_1.5") return h >= 2;
-        if (code === "H_UNDER_1.5") return h <= 1;
-        if (code === "A_OVER_0.5") return a >= 1;
-        if (code === "A_UNDER_0.5") return a === 0;
-        if (code === "A_OVER_1.5") return a >= 2;
-        if (code === "A_UNDER_1.5") return a <= 1;
-
-        if (code === "HT_1") return htH > htA;
-        if (code === "HT_X") return htH === htA;
-        if (code === "HT_2") return htA > htH;
-        if (code === "ST_1") return stH > stA;
-        if (code === "ST_X") return stH === stA;
-        if (code === "ST_2") return stA > stH;
-        if (code === "PARI") return tot % 2 === 0;
-        if (code === "DISPARI") return tot % 2 !== 0;
+        const h = ev.homeScore || 0, a = ev.awayScore || 0, tot = h + a;
+        const htH = ev.htHome != null ? ev.htHome : h, htA = ev.htAway != null ? ev.htAway : a;
+        const stH = Math.max(0, h - htH), stA = Math.max(0, a - htA);
+        if (code === "1") return h > a; if (code === "X") return h === a; if (code === "2") return a > h;
+        if (code === "1X") return h >= a; if (code === "12") return h !== a; if (code === "X2") return a >= h;
+        if (code === "GG") return h > 0 && a > 0; if (code === "NG") return h === 0 || a === 0;
+        if (code === "OVER_1.5") return tot >= 2; if (code === "UNDER_1.5") return tot <= 1;
+        if (code === "OVER_2.5") return tot >= 3; if (code === "UNDER_2.5") return tot <= 2;
+        if (code === "OVER_3.5") return tot >= 4; if (code === "UNDER_3.5") return tot <= 3;
+        if (code === "H_OVER_0.5") return h >= 1; if (code === "H_UNDER_0.5") return h === 0;
+        if (code === "H_OVER_1.5") return h >= 2; if (code === "H_UNDER_1.5") return h <= 1;
+        if (code === "A_OVER_0.5") return a >= 1; if (code === "A_UNDER_0.5") return a === 0;
+        if (code === "A_OVER_1.5") return a >= 2; if (code === "A_UNDER_1.5") return a <= 1;
+        if (code === "HT_1") return htH > htA; if (code === "HT_X") return htH === htA; if (code === "HT_2") return htA > htH;
+        if (code === "ST_1") return stH > stA; if (code === "ST_X") return stH === stA; if (code === "ST_2") return stA > stH;
+        if (code === "PARI") return tot % 2 === 0; if (code === "DISPARI") return tot % 2 !== 0;
         if (code.indexOf("CS_") === 0) return (h + "-" + a) === code.slice(3);
         return false;
       }
@@ -1334,27 +1348,17 @@
       function settleEvent(ev) {
         const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
         Object.keys(state.users).forEach(function(uname) {
-          const u = state.users[uname];
-          ensureUserStats(u);
-          let userChanged = false;
+          const u = state.users[uname]; ensureUserStats(u); let userChanged = false;
           (u.bets || []).forEach(function(bet) {
             let touched = false;
             (bet.selections || []).forEach(function(sel) {
-              if (sel.eventId === ev.id && sel.outcome === "pending") {
-                sel.finalScore = scoreText;
-                sel.outcome = evaluateCode(ev, sel.pick) ? "won" : "lost";
-                touched = true;
-              }
+              if (sel.eventId === ev.id && sel.outcome === "pending") { sel.finalScore = scoreText; sel.outcome = evaluateCode(ev, sel.pick) ? "won" : "lost"; touched = true; }
             });
             if (touched && bet.status === "pending") {
               userChanged = true;
-              if (bet.selections.some(function(s) { return s.outcome === "lost"; })) {
-                bet.status = "lost";
-                u.streak = 0;
-              } else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
-                bet.status = "won";
-                u.balance = +(u.balance + bet.payout).toFixed(2);
-                u.streak = (u.streak || 0) + 1;
+              if (bet.selections.some(function(s) { return s.outcome === "lost"; })) { bet.status = "lost"; u.streak = 0; }
+              else if (bet.selections.every(function(s) { return s.outcome === "won"; })) {
+                bet.status = "won"; u.balance = +(u.balance + bet.payout).toFixed(2); u.streak = (u.streak || 0) + 1;
                 if (u.streak > u.bestStreak) u.bestStreak = u.streak;
                 if (bet.totalOdds > u.bestOddsWon) u.bestOddsWon = bet.totalOdds;
                 if (bet.payout > u.bestWinAmount) u.bestWinAmount = bet.payout;
@@ -1375,53 +1379,35 @@
       }
 
       function computeCashOutValue(bet, now) {
-        if (!bet || bet.status !== "pending" || hasVirtualSelection(bet)) {
-          return { available: false, amount: 0, reason: "Non disponibile sui virtuali" };
-        }
+        if (!bet || bet.status !== "pending" || hasVirtualSelection(bet)) return { available: false, amount: 0, reason: "Non disponibile sui virtuali" };
         const sels = bet.selections || [];
         if (sels.length === 0) return { available: false, amount: 0, reason: "Nessuna selezione" };
-        let factor = 0.72;
-        let allPassing = true;
+        let factor = 0.72, allPassing = true;
         sels.forEach(function(s) {
           const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          if (!ev || ev.settled) {
-            if (s.outcome === "lost") { allPassing = false; factor *= 0.1; }
-            else if (s.outcome === "won") { factor *= 1.05; }
-            return;
-          }
-          const passing = evaluateCode(ev, s.pick);
-          if (!passing) allPassing = false;
+          if (!ev || ev.settled) { if (s.outcome === "lost") { allPassing = false; factor *= 0.1; } else if (s.outcome === "won") { factor *= 1.05; } return; }
+          const passing = evaluateCode(ev, s.pick); if (!passing) allPassing = false;
           const progress = Math.max(0, Math.min(1, (now - ev.startTime) / Math.max(1, ev.endTime - ev.startTime)));
           factor *= passing ? (0.85 + progress * 0.45) : (0.55 - progress * 0.35);
         });
-        const maxAllowed = +(bet.payout * 0.92).toFixed(2);
-        const amount = +Math.min(maxAllowed, Math.max(1, bet.stake * Math.max(0.1, factor))).toFixed(2);
-        return {
-          available: amount > 0 && (allPassing || amount >= bet.stake * 0.15),
-          amount: amount,
-          reason: allPassing ? "Pronostico favorevole" : "Stima live"
-        };
+        const amount = +Math.min(+(bet.payout * 0.92).toFixed(2), Math.max(1, bet.stake * Math.max(0.1, factor))).toFixed(2);
+        return { available: amount > 0 && (allPassing || amount >= bet.stake * 0.15), amount: amount, reason: allPassing ? "Pronostico favorevole" : "Stima live" };
       }
 
       function executeCashOut(betId) {
-        const user = getUser();
-        if (!user) return;
+        const user = getUser(); if (!user) return;
         const bet = (user.bets || []).find(function(b) { return b.id === betId; });
         if (!bet || bet.status !== "pending") return;
         const info = computeCashOutValue(bet, Date.now());
         if (!info.available) { showToast(info.reason || "Cash out non disponibile"); return; }
-        bet.status = "cashed_out";
-        bet.cashOutAmount = info.amount;
+        bet.status = "cashed_out"; bet.cashOutAmount = info.amount;
         user.balance = +(user.balance + info.amount).toFixed(2);
-        saveState();
-        syncUserToCloud(user);
-        showToast("Cash Out incassato: +" + info.amount.toFixed(2) + " €");
-        renderAll();
+        saveState(); syncUserToCloud(user);
+        showToast("Cash Out incassato: +" + info.amount.toFixed(2) + " €"); renderAll();
       }
 
       function pruneClosedVirtuals() {
-        const now = Date.now();
-        const before = slip.length;
+        const now = Date.now(), before = slip.length;
         slip = slip.filter(function(s) {
           const ev = state.events.find(function(e) { return e.id === s.eventId; });
           if (!ev || ev.mode !== "virtual") return true;
@@ -1431,89 +1417,35 @@
       }
 
       function tickSimulation() {
-        const now = Date.now();
-        const user = getUser();
-        if (user) {
-          const prev = user.balance;
-          applyDailyBonus(user);
-          if (user.balance !== prev) { saveState(); syncUserToCloud(user); }
-        }
-
+        const now = Date.now(), user = getUser();
+        if (user) { const prev = user.balance; applyDailyBonus(user); if (user.balance !== prev) { saveState(); syncUserToCloud(user); } }
         let changed = false;
-
         state.events.forEach(function(ev) {
           if (ev.mode === "virtual" && !ev.settled) {
             if (now >= ev.startTime) {
               const el = Math.floor((now - ev.startTime) / 1000);
-              if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.homeScore = 1;
-                pushMatchEventLog(ev, "⚽ GOOOL! " + ev.homeTeam + " sblocca la gara!", "goal_home");
-                changed = true;
-              }
-              if (el >= 28 && !ev.htCaptured) {
-                ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true;
-                pushMatchEventLog(ev, "⏱ Fine 1° tempo: " + ev.homeScore + "-" + ev.awayScore, "info");
-                changed = true;
-              }
-              if (el >= 34 && ev.awayScore === 0 && Math.random() < 0.25) {
-                ev.awayScore = 1;
-                pushMatchEventLog(ev, "⚽ GOOOL! " + ev.awayTeam + " colpisce in contropiede!", "goal_away");
-                changed = true;
-              }
-              if (el >= 45 && Math.random() < 0.14) {
-                if (Math.random() < 0.5) {
-                  ev.homeScore += 1;
-                  pushMatchEventLog(ev, "⚽ GOOOL! Raddoppio/vantaggio di " + ev.homeTeam + "!", "goal_home");
-                } else {
-                  ev.awayScore += 1;
-                  pushMatchEventLog(ev, "⚽ GOOOL! Colpo di " + ev.awayTeam + "!", "goal_away");
-                }
-                changed = true;
-              }
+              if (el >= 10 && ev.homeScore === 0 && ev.awayScore === 0 && Math.random() < 0.25) { ev.homeScore = 1; pushMatchEventLog(ev, "⚽ GOOOL! " + ev.homeTeam + " sblocca la gara!", "goal_home"); changed = true; }
+              if (el >= 28 && !ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; pushMatchEventLog(ev, "⏱ Fine 1° tempo: " + ev.homeScore + "-" + ev.awayScore, "info"); changed = true; }
+              if (el >= 34 && ev.awayScore === 0 && Math.random() < 0.25) { ev.awayScore = 1; pushMatchEventLog(ev, "⚽ GOOOL! " + ev.awayTeam + " colpisce in contropiede!", "goal_away"); changed = true; }
+              if (el >= 45 && Math.random() < 0.14) { if (Math.random() < 0.5) { ev.homeScore += 1; pushMatchEventLog(ev, "⚽ GOOOL! " + ev.homeTeam + "!", "goal_home"); } else { ev.awayScore += 1; pushMatchEventLog(ev, "⚽ GOOOL! " + ev.awayTeam + "!", "goal_away"); } changed = true; }
             }
             if (now >= ev.endTime) {
               if (!ev.htCaptured) { ev.htHome = ev.homeScore; ev.htAway = ev.awayScore; ev.htCaptured = true; }
-              if (ev.homeScore === ev.awayScore && Math.random() < 0.55) {
-                if (Math.random() < 0.5) {
-                  ev.homeScore += 1;
-                  pushMatchEventLog(ev, "⚽ GOOOL all'ultimo respiro: " + ev.homeTeam + "!", "goal_home");
-                } else {
-                  ev.awayScore += 1;
-                  pushMatchEventLog(ev, "⚽ GOOOL allo scadere: " + ev.awayTeam + "!", "goal_away");
-                }
-              }
-              ev.settled = true;
-              settleEvent(ev);
-              changed = true;
+              if (ev.homeScore === ev.awayScore && Math.random() < 0.55) { if (Math.random() < 0.5) ev.homeScore += 1; else ev.awayScore += 1; }
+              ev.settled = true; settleEvent(ev); changed = true;
             }
           }
         });
-
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        if (activeVirtuals.length === 0) {
+        if (state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; }).length === 0) {
           state.virtualSetNumber = (state.virtualSetNumber || 1) + 1;
-          const nextSet = createVirtualSet(now, state.virtualSetNumber);
-          const realEvents = state.events.filter(function(e) { return e.mode !== "virtual"; });
-          state.events = realEvents.concat(nextSet);
+          state.events = state.events.filter(function(e) { return e.mode !== "virtual"; }).concat(createVirtualSet(now, state.virtualSetNumber));
           changed = true;
         }
-
         pruneClosedVirtuals();
         if (changed) saveState();
-
         if (getUser()) {
           renderHeader();
-          if (!selectedMatchId && activeTab !== "recommended") {
-            renderViews();
-          } else if (selectedMatchId) {
-            const ev = state.events.find(function(e) { return e.id === selectedMatchId; });
-            if (ev) {
-              const sc = document.getElementById("detailScoreBig");
-              if (sc) sc.textContent = ev.homeScore + " - " + ev.awayScore;
-              const tk = document.getElementById("detailTickerBox");
-              if (tk) renderTickerRows(tk, ev);
-            }
-          }
+          if (!selectedMatchId && !["recommended", "shop_cards", "collection", "prestige"].includes(activeTab)) renderViews();
           updateSlipUI();
         }
       }
@@ -1521,936 +1453,371 @@
       function togglePick(ev, marketTitle, item) {
         if (!ev || ev.settled) return;
         const now = Date.now();
-        if (ev.mode === "virtual" && now >= ev.startTime) { showToast("Partita iniziata: scommesse chiuse!"); return; }
-        if (ev.bettingClosesAt && now >= ev.bettingClosesAt) { showToast("Scommesse chiuse per questo evento"); return; }
-
+        if (ev.mode === "virtual" && now >= ev.startTime) { showToast("Partita iniziata!"); return; }
         const idx = slip.findIndex(function(s) { return s.eventId === ev.id && s.pick === item.code; });
-        if (idx >= 0) {
-          slip.splice(idx, 1);
-        } else {
-          const sameMatchCount = slip.filter(function(s) { return s.eventId === ev.id; }).length;
-          if (sameMatchCount >= MAX_PICKS_PER_MATCH) {
-            showToast("Massimo " + MAX_PICKS_PER_MATCH + " pronostici per partita!");
-            return;
-          }
-          slip.push({
-            eventId: ev.id,
-            mode: ev.mode,
-            matchLabel: ev.homeTeam + " - " + ev.awayTeam,
-            marketLabel: marketTitle,
-            pick: item.code,
-            pickLabel: item.label,
-            odds: item.odds,
-            outcome: "pending",
-            finalScore: null
-          });
+        if (idx >= 0) slip.splice(idx, 1);
+        else {
+          if (slip.filter(function(s) { return s.eventId === ev.id; }).length >= MAX_PICKS_PER_MATCH) { showToast("Max 2 pronostici per partita!"); return; }
+          slip.push({ eventId: ev.id, mode: ev.mode, matchLabel: ev.homeTeam + " - " + ev.awayTeam, marketLabel: marketTitle, pick: item.code, pickLabel: item.label, odds: item.odds, outcome: "pending", finalScore: null });
         }
-        renderViews();
-        updateSlipUI();
+        renderViews(); updateSlipUI();
       }
 
       function placeBet() {
-        const user = getUser();
-        if (!user || slip.length === 0) return;
-
-        const countsByMatch = {};
-        for (let i = 0; i < slip.length; i++) {
-          const eid = slip[i].eventId;
-          countsByMatch[eid] = (countsByMatch[eid] || 0) + 1;
-          if (countsByMatch[eid] > MAX_PICKS_PER_MATCH) {
-            showToast("Massimo " + MAX_PICKS_PER_MATCH + " pronostici per partita!");
-            return;
-          }
-        }
-
-        const now = Date.now();
-        const closed = slip.some(function(s) {
-          const ev = state.events.find(function(e) { return e.id === s.eventId; });
-          return ev && ev.mode === "virtual" && (ev.settled || now >= ev.startTime);
-        });
-        if (closed) {
-          pruneClosedVirtuals();
-          renderViews();
-          updateSlipUI();
-          showToast("Partita virtuale iniziata: scommesse chiuse!");
-          return;
-        }
+        const user = getUser(); if (!user || slip.length === 0) return;
         const stake = parseFloat(document.getElementById("stakeInput").value);
-        if (!stake || stake <= 0 || stake > user.balance) {
-          showToast("Importo non valido o saldo insufficiente");
-          return;
-        }
-        const bonusInfo = computeSlipBonuses(slip);
-        const payout = +(stake * bonusInfo.finalOdds).toFixed(2);
+        if (!stake || stake <= 0 || stake > user.balance) { showToast("Saldo insufficiente"); return; }
+        const b = computeSlipBonuses(slip);
         user.balance = +(user.balance - stake).toFixed(2);
-        user.bets.unshift({
-          id: "bet-" + Date.now(),
-          createdAt: new Date().toLocaleString("it-IT"),
-          stake: stake,
-          baseOdds: bonusInfo.baseOdds,
-          totalOdds: bonusInfo.finalOdds,
-          queenBonusPct: bonusInfo.queenBonusPct,
-          doubleHitBonusPct: bonusInfo.doubleHitBonusPct,
-          payout: payout,
-          status: "pending",
-          selections: slip.map(function(s) { return Object.assign({}, s); })
-        });
-        slip = [];
-        saveState();
-        syncUserToCloud(user);
-        showToast("Schedina giocata! Quota finale " + bonusInfo.finalOdds.toFixed(2));
-        renderAll();
+        user.bets.unshift({ id: "bet-" + Date.now(), createdAt: new Date().toLocaleString("it-IT"), stake: stake, baseOdds: b.baseOdds, totalOdds: b.finalOdds, queenBonusPct: b.queenBonusPct, doubleHitBonusPct: b.doubleHitBonusPct, payout: +(stake * b.finalOdds).toFixed(2), status: "pending", selections: slip.map(function(s) { return Object.assign({}, s); }) });
+        slip = []; saveState(); syncUserToCloud(user); showToast("Schedina giocata!"); renderAll();
       }
 
       function updateSlipUI() {
-        const bar = document.getElementById("slipBar");
-        const user = getUser();
+        const bar = document.getElementById("slipBar"), user = getUser();
         if (!user || slip.length === 0) { bar.style.display = "none"; return; }
         bar.style.display = "block";
-        const bonusInfo = computeSlipBonuses(slip);
-        const stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
+        const b = computeSlipBonuses(slip), stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
         document.getElementById("slipCount").textContent = slip.length;
-        document.getElementById("slipOddsBase").textContent = bonusInfo.baseOdds.toFixed(2);
-        document.getElementById("slipOdds").textContent = bonusInfo.finalOdds.toFixed(2);
-        document.getElementById("slipPayout").textContent = (stake * bonusInfo.finalOdds).toFixed(2);
-
+        document.getElementById("slipOddsBase").textContent = b.baseOdds.toFixed(2);
+        document.getElementById("slipOdds").textContent = b.finalOdds.toFixed(2);
+        document.getElementById("slipPayout").textContent = (stake * b.finalOdds).toFixed(2);
         const parts = [];
-        if (bonusInfo.queenBonusPct > 0) parts.push("👑 +" + bonusInfo.queenBonusPct + "%");
-        if (bonusInfo.doubleHitBonusPct > 0) parts.push("⚡ +" + bonusInfo.doubleHitBonusPct + "%");
-        document.getElementById("slipBonusBadge").innerHTML = parts.length > 0
-          ? ' <span class="badge gold">' + parts.join(" · ") + '</span>'
-          : "";
-
-        document.getElementById("slipList").innerHTML = slip.map(function(s) {
-          return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong> <span class="muted">(' + s.marketLabel + ')</span></span><strong style="color:var(--blue);">Quota ' + s.odds.toFixed(2) + '</strong></div>';
-        }).join("");
+        if (b.queenBonusPct > 0) parts.push("👑 +" + b.queenBonusPct + "%");
+        if (b.doubleHitBonusPct > 0) parts.push("⚡ +" + b.doubleHitBonusPct + "%");
+        document.getElementById("slipBonusBadge").innerHTML = parts.length ? ' <span class="badge gold">' + parts.join(" · ") + '</span>' : "";
+        document.getElementById("slipList").innerHTML = slip.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong style="color:var(--blue);">' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
       }
 
       function destroyStadium3D() {
-        if (stadiumAnimId) {
-          cancelAnimationFrame(stadiumAnimId);
-          stadiumAnimId = null;
-        }
-        if (stadium3D && stadium3D.renderer && stadium3D.renderer.domElement && stadium3D.renderer.domElement.parentNode) {
-          stadium3D.renderer.domElement.parentNode.removeChild(stadium3D.renderer.domElement);
-        }
+        if (stadiumAnimId) { cancelAnimationFrame(stadiumAnimId); stadiumAnimId = null; }
+        if (stadium3D && stadium3D.renderer && stadium3D.renderer.domElement && stadium3D.renderer.domElement.parentNode) stadium3D.renderer.domElement.parentNode.removeChild(stadium3D.renderer.domElement);
         stadium3D = null;
       }
 
       function initStadium3D(container, bannerEl, goalFlashEl) {
         destroyStadium3D();
-        if (typeof THREE === "undefined" || !container) {
-          bannerEl.textContent = "Stadio 3D non disponibile offline";
-          return;
-        }
-
-        const width = container.clientWidth || 320;
-        const height = container.clientHeight || 250;
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0b1629);
-        scene.fog = new THREE.Fog(0x0b1629, 24, 52);
-
-        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-        camera.position.set(0, 11.5, 16.5);
-        camera.lookAt(0, 0, 0);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(width, height);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        if (typeof THREE === "undefined" || !container) { bannerEl.textContent = "Stadio 3D non disponibile"; return; }
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1629);
+        const camera = new THREE.PerspectiveCamera(42, (container.clientWidth || 320) / 250, 0.1, 100); camera.position.set(0, 11.5, 16.5); camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(container.clientWidth || 320, 250);
         container.insertBefore(renderer.domElement, container.firstChild);
-
-        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
-        scene.add(ambient);
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        dirLight.position.set(8, 16, 10);
-        scene.add(dirLight);
-
-        const fieldGeo = new THREE.PlaneGeometry(22, 13);
-        const fieldMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
-        const field = new THREE.Mesh(fieldGeo, fieldMat);
-        field.rotation.x = -Math.PI / 2;
-        scene.add(field);
-
-        for (let i = -4; i <= 4; i += 2) {
-          const stripe = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.1, 13),
-            new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.95 })
-          );
-          stripe.rotation.x = -Math.PI / 2;
-          stripe.position.set(i * 2.1, 0.01, 0);
-          scene.add(stripe);
-        }
-
-        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const midLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 12.6), lineMat);
-        midLine.rotation.x = -Math.PI / 2;
-        midLine.position.y = 0.02;
-        scene.add(midLine);
-
-        const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.84, 32), lineMat);
-        centerRing.rotation.x = -Math.PI / 2;
-        centerRing.position.y = 0.02;
-        scene.add(centerRing);
-
-        function createGoal(xPos) {
-          const g = new THREE.Group();
-          const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-          const leftPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 8), postMat);
-          leftPost.position.set(0, 1.1, -2.0);
-          const rightPost = leftPost.clone();
-          rightPost.position.z = 2.0;
-          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.1, 8), postMat);
-          bar.rotation.x = Math.PI / 2;
-          bar.position.set(0, 2.2, 0);
-          const net = new THREE.Mesh(
-            new THREE.BoxGeometry(0.9, 2.1, 4.0),
-            new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.45 })
-          );
-          net.position.set(xPos > 0 ? 0.45 : -0.45, 1.05, 0);
-          g.add(leftPost, rightPost, bar, net);
-          g.position.x = xPos;
-          scene.add(g);
-        }
-        createGoal(-10.8);
-        createGoal(10.8);
-
-        const ball = new THREE.Mesh(
-          new THREE.SphereGeometry(0.36, 18, 18),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
-        );
-        ball.position.set(0, 0.36, 0);
-        scene.add(ball);
-
-        const snowCount = 90;
-        const snowPositions = new Float32Array(snowCount * 3);
-        for (let i = 0; i < snowCount; i++) {
-          snowPositions[i * 3] = (Math.random() - 0.5) * 26;
-          snowPositions[i * 3 + 1] = Math.random() * 12;
-          snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 16;
-        }
-        const snowGeo = new THREE.BufferGeometry();
-        snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
-        const snowPoints = new THREE.Points(
-          snowGeo,
-          new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0.85 })
-        );
-        scene.add(snowPoints);
-
-        let actionState = { mode: "idle", timer: 0, dir: 1, bannerText: "Stadio 3D Live · Neve in campo" };
-
-        function triggerAction(type, label) {
-          actionState.timer = 2.6;
-          actionState.bannerText = label || "Azione pericolosa!";
-          if (type === "goal_home") {
-            actionState.mode = "goal";
-            actionState.dir = 1;
-            goalFlashEl.style.display = "flex";
-            goalFlashEl.textContent = "⚽ GOOOL!";
-            setTimeout(function() { goalFlashEl.style.display = "none"; }, 1800);
-          } else if (type === "goal_away") {
-            actionState.mode = "goal";
-            actionState.dir = -1;
-            goalFlashEl.style.display = "flex";
-            goalFlashEl.textContent = "⚽ GOOOL!";
-            setTimeout(function() { goalFlashEl.style.display = "none"; }, 1800);
-          } else if (type === "save") {
-            actionState.mode = "save";
-            actionState.dir = Math.random() < 0.5 ? 1 : -1;
-          } else {
-            actionState.mode = "attack";
-            actionState.dir = Math.random() < 0.5 ? 1 : -1;
-          }
-          bannerEl.textContent = actionState.bannerText;
-        }
-
-        let t = 0;
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const field = new THREE.Mesh(new THREE.PlaneGeometry(22, 13), new THREE.MeshStandardMaterial({ color: 0x15803d })); field.rotation.x = -Math.PI / 2; scene.add(field);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffffff })); ball.position.set(0, 0.36, 0); scene.add(ball);
+        let t = 0, timer = 0, dir = 1;
         function animate() {
-          stadiumAnimId = requestAnimationFrame(animate);
-          t += 0.016;
-
-          const posAttr = snowPoints.geometry.attributes.position;
-          for (let i = 0; i < snowCount; i++) {
-            let y = posAttr.getY(i) - 0.04;
-            if (y < 0) y = 11.5;
-            posAttr.setY(i, y);
-          }
-          posAttr.needsUpdate = true;
-
-          if (actionState.timer > 0) {
-            actionState.timer -= 0.016;
-            const prog = 1 - Math.max(0, actionState.timer / 2.6);
-            const targetX = actionState.dir * (actionState.mode === "goal" ? 10.9 : 8.8);
-            ball.position.x = THREE.MathUtils.lerp(0, targetX, prog);
-            ball.position.z = Math.sin(prog * Math.PI) * 1.4 * actionState.dir;
-            ball.position.y = 0.36 + Math.sin(prog * Math.PI) * (actionState.mode === "goal" ? 1.8 : 1.1);
-
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX * 0.45, 0.08);
-            camera.position.z = THREE.MathUtils.lerp(camera.position.z, 11.5, 0.08);
-            camera.lookAt(ball.position.x * 0.6, 0.5, 0);
-          } else {
-            ball.position.x = Math.sin(t * 0.8) * 3.8;
-            ball.position.z = Math.cos(t * 1.1) * 2.2;
-            ball.position.y = 0.36;
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, 0, 0.05);
-            camera.position.z = THREE.MathUtils.lerp(camera.position.z, 16.5, 0.05);
-            camera.lookAt(0, 0, 0);
-            bannerEl.textContent = "Stadio 3D Live · Neve natalizia attiva";
-          }
-
+          stadiumAnimId = requestAnimationFrame(animate); t += 0.02;
+          if (timer > 0) { timer -= 0.02; ball.position.x = dir * (1 - timer / 2) * 10; } else { ball.position.x = Math.sin(t) * 4; }
           renderer.render(scene, camera);
         }
         animate();
-
-        stadium3D = { renderer: renderer, triggerAction: triggerAction };
+        stadium3D = { renderer: renderer, triggerAction: function(type, text) { timer = 2; dir = type === "goal_away" ? -1 : 1; bannerEl.textContent = text; if (type && type.indexOf("goal") === 0) { goalFlashEl.style.display = "flex"; goalFlashEl.textContent = "⚽ GOOOL!"; setTimeout(function() { goalFlashEl.style.display = "none"; }, 1400); } } };
       }
 
-      function renderTickerRows(box, ev) {
-        const logs = ev.actionLog || [];
-        if (logs.length === 0) {
-          box.innerHTML = '<div class="muted">Nessuna azione registrata.</div>';
-          return;
-        }
-        box.innerHTML = logs.map(function(l) {
-          return '<div class="ticker-row">' + l.text + '</div>';
+      function portraitSvg(card) {
+        const initials = card.name.split(" ").map(function(p) { return p[0]; }).slice(0, 2).join("").toUpperCase();
+        const palette = { comune: "#475569", rara: "#1d4ed8", epica: "#7e22ce", mitica: "#0e7490", leggendaria: "#b45309" };
+        return '<svg class="player-photo" viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="' + (palette[card.rarity] || "#1e3a8a") + '"/><circle cx="52" cy="46" r="28" fill="rgba(255,255,255,0.18)"/><text x="52" y="54" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">' + initials + '</text><text x="96" y="40" fill="#fff" font-size="13" font-weight="800">' + card.league + '</text><text x="96" y="62" fill="rgba(255,255,255,0.9)" font-size="12" font-weight="700">Ruolo: ' + card.role + '</text></svg>';
+      }
+
+      function renderCardsSection(area, user, mode) {
+        const ownedSet = new Set(cardsData.owned || []);
+        const leagues = ["ALL"].concat(Array.from(new Set(CATALOG.map(function(c) { return c.league; }))));
+        const totalHave = CATALOG.filter(function(c) { return ownedSet.has(c.id); }).length;
+        const rarityBoxes = Object.keys(RARITIES).map(function(r) {
+          const pool = CATALOG.filter(function(c) { return c.rarity === r; });
+          const have = pool.filter(function(c) { return ownedSet.has(c.id); }).length;
+          return '<div class="album-box"><strong>' + have + '/' + pool.length + '</strong><div class="muted">' + RARITIES[r].label + ' · Mancano ' + (pool.length - have) + '</div></div>';
         }).join("");
-      }
 
-      function createOddButtonElement(ev, marketTitle, item, locked) {
-        const btn = document.createElement("button");
-        const active = slip.some(function(s) { return s.eventId === ev.id && s.pick === item.code; });
-        btn.type = "button";
-        btn.className = "odd-btn" + (active ? " selected" : "");
-        btn.disabled = !!locked;
-        btn.innerHTML = item.label + '<span class="odd-val">' + item.odds.toFixed(2) + '</span>';
-        btn.addEventListener("click", function(e) {
-          e.stopPropagation();
-          togglePick(ev, marketTitle, item);
+        const filtered = CATALOG.filter(function(c) {
+          if (cardFilterLeague !== "ALL" && c.league !== cardFilterLeague) return false;
+          if (cardFilterRarity !== "ALL" && c.rarity !== cardFilterRarity) return false;
+          if (cardSearchText && !c.name.toLowerCase().includes(cardSearchText.toLowerCase())) return false;
+          return true;
         });
-        return btn;
-      }
 
-      function getStatusInfo(ev, now, setNum) {
-        if (ev.mode === "virtual") {
-          const isStarted = now >= ev.startTime;
-          if (!isStarted) {
-            const toKickoff = Math.max(0, Math.ceil((ev.startTime - now) / 1000));
-            return {
-              locked: false,
-              html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · INIZIO ' + formatClock(toKickoff) + '</span> <span class="badge">PUNTATE APERTE</span>'
-            };
-          } else {
-            const remPlay = Math.max(0, Math.ceil((ev.endTime - now) / 1000));
-            return {
-              locked: true,
-              html: '<span class="badge live">IN CORSO · FINE ' + formatClock(remPlay) + '</span> <span class="badge lost">CHIUSE</span>'
-            };
-          }
-        }
-        if (ev.mode === "live") {
-          return {
-            locked: false,
-            html: '<span class="badge live">LIVE REALE</span>'
-          };
-        }
-        const dataKickoff = formatKickoffDateShort(ev.kickoffAt);
-        const oraKickoff = formatKickoffTime(ev.kickoffAt);
-        const label = [dataKickoff, oraKickoff].filter(Boolean).join(" · ");
-        return {
-          locked: false,
-          html: '<span class="badge">PRE-PARTITA' + (label ? ' · ' + label : '') + '</span>'
-        };
-      }
-
-      function getTopMatchesNow() {
-        const realPool = state.events.filter(function(e) {
-          if ((e.mode !== "live" && e.mode !== "prematch") || e.settled) return false;
-          return eventMatchesCalendarDate(e, selectedCalendarDate);
-        });
-        realPool.sort(function(a, b) {
-          const aLive = a.mode === "live" ? 0 : 1;
-          const bLive = b.mode === "live" ? 0 : 1;
-          if (aLive !== bLive) return aLive - bLive;
-          return (a.startTime || 0) - (b.startTime || 0);
-        });
-        return realPool.slice(0, 12);
-      }
-
-      function renderCalendarFilterBar(area) {
-        const bar = document.createElement("div");
-        bar.className = "card";
-        bar.id = "calendarFilterBar";
-
-        const todayISO = addDaysISO(0);
-        const tomorrowISO = addDaysISO(1);
-        const satISO = nextWeekdayISO(6);
-        const sunISO = nextWeekdayISO(0);
-
-        const dateLabel = selectedCalendarDate ? selectedCalendarDate : "Tutti i giorni";
-        bar.innerHTML =
-          '<div class="row" style="margin-bottom:8px;">' +
-            '<div><strong>📅 Calendario Partite</strong> <span class="muted">(' + dateLabel + ')</span></div>' +
-            '<button type="button" class="secondary" id="calResetBtn">Tutti</button>' +
+        const card = document.createElement("div"); card.className = "card";
+        card.innerHTML =
+          '<h3 style="margin:0 0 8px;color:var(--blue-dark);">' + (mode === "shop_cards" ? "🃏 Shop Carte Giocatori" : "📚 Collezione Completa") + '</h3>' +
+          '<div class="album-summary-grid"><div class="album-box"><strong>' + totalHave + '/' + CATALOG.length + '</strong><div class="muted">Totali · Mancano ' + (CATALOG.length - totalHave) + '</div></div>' + rarityBoxes + '</div>' +
+          '<div class="cards-toolbar">' +
+            '<input type="search" id="cardSearchInput" placeholder="Cerca giocatore..." value="' + cardSearchText + '" />' +
+            '<select id="cardLeagueSel">' + leagues.map(function(l) { return '<option value="' + l + '"' + (l === cardFilterLeague ? " selected" : "") + '>' + (l === "ALL" ? "Tutte le leghe" : l) + '</option>'; }).join("") + '</select>' +
+            '<select id="cardRaritySel"><option value="ALL">Tutte le rarità</option>' + Object.keys(RARITIES).map(function(k) { return '<option value="' + k + '"' + (k === cardFilterRarity ? " selected" : "") + '>' + RARITIES[k].label + '</option>'; }).join("") + '</select>' +
           '</div>' +
-          '<div class="calendar-bar">' +
-            '<input type="date" id="calDateInput" value="' + (selectedCalendarDate || "") + '" aria-label="Scegli giorno partite" />' +
-            '<button type="button" class="secondary ' + (calendarPreset === "today" ? "active-sort" : "") + '" data-cal-iso="' + todayISO + '" data-cal-preset="today">Oggi</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "tomorrow" ? "active-sort" : "") + '" data-cal-iso="' + tomorrowISO + '" data-cal-preset="tomorrow">Domani</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "sat" ? "active-sort" : "") + '" data-cal-iso="' + satISO + '" data-cal-preset="sat">Sabato</button>' +
-            '<button type="button" class="secondary ' + (calendarPreset === "sun" ? "active-sort" : "") + '" data-cal-iso="' + sunISO + '" data-cal-preset="sun">Domenica</button>' +
-          '</div>';
-        area.appendChild(bar);
+          '<div class="cards-grid">' + filtered.map(function(c) {
+            const r = RARITIES[c.rarity], owned = ownedSet.has(c.id), canBuy = !owned && user.balance >= r.price;
+            return '<article class="player-card ' + r.card + (mode === "collection" && !owned ? " locked" : "") + '">' + portraitSvg(c) +
+              '<div class="row"><span class="rarity-pill ' + r.pill + '">' + r.label + '</span><span class="muted">' + c.role + '</span></div>' +
+              '<div style="font-weight:900;">' + c.name + '</div><div class="muted">' + c.league + '</div>' +
+              (mode === "shop_cards"
+                ? '<button type="button" class="' + (owned ? "secondary" : "primary") + '" data-buy-card="' + c.id + '" ' + (!canBuy ? "disabled" : "") + '>' + (owned ? "In collezione" : "Compra · " + fmtCardPrice(r.price)) + '</button>'
+                : '<div class="scale-sub">' + (owned ? "✔ Posseduta" : "✖ Mancante · " + fmtCardPrice(r.price)) + '</div>') +
+            '</article>';
+          }).join("") + '</div>';
+        area.appendChild(card);
 
-        document.getElementById("calResetBtn").addEventListener("click", function() {
-          selectedCalendarDate = null;
-          calendarPreset = "all";
-          renderViews();
-        });
-
-        document.getElementById("calDateInput").addEventListener("change", function(e) {
-          const val = e.target.value;
-          selectedCalendarDate = val || null;
-          calendarPreset = val ? "custom" : "all";
-          renderViews();
-        });
-
-        bar.querySelectorAll("[data-cal-iso]").forEach(function(btn) {
+        document.getElementById("cardSearchInput").addEventListener("input", function(e) { cardSearchText = e.target.value; renderViews(); });
+        document.getElementById("cardLeagueSel").addEventListener("change", function(e) { cardFilterLeague = e.target.value; renderViews(); });
+        document.getElementById("cardRaritySel").addEventListener("change", function(e) { cardFilterRarity = e.target.value; renderViews(); });
+        card.querySelectorAll("[data-buy-card]").forEach(function(btn) {
           btn.addEventListener("click", function() {
-            selectedCalendarDate = btn.getAttribute("data-cal-iso");
-            calendarPreset = btn.getAttribute("data-cal-preset");
-            renderViews();
+            const c = CATALOG.find(function(x) { return x.id === btn.getAttribute("data-buy-card"); });
+            if (!c || ownedSet.has(c.id) || user.balance < RARITIES[c.rarity].price) return;
+            user.balance = +(user.balance - RARITIES[c.rarity].price).toFixed(2);
+            cardsData.owned.push(c.id); saveCards(); saveState(); syncUserToCloud(user);
+            showToast("Carta sbloccata: " + c.name); renderAll();
           });
         });
       }
 
+      function renderPrestigeSection(area, user) {
+        const gained = user.balance >= 1e9 ? Math.max(1, Math.floor(Math.log10(user.balance) - 8)) : 0;
+        const card = document.createElement("div"); card.className = "card";
+        card.innerHTML =
+          '<h3 style="margin:0 0 8px;color:var(--blue-dark);">✨ Prestigio & Rinascita</h3>' +
+          '<p class="muted">Livello Prestigio attuale: <strong>' + (shopData.prestige || 0) + '</strong> · Saldo: <strong>' + formatMoneyCompact(user.balance) + '</strong></p>' +
+          '<p class="muted">Da 1 Md € puoi azzerare il saldo a 1.000 € per guadagnare <strong>+' + gained + ' Livelli Prestigio</strong> e Punti Sfida (carte e collezione restano salvate).</p>' +
+          '<button type="button" class="primary" id="btnDoPrestige" ' + (gained <= 0 ? "disabled" : "") + '>Attiva Rinascita (+' + gained + ' Prestigio)</button>';
+        area.appendChild(card);
+        document.getElementById("btnDoPrestige").addEventListener("click", function() {
+          if (gained <= 0) return;
+          shopData.prestige = (shopData.prestige || 0) + gained;
+          user.balance = 1000; user.challengePoints = (user.challengePoints || 0) + gained * 50;
+          saveShop(); saveState(); syncUserToCloud(user); showToast("Prestigio +" + gained + "!"); renderAll();
+        });
+      }
+
+      function renderCalendarFilterBar(area) {
+        const bar = document.createElement("div"); bar.className = "card"; bar.id = "calendarFilterBar";
+        const jan31ISO = toLocalISO(new Date(getJan31CutoffMs()));
+        const dateLabel = calendarRangeEndMs ? "Da oggi fino al " + jan31ISO + " (23:00)" : (selectedCalendarDate || "Tutti i giorni");
+        bar.innerHTML =
+          '<div class="row" style="margin-bottom:8px;"><div><strong>📅 Calendario Partite</strong> <span class="muted">(' + dateLabel + ')</span></div><button type="button" class="secondary" id="calResetBtn">Tutti</button></div>' +
+          '<div class="calendar-bar">' +
+            '<input type="date" id="calDateInput" value="' + (selectedCalendarDate || "") + '" max="' + jan31ISO + '" />' +
+            '<button type="button" class="secondary ' + (calendarPreset === "today" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(0) + '" data-cal-preset="today">Oggi</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "tomorrow" ? "active-sort" : "") + '" data-cal-iso="' + addDaysISO(1) + '" data-cal-preset="tomorrow">Domani</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "sat" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(6) + '" data-cal-preset="sat">Sabato</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "sun" ? "active-sort" : "") + '" data-cal-iso="' + nextWeekdayISO(0) + '" data-cal-preset="sun">Domenica</button>' +
+            '<button type="button" class="secondary ' + (calendarPreset === "jan31" ? "active-sort" : "") + '" id="calJan31Btn">Fino al 31/01 (23:00)</button>' +
+          '</div>';
+        area.appendChild(bar);
+        document.getElementById("calResetBtn").addEventListener("click", function() { selectedCalendarDate = null; calendarRangeEndMs = null; calendarPreset = "all"; renderViews(); });
+        document.getElementById("calDateInput").addEventListener("change", function(e) { calendarRangeEndMs = null; selectedCalendarDate = e.target.value || null; calendarPreset = selectedCalendarDate ? "custom" : "all"; renderViews(); });
+        bar.querySelectorAll("[data-cal-iso]").forEach(function(btn) { btn.addEventListener("click", function() { calendarRangeEndMs = null; selectedCalendarDate = btn.getAttribute("data-cal-iso"); calendarPreset = btn.getAttribute("data-cal-preset"); renderViews(); }); });
+        document.getElementById("calJan31Btn").addEventListener("click", function() { selectedCalendarDate = null; calendarRangeEndMs = getJan31CutoffMs(); calendarPreset = "jan31"; renderViews(); });
+      }
+
       function renderRecommendedView(area, now) {
-        const card = document.createElement("div");
-        card.className = "card";
+        const card = document.createElement("div"); card.className = "card";
         card.innerHTML =
           '<h3 style="margin-top:0;color:var(--blue-dark);">💡 Schedine Consigliate (Alta Probabilità)</h3>' +
-          '<p class="muted" style="margin-top:0;">Scegli se pescare da <strong>Virtuali (A Casi)</strong> o da <strong>Live / Pre-Partita</strong> e imposta la <strong>quota obiettivo (da 1 a 500.000)</strong>.</p>' +
-          '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Tipo di giocata</label>' +
-          '<select id="recModeSelect">' +
-            '<option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (A Casi · 3m+1m)</option>' +
-            '<option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte (Virtuali + Live + Pre-Partita)</option>' +
-            '<option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live</option>' +
-            '<option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Partita</option>' +
-          '</select>' +
-          '<label class="muted" style="display:block;font-weight:800;margin-bottom:4px;">Quota obiettivo (1 – 500.000)</label>' +
+          '<select id="recModeSelect"><option value="virtual"' + (recSourceMode === "virtual" ? " selected" : "") + '>Virtuali (A Casi · 3m+1m)</option><option value="all"' + (recSourceMode === "all" ? " selected" : "") + '>Tutte le partite aperte</option><option value="live"' + (recSourceMode === "live" ? " selected" : "") + '>Solo Live</option><option value="prematch"' + (recSourceMode === "prematch" ? " selected" : "") + '>Solo Pre-Partita</option></select>' +
           '<input id="recTargetInput" type="number" min="1" max="500000" step="1" value="' + recTargetOdds + '" />' +
-          '<div class="row" style="gap:8px;">' +
-            '<button type="button" class="primary" style="flex:1;" id="btnGenRec">Genera Schedina Consigliata</button>' +
-            '<button type="button" class="secondary" id="btnApplyRecToSlip">Carica in Schedina</button>' +
-          '</div>' +
+          '<div class="row" style="gap:8px;"><button type="button" class="primary" style="flex:1;" id="btnGenRec">Genera Schedina Consigliata</button><button type="button" class="secondary" id="btnApplyRecToSlip">Carica in Schedina</button></div>' +
           '<div id="recPreviewBox" style="margin-top:12px;"></div>';
         area.appendChild(card);
-
         function refreshPreview() {
           const box = document.getElementById("recPreviewBox");
-          if (!box) return;
-          if (!lastGeneratedPreview || !lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
-            box.innerHTML = '<div class="muted">Premi <strong>Genera Schedina Consigliata</strong> per creare una combinazione sulle partite aperte.</div>';
-            return;
-          }
+          if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) { box.innerHTML = '<div class="muted">Premi Genera Schedina Consigliata.</div>'; return; }
           const bInfo = computeSlipBonuses(lastGeneratedPreview.selections);
-          const rowsHtml = lastGeneratedPreview.selections.map(function(s) {
-            return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong> <span class="muted">(' + s.marketLabel + ')</span></span><strong style="color:var(--blue);">Quota ' + s.odds.toFixed(2) + '</strong></div>';
-          }).join("");
-
-          box.innerHTML =
-            '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);">' +
-              '<div><strong>Quota raggiunta: ' + bInfo.finalOdds.toFixed(2) + '</strong> <span class="muted">(Target: ' + lastGeneratedPreview.targetOdds + ')</span></div>' +
-              '<span class="badge won">Prob. stimata ~' + lastGeneratedPreview.estProbPct + '%</span>' +
-            '</div>' +
-            rowsHtml;
+          box.innerHTML = '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);"><strong>Quota: ' + bInfo.finalOdds.toFixed(2) + '</strong><span class="badge won">Prob. ~' + lastGeneratedPreview.estProbPct + '%</span></div>' +
+            lastGeneratedPreview.selections.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong>' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
         }
-
-        document.getElementById("recModeSelect").addEventListener("change", function(e) {
-          recSourceMode = e.target.value;
-        });
-        document.getElementById("recTargetInput").addEventListener("input", function(e) {
-          recTargetOdds = Math.max(1, Math.min(500000, parseFloat(e.target.value) || 1));
-        });
         document.getElementById("btnGenRec").addEventListener("click", function() {
           recSourceMode = document.getElementById("recModeSelect").value;
           recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1));
           lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now());
           refreshPreview();
-          if (lastGeneratedPreview.selections.length === 0) {
-            showToast("Nessun match aperto trovato al momento");
-          } else {
-            showToast("Schedina consigliata generata (" + lastGeneratedPreview.selections.length + " pronostici)");
-          }
         });
         document.getElementById("btnApplyRecToSlip").addEventListener("click", function() {
-          if (!lastGeneratedPreview || !lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
-            recSourceMode = document.getElementById("recModeSelect").value;
-            recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1));
-            lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now());
-            refreshPreview();
-          }
-          if (!lastGeneratedPreview.selections || lastGeneratedPreview.selections.length === 0) {
-            showToast("Nessuna selezione disponibile da caricare");
-            return;
-          }
+          if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) return;
           slip = lastGeneratedPreview.selections.map(function(s) { return Object.assign({}, s); });
-          updateSlipUI();
-          showToast("Schedina consigliata caricata in basso!");
+          updateSlipUI(); showToast("Caricata in schedina!");
         });
-
         refreshPreview();
       }
 
       function renderChallengesView(area, user) {
         ensureUserStats(user);
         const totalWins = getUserWinsCount(user);
-        const card = document.createElement("div");
-        card.className = "card";
+        const card = document.createElement("div"); card.className = "card";
         card.innerHTML =
           '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide di Natale & Trofei</h3>' +
-          '<p class="muted" style="margin-top:0;">Completa le missioni per accumulare Punti Sfida e medaglie anche quando hai già un saldo enorme!</p>' +
-          '<div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong><div class="muted">Vinci una schedina con quota finale ≥ 5.00</div></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + (user.bestOddsWon >= 5 ? "COMPLETATA" : "IN CORSO") + '</span></div>' +
-          '<div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong><div class="muted">Arriva a una striscia di almeno 3 vittorie consecutive</div></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div>' +
-          '<div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong><div class="muted">Centra almeno 5 schedine vincenti totali</div></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>' +
-          '<div class="challenge-item row"><div><strong>⚡ Record Personale Vincita</strong><div class="muted">Vincita singola più alta registrata</div></div><span class="badge gold">' + Number(user.bestWinAmount || 0).toFixed(2) + ' €</span></div>';
+          '<div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + Number(user.bestOddsWon || 0).toFixed(2) + '</span></div>' +
+          '<div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div>' +
+          '<div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>';
         area.appendChild(card);
       }
 
       function renderHistoryView(area, user, now) {
         area.innerHTML = "";
-        const tabsBar = document.createElement("div");
-        tabsBar.className = "filter-tabs";
-        [
-          { key: "pending", label: "Aperte" },
-          { key: "won", label: "Vinte" },
-          { key: "lost", label: "Perse" }
-        ].forEach(function(t) {
-          const btn = document.createElement("button");
-          btn.type = "button";
+        const tabsBar = document.createElement("div"); tabsBar.className = "filter-tabs";
+        [{ key: "pending", label: "Aperte" }, { key: "won", label: "Vinte" }, { key: "lost", label: "Perse" }].forEach(function(t) {
+          const btn = document.createElement("button"); btn.type = "button";
           btn.className = "filter-tab-btn" + (historyFilter === t.key ? " active" : "");
           btn.textContent = t.label;
           btn.addEventListener("click", function() { historyFilter = t.key; renderViews(); });
           tabsBar.appendChild(btn);
         });
         area.appendChild(tabsBar);
-
-        const allBets = user.bets || [];
-        const filteredBets = allBets.filter(function(b) {
+        const list = (user.bets || []).filter(function(b) {
           if (historyFilter === "won") return b.status === "won" || b.status === "cashed_out";
           if (historyFilter === "lost") return b.status === "lost";
           return b.status === "pending";
         });
-
-        if (filteredBets.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "card";
-          empty.innerHTML = '<p class="muted" style="margin:0;">Nessuna schedina in questa sezione.</p>';
-          area.appendChild(empty);
-          return;
-        }
-
-        filteredBets.forEach(function(b) {
-          const stBadge = b.status === "won" ? '<span class="badge won">VINTA</span>'
-            : b.status === "lost" ? '<span class="badge lost">PERSA</span>'
-            : b.status === "cashed_out" ? '<span class="badge won">CASH OUT (' + Number(b.cashOutAmount || 0).toFixed(2) + ' €)</span>'
-            : '<span class="badge pending">IN CORSO</span>';
-
-          const coInfo = b.status === "pending" ? computeCashOutValue(b, now) : { available: false, amount: 0, reason: "" };
-          const bonusBadges = [];
-          if (b.queenBonusPct > 0) bonusBadges.push("👑 +" + b.queenBonusPct + "%");
-          if (b.doubleHitBonusPct > 0) bonusBadges.push("⚡ +" + b.doubleHitBonusPct + "%");
-
-          const rows = (b.selections || []).map(function(s) {
-            const liveEv = state.events.find(function(e) { return e.id === s.eventId; });
-            let scoreInfo = "";
-            let timingInfo = "";
-            let outBadge = '<span class="badge pending">IN CORSO</span>';
-            if (s.outcome === "won") {
-              outBadge = '<span class="badge won">VINTA</span>';
-              if (s.finalScore) scoreInfo = " (" + s.finalScore + ")";
-            } else if (s.outcome === "lost") {
-              outBadge = '<span class="badge lost">PERSA</span>';
-              if (s.finalScore) scoreInfo = " (" + s.finalScore + ")";
-            } else if (liveEv && !liveEv.settled) {
-              const curScore = (liveEv.homeScore || 0) + "-" + (liveEv.awayScore || 0);
-              if (liveEv.mode === "virtual") {
-                if (now < liveEv.startTime) {
-                  timingInfo = " · Inizia tra " + formatClock(Math.max(0, Math.ceil((liveEv.startTime - now) / 1000)));
-                  outBadge = '<span class="badge pending">VIRTUAL</span>';
-                } else {
-                  scoreInfo = " · Live " + curScore;
-                  outBadge = evaluateCode(liveEv, s.pick) ? '<span class="badge won">PRESO ORA</span>' : '<span class="badge lost">NO ORA</span>';
-                }
-              } else if (liveEv.mode === "live") {
-                scoreInfo = " · Live " + curScore;
-                outBadge = evaluateCode(liveEv, s.pick) ? '<span class="badge won">PRESO ORA</span>' : '<span class="badge lost">NO ORA</span>';
-              }
-            }
-            return '<div class="sel-item row"><div><div><strong>' + s.matchLabel + '</strong>' + scoreInfo + '<span class="muted">' + timingInfo + '</span></div><div class="muted">' + s.marketLabel + ' · ' + s.pickLabel + ' · Quota ' + s.odds.toFixed(2) + '</div></div>' + outBadge + '</div>';
-          }).join("");
-
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML =
-            '<div class="row"><div><strong>Schedina</strong> · <span class="muted">' + b.createdAt + '</span> ' + (bonusBadges.length ? '<span class="badge gold">' + bonusBadges.join(" ") + '</span>' : '') + '</div>' + stBadge + '</div>' +
-            '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + b.stake.toFixed(2) + ' €</strong> · Quota: <strong>' + b.totalOdds.toFixed(2) + '</strong> · Vincita: <strong>' + b.payout.toFixed(2) + ' €</strong></div>' +
-            rows;
-
+        if (!list.length) { area.innerHTML += '<div class="card"><p class="muted" style="margin:0;">Nessuna schedina.</p></div>'; return; }
+        list.forEach(function(b) {
+          const card = document.createElement("div"); card.className = "card";
+          card.innerHTML = '<div class="row"><strong>' + b.createdAt + '</strong><span class="badge ' + (b.status === "won" || b.status === "cashed_out" ? "won" : b.status === "lost" ? "lost" : "pending") + '">' + b.status.toUpperCase() + '</span></div>' +
+            '<div class="muted" style="margin-top:6px;">Puntata: ' + b.stake.toFixed(2) + ' € · Quota: ' + b.totalOdds.toFixed(2) + ' · Vincita: ' + b.payout.toFixed(2) + ' €</div>';
           if (b.status === "pending") {
-            const foot = document.createElement("div");
-            foot.className = "row";
-            foot.style.marginTop = "10px";
-            foot.style.paddingTop = "10px";
-            foot.style.borderTop = "1px solid var(--border)";
-            const coBtn = document.createElement("button");
-            coBtn.type = "button";
-            coBtn.className = "cashout-btn";
-            coBtn.disabled = !coInfo.available;
-            coBtn.textContent = coInfo.available ? "Cash Out · Incassa " + coInfo.amount.toFixed(2) + " €" : "Cash Out non disponibile (" + coInfo.reason + ")";
-            coBtn.addEventListener("click", function() { executeCashOut(b.id); });
-            foot.appendChild(coBtn);
-            card.appendChild(foot);
+            const co = computeCashOutValue(b, now);
+            const btn = document.createElement("button"); btn.type = "button"; btn.className = "cashout-btn"; btn.style.marginTop = "8px"; btn.disabled = !co.available;
+            btn.textContent = co.available ? "Cash Out · " + co.amount.toFixed(2) + " €" : "Cash Out non disponibile";
+            btn.addEventListener("click", function() { executeCashOut(b.id); });
+            card.appendChild(btn);
           }
           area.appendChild(card);
         });
       }
 
-      function getCombinedLeaderboardUsers() {
+      function renderRankingView(area, currentUser) {
         const map = {};
-        cloudLeaderboard.forEach(function(item) {
-          map[item.username] = { username: item.username, balance: Number(item.balance) || 0, wins: Number(item.wins) || 0, totalBets: Number(item.totalBets) || 0 };
-        });
-        Object.keys(state.users).forEach(function(uname) {
-          const u = state.users[uname];
-          map[u.username] = { username: u.username, balance: typeof u.balance === "number" ? u.balance : 0, wins: getUserWinsCount(u), totalBets: getUserTotalBetsCount(u) };
-        });
-        return Object.keys(map).map(function(k) { return map[k]; });
+        cloudLeaderboard.forEach(function(i) { map[i.username] = i; });
+        Object.keys(state.users).forEach(function(u) { const usr = state.users[u]; map[usr.username] = { username: usr.username, balance: usr.balance, wins: getUserWinsCount(usr), totalBets: getUserTotalBetsCount(usr) }; });
+        const list = Object.values(map).sort(function(a, b) { return rankingSort === "wins" ? (b.wins - a.wins) : (b.balance - a.balance); });
+        const card = document.createElement("div"); card.className = "card";
+        card.innerHTML = '<div class="row"><strong>🏆 Classifica</strong><div class="row" style="gap:6px;"><button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortMoney">Soldi</button><button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortWins">Vittorie</button></div></div>' +
+          list.map(function(it, i) { return '<div class="rank-row"><div><span class="rank-pos">#' + (i + 1) + '</span><strong>' + it.username + '</strong> ' + (currentUser && it.username === currentUser.username ? '<span class="badge virtual">TU</span>' : '') + '</div><div style="text-align:right;"><strong>' + formatMoneyCompact(it.balance) + '</strong><div class="muted">Vittorie: ' + it.wins + '</div></div></div>'; }).join("");
+        area.appendChild(card);
+        document.getElementById("sortMoney").addEventListener("click", function() { rankingSort = "balance"; renderViews(); });
+        document.getElementById("sortWins").addEventListener("click", function() { rankingSort = "wins"; renderViews(); });
       }
 
-      function renderRankingView(area, currentUser) {
-        const usersList = getCombinedLeaderboardUsers();
-        usersList.sort(function(a, b) {
-          if (rankingSort === "wins") return (b.wins - a.wins) || (b.balance - a.balance);
-          return (b.balance - a.balance) || (b.wins - a.wins);
-        });
+      function getStatusInfo(ev, now, setNum) {
+        if (ev.mode === "virtual") {
+          if (now < ev.startTime) return { locked: false, html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · ' + formatClock(Math.ceil((ev.startTime - now) / 1000)) + '</span>' };
+          return { locked: true, html: '<span class="badge live">IN CORSO</span>' };
+        }
+        if (ev.mode === "live") return { locked: false, html: '<span class="badge live">LIVE REALE</span>' };
+        const label = [formatKickoffDateShort(ev.kickoffAt), formatKickoffTime(ev.kickoffAt)].filter(Boolean).join(" · ");
+        return { locked: false, html: '<span class="badge">PRE-PARTITA' + (label ? ' · ' + label : '') + '</span>' };
+      }
 
-        const topCard = document.createElement("div");
-        topCard.className = "card";
-        topCard.innerHTML =
-          '<div class="row"><div><strong>🏆 Classifica Giocatori</strong><div class="muted">' +
-          (supabaseClient ? "Sincronizzata cloud · " : "Locale · ") + (rankingSort === "wins" ? "più vittorie" : "più soldi") +
-          '</div></div><div class="row" style="gap:6px;">' +
-          '<button type="button" class="secondary ' + (rankingSort === "balance" ? "active-sort" : "") + '" id="sortByMoneyBtn">Più Soldi</button>' +
-          '<button type="button" class="secondary ' + (rankingSort === "wins" ? "active-sort" : "") + '" id="sortByWinsBtn">Più Vittorie</button>' +
-          '</div></div>';
-
-        usersList.forEach(function(item, idx) {
-          const isMe = currentUser && item.username === currentUser.username;
-          const row = document.createElement("div");
-          row.className = "rank-row";
-          row.innerHTML =
-            '<div><span class="rank-pos">#' + (idx + 1) + '</span><strong>' + item.username + '</strong> ' + (isMe ? '<span class="badge virtual">TU</span>' : '') + '<div class="muted">Schedine: ' + item.totalBets + '</div></div>' +
-            '<div style="text-align:right;"><div style="font-weight:900;color:var(--blue-dark);">' + formatMoneyCompact(item.balance) + '</div><div class="scale-sub">' + formatScaleLabel(item.balance) + '</div><div class="muted">Vittorie: <strong>' + item.wins + '</strong></div></div>';
-          topCard.appendChild(row);
-        });
-        area.appendChild(topCard);
-
-        const mb = document.getElementById("sortByMoneyBtn");
-        const wb = document.getElementById("sortByWinsBtn");
-        if (mb) mb.addEventListener("click", function() { rankingSort = "balance"; renderViews(); });
-        if (wb) wb.addEventListener("click", function() { rankingSort = "wins"; renderViews(); });
+      function createOddButtonElement(ev, marketTitle, item, locked) {
+        const btn = document.createElement("button");
+        const active = slip.some(function(s) { return s.eventId === ev.id && s.pick === item.code; });
+        btn.type = "button"; btn.className = "odd-btn" + (active ? " selected" : ""); btn.disabled = !!locked;
+        btn.innerHTML = item.label + '<span class="odd-val">' + item.odds.toFixed(2) + '</span>';
+        btn.addEventListener("click", function(e) { e.stopPropagation(); togglePick(ev, marketTitle, item); });
+        return btn;
       }
 
       function renderDetailView(ev, now, setNum) {
-        const detail = document.getElementById("matchDetailView");
-        detail.innerHTML = "";
-
-        const backBtn = document.createElement("button");
-        backBtn.type = "button";
-        backBtn.className = "back-btn";
-        backBtn.textContent = "← Torna alle partite";
-        backBtn.addEventListener("click", function() {
-          destroyStadium3D();
-          selectedMatchId = null;
-          renderViews();
-        });
+        const detail = document.getElementById("matchDetailView"); detail.innerHTML = "";
+        const backBtn = document.createElement("button"); backBtn.type = "button"; backBtn.className = "back-btn"; backBtn.textContent = "← Torna alle partite";
+        backBtn.addEventListener("click", function() { destroyStadium3D(); selectedMatchId = null; renderViews(); });
         detail.appendChild(backBtn);
-
         const info = getStatusInfo(ev, now, setNum);
         const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
-        const pickedForMatch = slip.filter(function(s) { return s.eventId === ev.id; }).length;
-
-        const headCard = document.createElement("div");
-        headCard.className = "card";
-        headCard.innerHTML =
-          '<div class="row"><span class="muted">' + ev.league + '</span><div>' + info.html + '</div></div>' +
-          '<div class="row" style="margin-top:12px;">' +
-            '<div style="font-size:1.1rem;font-weight:800;">' + ev.homeTeam + '</div>' +
-            '<div class="score-big" id="detailScoreBig">' + ev.homeScore + ' - ' + ev.awayScore + '</div>' +
-            '<div style="font-size:1.1rem;font-weight:800;">' + ev.awayTeam + '</div>' +
-          '</div>' +
-          '<div class="pitch-3d-wrap" id="pitch3DWrap">' +
-            '<div class="pitch-overlay-banner" id="pitchBanner">Stadio 3D Live</div>' +
-            '<div class="pitch-goal-flash" id="pitchGoalFlash">⚽ GOOOL!</div>' +
-          '</div>' +
-          '<div class="row" style="margin-top:8px;gap:6px;">' +
-            '<button type="button" class="secondary" id="btnTestAttack">Simula Tiro</button>' +
-            '<button type="button" class="secondary" id="btnTestGoal">Simula Gol 3D</button>' +
-            '<span class="muted" style="margin-left:auto;">Pronostici: <strong>' + pickedForMatch + '/' + MAX_PICKS_PER_MATCH + '</strong></span>' +
-          '</div>' +
+        const headCard = document.createElement("div"); headCard.className = "card";
+        headCard.innerHTML = '<div class="row"><span class="muted">' + ev.league + '</span>' + info.html + '</div><div class="row" style="margin-top:12px;"><strong>' + ev.homeTeam + '</strong><span class="score-big">' + ev.homeScore + ' - ' + ev.awayScore + '</span><strong>' + ev.awayTeam + '</strong></div>' +
+          '<div class="pitch-3d-wrap" id="pitch3DWrap"><div class="pitch-overlay-banner" id="pitchBanner">Stadio 3D Live</div><div class="pitch-goal-flash" id="pitchGoalFlash">⚽ GOOOL!</div></div>' +
           '<div class="ticker-box" id="detailTickerBox"></div>';
         detail.appendChild(headCard);
-
-        const tickerEl = document.getElementById("detailTickerBox");
-        renderTickerRows(tickerEl, ev);
-
-        initStadium3D(
-          document.getElementById("pitch3DWrap"),
-          document.getElementById("pitchBanner"),
-          document.getElementById("pitchGoalFlash")
-        );
-
-        document.getElementById("btnTestAttack").addEventListener("click", function() {
-          if (stadium3D) stadium3D.triggerAction("save", "🧤 Tiro potente! Parata spettacolare!");
-        });
-        document.getElementById("btnTestGoal").addEventListener("click", function() {
-          if (stadium3D) stadium3D.triggerAction("goal_home", "⚽ Azione 3D: GOOOL all'incrocio!");
-        });
-
-        const groups = [
-          { title: "Esito Finale (1X2)", cols: "odds-grid", items: m["1X2"] },
-          { title: "Doppia Chance", cols: "odds-grid", items: m.DC },
-          { title: "Gol / NoGol", cols: "odds-grid-2", items: m.GG_NG },
-          { title: "Under / Over 1.5", cols: "odds-grid-2", items: m.OU_15 },
-          { title: "Under / Over 2.5", cols: "odds-grid-2", items: m.OU_25 },
-          { title: "Under / Over 3.5", cols: "odds-grid-2", items: m.OU_35 },
-          { title: "Casa Under / Over 0.5", cols: "odds-grid-2", items: m.HOME_OU_05 },
-          { title: "Casa Under / Over 1.5", cols: "odds-grid-2", items: m.HOME_OU_15 },
-          { title: "Ospite Under / Over 0.5", cols: "odds-grid-2", items: m.AWAY_OU_05 },
-          { title: "Ospite Under / Over 1.5", cols: "odds-grid-2", items: m.AWAY_OU_15 },
-          { title: "1° Tempo (1X2)", cols: "odds-grid", items: m.HT_1X2 },
-          { title: "2° Tempo (1X2)", cols: "odds-grid", items: m.ST_1X2 },
-          { title: "Pari / Dispari Gol", cols: "odds-grid-2", items: m.PARI_DISPARI },
-          { title: "Risultati Esatti", cols: "odds-grid", items: m.CS }
-        ];
-
-        groups.forEach(function(g) {
-          const sec = document.createElement("div");
-          sec.className = "market-section";
-          const t = document.createElement("div");
-          t.className = "market-title";
-          t.textContent = g.title;
-          sec.appendChild(t);
-          const grid = document.createElement("div");
-          grid.className = g.cols;
-          (g.items || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, g.title, it, info.locked)); });
-          sec.appendChild(grid);
-          detail.appendChild(sec);
+        document.getElementById("detailTickerBox").innerHTML = (ev.actionLog || []).map(function(l) { return '<div class="ticker-row">' + l.text + '</div>'; }).join("");
+        initStadium3D(document.getElementById("pitch3DWrap"), document.getElementById("pitchBanner"), document.getElementById("pitchGoalFlash"));
+        Object.keys(m).forEach(function(k) {
+          const sec = document.createElement("div"); sec.className = "market-section";
+          sec.innerHTML = '<div class="market-title">' + k + '</div>';
+          const grid = document.createElement("div"); grid.className = (m[k].length === 2 ? "odds-grid-2" : "odds-grid");
+          (m[k] || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, k, it, info.locked)); });
+          sec.appendChild(grid); detail.appendChild(sec);
         });
       }
 
       function renderHeader() {
         const user = getUser();
         const dbEl = document.getElementById("dbStatusLabel");
-        if (dbEl) {
-          dbEl.textContent = supabaseClient
-            ? "Database cloud: connesso (fixtures_feed + classifica)"
-            : "Database cloud: locale";
-        }
+        if (dbEl) dbEl.textContent = supabaseClient ? "Database cloud: connesso (profiles + fixtures_feed + classifica)" : "Database cloud: locale";
         document.getElementById("headerRight").innerHTML = user
-          ? '<div class="wallet-pill"><span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span><span class="wallet-scale">' + formatScaleLabel(user.balance) + '</span></div>'
+          ? '<div class="wallet-pill"><span class="wallet-amount">' + formatMoneyCompact(user.balance) + '</span><span class="wallet-scale">' + formatScaleLabel(user.balance) + ' · P' + (shopData.prestige || 0) + '</span></div>'
           : '<span class="muted">1.000€ + 1.000€/gg</span>';
       }
 
       function renderMatchCardList(area, list, now, setNum, emptyMessage) {
-        if (!list || list.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "card";
-          empty.innerHTML = '<p class="muted" style="margin:0;">' + (emptyMessage || "Nessuna partita disponibile in questa sezione al momento.") + '</p>';
-          area.appendChild(empty);
-          return;
-        }
+        if (!list || !list.length) { area.innerHTML += '<div class="card"><p class="muted" style="margin:0;">' + emptyMessage + '</p></div>'; return; }
         list.forEach(function(ev) {
-          const info = getStatusInfo(ev, now, setNum);
-          const m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
-
-          const card = document.createElement("div");
-          card.className = "match-card match-card-clickable";
-          card.addEventListener("click", function() {
-            selectedMatchId = ev.id;
-            renderViews();
-          });
-
-          card.innerHTML =
-            '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + info.html + '<span class="open-page-link">Stadio 3D →</span></div></div>' +
-            '<div class="teams row"><span>' + ev.homeTeam + '</span><span>' + ev.homeScore + ' - ' + ev.awayScore + '</span><span>' + ev.awayTeam + '</span></div>';
-
-          const grid = document.createElement("div");
-          grid.className = "odds-grid";
+          const info = getStatusInfo(ev, now, setNum), m = ev.markets || buildMarkets(ev.homeTeam, ev.awayTeam);
+          const card = document.createElement("div"); card.className = "match-card match-card-clickable";
+          card.addEventListener("click", function() { selectedMatchId = ev.id; renderViews(); });
+          card.innerHTML = '<div class="row"><span class="muted">' + ev.league + '</span><div class="row" style="gap:6px;">' + info.html + '<span class="open-page-link">Stadio 3D →</span></div></div><div class="teams row"><span>' + ev.homeTeam + '</span><span>' + ev.homeScore + ' - ' + ev.awayScore + '</span><span>' + ev.awayTeam + '</span></div>';
+          const grid = document.createElement("div"); grid.className = "odds-grid";
           (m["1X2"] || []).forEach(function(it) { grid.appendChild(createOddButtonElement(ev, "1X2", it, info.locked)); });
-          card.appendChild(grid);
-          area.appendChild(card);
+          card.appendChild(grid); area.appendChild(card);
         });
       }
 
       function renderViews() {
-        const user = getUser();
-        if (!user) return;
-        ensureUserStats(user);
-
-        const strip = document.getElementById("userStatsStrip");
-        if (strip) {
-          strip.innerHTML =
-            '<div class="stat-mini"><strong>🔥 ' + (user.streak || 0) + '</strong><span>Streak attuale</span></div>' +
-            '<div class="stat-mini"><strong>👑 ' + Number(user.bestOddsWon || 0).toFixed(2) + '</strong><span>Record Quota</span></div>' +
-            '<div class="stat-mini"><strong>🎯 ' + (user.challengePoints || 0) + ' pt</strong><span>Punti Sfida</span></div>';
-        }
-
-        document.querySelectorAll(".side-btn").forEach(function(btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
-        });
-
-        const activeVirtuals = state.events.filter(function(e) { return e.mode === "virtual" && !e.settled; });
-        const liveCount = state.events.filter(function(e) { return e.mode === "live" && !e.settled; }).length;
-        const preCount = state.events.filter(function(e) { return e.mode === "prematch" && !e.settled; }).length;
-        const setNum = state.virtualSetNumber || 1;
-        const now = Date.now();
-
-        document.getElementById("hourlyStat").textContent =
-          "Virtual #" + setNum + " (A Casi): " + activeVirtuals.length + "/" + VIRTUAL_SET_COUNT + " · Live: " + liveCount + " · Pre-Partita: " + preCount;
-
-        const listView = document.getElementById("listView");
-        const detailView = document.getElementById("matchDetailView");
-
+        const user = getUser(); if (!user) return; ensureUserStats(user);
+        document.getElementById("userStatsStrip").innerHTML =
+          '<div class="stat-mini"><strong>🔥 ' + (user.streak || 0) + '</strong><span>Streak</span></div>' +
+          '<div class="stat-mini"><strong>🃏 ' + (cardsData.owned || []).length + '/' + CATALOG.length + '</strong><span>Carte</span></div>' +
+          '<div class="stat-mini"><strong>✨ ' + (shopData.prestige || 0) + '</strong><span>Prestigio</span></div>';
+        document.querySelectorAll(".side-btn").forEach(function(btn) { btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab); });
+        const now = Date.now(), setNum = state.virtualSetNumber || 1;
+        const listView = document.getElementById("listView"), detailView = document.getElementById("matchDetailView");
         if (selectedMatchId) {
           const ev = state.events.find(function(e) { return e.id === selectedMatchId && !e.settled; });
-          if (ev) {
-            listView.style.display = "none";
-            detailView.style.display = "block";
-            renderDetailView(ev, now, setNum);
-            return;
-          }
-          destroyStadium3D();
-          selectedMatchId = null;
+          if (ev) { listView.style.display = "none"; detailView.style.display = "block"; renderDetailView(ev, now, setNum); return; }
+          destroyStadium3D(); selectedMatchId = null;
         }
-
-        listView.style.display = "block";
-        detailView.style.display = "none";
-        const area = document.getElementById("contentArea");
-        area.innerHTML = "";
-
+        listView.style.display = "block"; detailView.style.display = "none";
+        const area = document.getElementById("contentArea"); area.innerHTML = "";
+        if (activeTab === "shop_cards" || activeTab === "collection") { renderCardsSection(area, user, activeTab); return; }
+        if (activeTab === "prestige") { renderPrestigeSection(area, user); return; }
         if (activeTab === "recommended") { renderRecommendedView(area, now); return; }
         if (activeTab === "challenges") { renderChallengesView(area, user); return; }
         if (activeTab === "ranking") { renderRankingView(area, user); return; }
         if (activeTab === "history") { renderHistoryView(area, user, now); return; }
-
-        if (activeTab === "top") {
-          renderCalendarFilterBar(area);
-          const topList = getTopMatchesNow();
-          const banner = document.createElement("div");
-          banner.className = "card row";
-          banner.innerHTML = '<div><strong>✨ Migliori Match di Ora</strong><div class="muted">Match reali Live e Pre-Partita · Tocca per aprire lo Stadio 3D</div></div><span class="badge virtual">TOP ' + topList.length + '</span>';
-          area.appendChild(banner);
-          const emptyTop = selectedCalendarDate
-            ? "Nessuna partita reale trovata per il giorno " + selectedCalendarDate + "."
-            : "Nessun match reale Live o Pre-Partita caricato al momento.";
-          renderMatchCardList(area, topList, now, setNum, emptyTop);
-          return;
-        }
-
-        if (activeTab === "live" || activeTab === "prematch") {
-          renderCalendarFilterBar(area);
-        }
-
+        if (activeTab !== "virtual") renderCalendarFilterBar(area);
         const filtered = state.events.filter(function(e) {
-          if (e.mode !== activeTab || e.settled) return false;
-          if (e.mode === "virtual") return true;
-          return eventMatchesCalendarDate(e, selectedCalendarDate);
+          if (e.settled) return false;
+          if (activeTab === "top") return (e.mode === "live" || e.mode === "prematch") && eventMatchesCalendarDate(e, selectedCalendarDate);
+          if (e.mode !== activeTab) return false;
+          return e.mode === "virtual" ? true : eventMatchesCalendarDate(e, selectedCalendarDate);
         });
-
-        const emptyMsg = activeTab === "live"
-          ? (selectedCalendarDate ? "Nessuna partita LIVE per il " + selectedCalendarDate + "." : "Nessuna partita LIVE in corso in questo momento.")
-          : activeTab === "prematch"
-            ? (selectedCalendarDate ? "Nessuna partita PRE-PARTITA per il " + selectedCalendarDate + "." : "Nessuna partita PRE-PARTITA in programma al momento.")
-            : "Nessuna partita virtuale disponibile.";
-        renderMatchCardList(area, filtered, now, setNum, emptyMsg);
+        renderMatchCardList(area, filtered, now, setNum, "Nessuna partita disponibile per il filtro selezionato.");
       }
 
       function renderAll() {
-        const user = getUser();
-        renderHeader();
-        if (!user) {
-          document.getElementById("authBox").style.display = "block";
-          document.getElementById("appBox").style.display = "none";
-          document.getElementById("slipBar").style.display = "none";
-        } else {
-          document.getElementById("authBox").style.display = "none";
-          document.getElementById("appBox").style.display = "block";
-          document.getElementById("userLabel").textContent = user.username;
-          renderViews();
-          updateSlipUI();
-        }
+        const user = getUser(); renderHeader();
+        if (!user) { document.getElementById("authBox").style.display = "block"; document.getElementById("appBox").style.display = "none"; document.getElementById("slipBar").style.display = "none"; }
+        else { document.getElementById("authBox").style.display = "none"; document.getElementById("appBox").style.display = "block"; document.getElementById("userLabel").textContent = user.username; renderViews(); updateSlipUI(); }
       }
 
-      document.getElementById("brandLogo").addEventListener("click", function() {
-        destroyStadium3D();
-        activeTab = "top";
-        selectedMatchId = null;
-        renderViews();
-      });
-      document.getElementById("btnMenuToggle").addEventListener("click", function() {
-        document.getElementById("sidebarNav").classList.toggle("open-mobile");
-      });
+      document.getElementById("brandLogo").addEventListener("click", function() { destroyStadium3D(); activeTab = "top"; selectedMatchId = null; renderViews(); });
+      document.getElementById("btnMenuToggle").addEventListener("click", function() { document.getElementById("sidebarNav").classList.toggle("open-mobile"); });
       document.getElementById("authBtn").addEventListener("click", loginOrRegister);
       document.getElementById("btnLogout").addEventListener("click", logout);
-      document.getElementById("btnBackupToggle").addEventListener("click", function() {
-        const box = document.getElementById("backupBox");
-        const open = box.style.display === "none";
-        box.style.display = open ? "block" : "none";
-        if (open) exportBackup(false);
-      });
+      document.getElementById("btnBackupToggle").addEventListener("click", function() { const box = document.getElementById("backupBox"); const open = box.style.display === "none"; box.style.display = open ? "block" : "none"; if (open) exportBackup(false); });
       document.getElementById("btnExportBackup").addEventListener("click", function() { exportBackup(true); });
       document.getElementById("btnImportBackup").addEventListener("click", importBackup);
       document.getElementById("btnClearSlip").addEventListener("click", function() { slip = []; renderViews(); updateSlipUI(); });
-      document.getElementById("btnAllIn").addEventListener("click", function() {
-        const u = getUser();
-        if (u && u.balance > 0) {
-          document.getElementById("stakeInput").value = Math.floor(u.balance);
-          updateSlipUI();
-          showToast("ALL-IN pronto! Conferma la giocata.");
-        }
-      });
+      document.getElementById("btnAllIn").addEventListener("click", function() { const u = getUser(); if (u && u.balance > 0) { document.getElementById("stakeInput").value = Math.floor(u.balance); updateSlipUI(); showToast("ALL-IN pronto!"); } });
       document.getElementById("btnPlaceBet").addEventListener("click", placeBet);
       document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
+      document.querySelectorAll(".side-btn").forEach(function(btn) { btn.addEventListener("click", function() { destroyStadium3D(); activeTab = btn.getAttribute("data-tab"); selectedMatchId = null; document.getElementById("sidebarNav").classList.remove("open-mobile"); renderViews(); }); });
 
-      document.querySelectorAll(".side-btn").forEach(function(btn) {
-        btn.addEventListener("click", function() {
-          destroyStadium3D();
-          activeTab = btn.getAttribute("data-tab");
-          selectedMatchId = null;
-          document.getElementById("sidebarNav").classList.remove("open-mobile");
-          renderViews();
-        });
-      });
-
-      mountBrandSnow();
-
-      try {
-        renderAll();
-        fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); });
-        fetchCloudLeaderboard().then(function() { if (getUser()) renderViews(); });
-        setInterval(tickSimulation, 1000);
-        setInterval(function() {
-          fetchFixturesFromCloud(false).then(function() {
-            if (getUser() && !selectedMatchId && activeTab !== "recommended") renderViews();
-          });
-          fetchCloudLeaderboard().then(function() {
-            if (getUser() && activeTab === "ranking") renderViews();
-          });
-        }, 25000);
-      } catch (err) {
-        document.body.innerHTML = '<div style="padding:20px;font-family:sans-serif;color:#0f172a;background:#eef4ff;min-height:100vh;"><h3>Errore avvio BetForFun</h3><p>' + (err && err.message ? err.message : err) + '</p></div>';
-      }
+      mountBrandSnow(); renderAll();
+      fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); });
+      fetchCloudLeaderboard().then(function() { if (getUser()) renderViews(); });
+      setInterval(tickSimulation, 1000);
+      setInterval(function() { const u = getUser(); if (u) syncUserToCloud(u); }, 25000);
 
       /* === BLOCCO FEED SUPABASE (fixtures_feed) === */
       const feedSection = document.createElement("section");
@@ -2468,50 +1835,17 @@
       document.body.appendChild(feedSection);
 
       async function aggiornaRiepilogoFeed() {
-        const stEl = document.getElementById("fixturesFeedStatus");
-        const prevEl = document.getElementById("fixturesFeedPreview");
-        if (!stEl || !prevEl) return;
-
-        if (!supabaseClient) {
-          stEl.textContent = "Client Supabase non inizializzato.";
-          return;
-        }
-
+        const stEl = document.getElementById("fixturesFeedStatus"), prevEl = document.getElementById("fixturesFeedPreview");
+        if (!stEl || !prevEl || !supabaseClient) return;
         try {
-          const { data, error } = await supabaseClient
-            .from(FIXTURES_TABLE)
-            .select("*")
-            .limit(5);
-
-          if (error) {
-            stEl.textContent = "Errore lettura fixtures_feed: " + error.message;
-            prevEl.innerHTML = "";
-            return;
-          }
-
+          const { data, error } = await supabaseClient.from(FIXTURES_TABLE).select("*").limit(5);
+          if (error) { stEl.textContent = "Errore lettura fixtures_feed: " + error.message; return; }
           const rows = Array.isArray(data) ? data : [];
           stEl.textContent = "Connesso a fixtures_feed · Righe trovate (anteprima max 5): " + rows.length;
-          prevEl.innerHTML = rows.length === 0
-            ? '<div style="color:#475569;">Tabella vuota o nessuna riga visibile.</div>'
-            : rows.map(function(r) {
-                const casa = r.home_team || "Casa";
-                const ospite = r.away_team || "Trasferta";
-                const stato = r.status || "";
-                const gol = (r.home_score ?? 0) + "-" + (r.away_score ?? 0);
-                return '<div style="padding:6px 8px;margin-top:6px;border-radius:8px;background:#f4f8ff;border:1px solid #bfdbfe;"><strong>' + casa + ' vs ' + ospite + '</strong> · ' + gol + (stato ? ' <span style="color:#475569;">(' + stato + ')</span>' : '') + '</div>';
-              }).join("");
-        } catch (e) {
-          stEl.textContent = "Errore di rete su fixtures_feed.";
-        }
+          prevEl.innerHTML = rows.map(function(r) { return '<div style="padding:6px 8px;margin-top:6px;border-radius:8px;background:#f4f8ff;border:1px solid #bfdbfe;"><strong>' + (r.home_team || "Casa") + ' vs ' + (r.away_team || "Trasferta") + '</strong> · ' + (r.home_score ?? 0) + '-' + (r.away_score ?? 0) + '</div>'; }).join("");
+        } catch (e) {}
       }
-
-      document.getElementById("btnRefreshFixturesFeed").addEventListener("click", function() {
-        fetchFixturesFromCloud(true).then(function() {
-          if (getUser()) renderViews();
-          aggiornaRiepilogoFeed();
-        });
-      });
-
+      document.getElementById("btnRefreshFixturesFeed").addEventListener("click", function() { fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); aggiornaRiepilogoFeed(); }); });
       aggiornaRiepilogoFeed();
       setInterval(aggiornaRiepilogoFeed, 30000);
     })();
