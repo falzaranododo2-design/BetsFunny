@@ -220,6 +220,16 @@
     .filter-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; background: var(--surface-2); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
     .filter-tab-btn { border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.85rem; padding: 8px; border-radius: 9px; cursor: pointer; }
     .filter-tab-btn.active { background: var(--blue); color: #ffffff; }
+    .loss-reason-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
     .bet-leg {
       margin-top: 8px;
       padding: 9px 10px;
@@ -231,6 +241,14 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+    .bet-leg.is-lost {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .bet-leg.is-won {
+      background: #f0fdfa;
+      border-color: #99f6e4;
     }
     .bet-leg-score {
       font-weight: 900;
@@ -946,7 +964,7 @@
       }
 
       function getEventClockInfo(ev, now) {
-        if (!ev) return { text: "N/D", phase: "unknown", scoreText: "0-0" };
+        if (!ev) return { text: "FT", phase: "finished", scoreText: "0-0" };
         const scoreText = (ev.homeScore || 0) + "-" + (ev.awayScore || 0);
         if (ev.mode === "virtual") {
           if (ev.settled || now >= ev.endTime) return { text: "FT · 01:00", phase: "finished", scoreText: scoreText };
@@ -963,16 +981,19 @@
         return { text: label ? "Kickoff " + label : "Pre-Partita", phase: "prematch", scoreText: scoreText };
       }
 
-      function getSelectionLiveInfo(sel, now) {
+      function getSelectionLiveInfo(sel, now, betStatus) {
         const ev = state.events.find(function(e) { return e.id === sel.eventId; });
+        const betLost = betStatus === "lost";
         if (!ev) {
-          if (sel.outcome === "won") return { scoreText: sel.finalScore || "FT", clockText: "FT", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
-          if (sel.outcome === "lost") return { scoreText: sel.finalScore || "FT", clockText: "FT", statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
-          return { scoreText: sel.finalScore || "0-0", clockText: "Archiviata", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
+          const sc = sel.finalScore || "N/D";
+          if (sel.outcome === "won") return { scoreText: sc, clockText: "FT", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
+          if (sel.outcome === "lost" || betLost) return { scoreText: sc, clockText: "FT", statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+          return { scoreText: sc, clockText: "Archiviata", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
         }
         const clk = getEventClockInfo(ev, now);
         if (sel.outcome === "won") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
         if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+        if (betLost && clk.phase === "finished") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
         const passing = evaluateCode(ev, sel.pick);
         if (clk.phase === "prematch") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "pending", statusLabel: passing ? "ATTESA (OK)" : "ATTESA", badgeClass: "pending" };
         return { scoreText: clk.scoreText, clockText: clk.text, statusKey: passing ? "winning" : "losing", statusLabel: passing ? "STA VINCENDO" : "SOTTO", badgeClass: passing ? "won" : "lost" };
@@ -1279,23 +1300,31 @@
         list.forEach(function(b) {
           const norm = normalizeBetStatus(b);
           const sels = b.selections || [];
-          const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now) }; });
+          const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now, norm) }; });
           const passingCount = legInfos.filter(function(x) { return x.info.statusKey === "won" || x.info.statusKey === "winning"; }).length;
-          const losingCount = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; }).length;
+          const losingLegs = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; });
 
           const overallBadge = norm === "won"
             ? '<span class="badge won">' + (b.status === "cashed_out" ? "CASH OUT" : "VINTA") + '</span>'
             : norm === "lost"
-              ? '<span class="badge lost">PERSA</span>'
-              : '<span class="badge ' + (losingCount > 0 ? "lost" : "pending") + '">' + (losingCount > 0 ? "SOTTO (" + passingCount + "/" + sels.length + ")" : "VINCENDO (" + passingCount + "/" + sels.length + ")") + '</span>';
+              ? '<span class="badge lost">PERSA (' + passingCount + '/' + sels.length + ' OK)</span>'
+              : '<span class="badge ' + (losingLegs.length > 0 ? "lost" : "pending") + '">' + (losingLegs.length > 0 ? "SOTTO (" + passingCount + "/" + sels.length + ")" : "VINCENDO (" + passingCount + "/" + sels.length + ")") + '</span>';
+
+          const lossReasonHtml = norm === "lost"
+            ? '<div class="loss-reason-box">❌ Persa per: ' + (losingLegs.length
+                ? losingLegs.map(function(x) { return x.sel.matchLabel + ' · ' + x.sel.pickLabel + ' (Finale ' + x.info.scoreText + ')'; }).join(" · ")
+                : 'Selezione non refertata / esito negativo') + '</div>'
+            : "";
 
           const card = document.createElement("div"); card.className = "card";
           card.innerHTML =
             '<div class="row"><strong>' + b.createdAt + '</strong>' + overallBadge + '</div>' +
             '<div class="muted" style="margin-top:6px;">Puntata: ' + Number(b.stake || 0).toFixed(2) + ' € · Quota: ' + Number(b.totalOdds || 1).toFixed(2) + ' · Vincita: ' + Number(b.payout || 0).toFixed(2) + ' €</div>' +
+            lossReasonHtml +
             legInfos.map(function(item) {
               const s = item.sel, info = item.info;
-              return '<div class="bet-leg">' +
+              const legCls = info.statusKey === "lost" ? " is-lost" : (info.statusKey === "won" ? " is-won" : "");
+              return '<div class="bet-leg' + legCls + '">' +
                 '<div><strong>' + s.matchLabel + '</strong> · <span class="muted">' + (s.marketLabel || "Esito") + '</span> <strong>' + s.pickLabel + '</strong> <span class="muted">@ ' + Number(s.odds || 1).toFixed(2) + '</span></div>' +
                 '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
               '</div>';
