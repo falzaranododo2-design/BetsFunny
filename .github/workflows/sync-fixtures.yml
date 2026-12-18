@@ -19,5 +19,6 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           COMPETITIONS: "SA,CL,PL,PD,FL1,BL1,DED,PPL,ELC,WC"
-          DATE_TO: "2027-07-31"
+          DATE_TO: "2027-05-31"
+          DAYS_AHEAD: "10"
         run: node scripts/sync-fixtures.mjs
