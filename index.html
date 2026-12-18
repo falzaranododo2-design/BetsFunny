@@ -242,14 +242,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .bet-leg.is-lost {
-      background: #fef2f2;
-      border-color: #fca5a5;
-    }
-    .bet-leg.is-won {
-      background: #f0fdfa;
-      border-color: #99f6e4;
-    }
+    .bet-leg.is-lost { background: #fef2f2; border-color: #fca5a5; }
+    .bet-leg.is-won { background: #f0fdfa; border-color: #99f6e4; }
     .bet-leg-score {
       font-weight: 900;
       font-size: 0.86rem;
@@ -258,6 +252,28 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 3px 8px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px solid var(--blue);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
     }
     .pitch-3d-wrap { position: relative; width: 100%; height: 250px; border-radius: 12px; overflow: hidden; background: #0b1220; border: 2px solid var(--blue); margin-top: 10px; }
     .pitch-overlay-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #ffffff; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255, 255, 255, 0.35); pointer-events: none; white-space: nowrap; z-index: 4; }
@@ -293,6 +309,10 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <div id="betDetailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="betDetailModalCard" class="modal-card"></div>
+  </div>
 
   <header>
     <div class="brand-wrap">
@@ -540,8 +560,8 @@
       let historyFilter = "pending";
       let rankingSort = "balance";
       let selectedMatchId = null;
+      let modalBetId = null;
       let slip = [];
-      const expandedBetIds = new Set();
 
       let selectedCalendarDate = null;
       let calendarRangeEndMs = null;
@@ -924,7 +944,7 @@
         renderAll();
       }
 
-      function logout() { const u = getUser(); if (u) persistAccountBundle(u); destroyStadium3D(); state.currentUser = null; selectedMatchId = null; slip = []; saveState(); renderAll(); }
+      function logout() { const u = getUser(); if (u) persistAccountBundle(u); destroyStadium3D(); closeBetModal(); state.currentUser = null; selectedMatchId = null; slip = []; saveState(); renderAll(); }
       function exportBackup(notify) {
         const user = getUser(); if (!user) return;
         const code = btoa(unescape(encodeURIComponent(JSON.stringify({ user: user, cards: cardsData, shop: shopData }))));
@@ -988,13 +1008,13 @@
         if (!ev) {
           const sc = sel.finalScore || "N/D";
           if (sel.outcome === "won") return { scoreText: sc, clockText: "FT", statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
-          if (sel.outcome === "lost" || betLost) return { scoreText: sc, clockText: "FT", statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+          if (sel.outcome === "lost" || betLost) return { scoreText: sc, clockText: "FT", statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
           return { scoreText: sc, clockText: "Archiviata", statusKey: "pending", statusLabel: "IN CORSO", badgeClass: "pending" };
         }
         const clk = getEventClockInfo(ev, now);
         if (sel.outcome === "won") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "won", statusLabel: "VINTA", badgeClass: "won" };
-        if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
-        if (betLost && clk.phase === "finished") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "PERSA", badgeClass: "lost" };
+        if (sel.outcome === "lost") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
+        if (betLost && clk.phase === "finished") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "lost", statusLabel: "COLPEVOLE", badgeClass: "lost" };
         const passing = evaluateCode(ev, sel.pick);
         if (clk.phase === "prematch") return { scoreText: clk.scoreText, clockText: clk.text, statusKey: "pending", statusLabel: passing ? "ATTESA (OK)" : "ATTESA", badgeClass: "pending" };
         return { scoreText: clk.scoreText, clockText: clk.text, statusKey: passing ? "winning" : "losing", statusLabel: passing ? "STA VINCENDO" : "SOTTO", badgeClass: passing ? "won" : "lost" };
@@ -1153,6 +1173,50 @@
         document.getElementById("slipList").innerHTML = slip.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong style="color:var(--blue);">' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
       }
 
+      function closeBetModal() {
+        modalBetId = null;
+        const backdrop = document.getElementById("betDetailModal");
+        if (backdrop) backdrop.classList.remove("open");
+      }
+
+      function openBetModal(betId) {
+        const user = getUser();
+        if (!user) return;
+        const bet = (user.bets || []).find(function(b) { return String(b.id) === String(betId); });
+        if (!bet) return;
+        modalBetId = bet.id;
+        const now = Date.now();
+        const norm = normalizeBetStatus(bet);
+        const sels = Array.isArray(bet.selections) ? bet.selections : [];
+        const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now, norm) }; });
+        const losingLegs = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; });
+
+        const modalCard = document.getElementById("betDetailModalCard");
+        modalCard.innerHTML =
+          '<div class="row"><strong style="font-size:1rem;color:var(--blue-dark);">Dettaglio Schedina · ' + (bet.createdAt || "") + '</strong><button type="button" class="secondary" id="btnCloseBetModal">Chiudi ✕</button></div>' +
+          '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
+          (norm === "lost"
+            ? '<div class="loss-reason-box">❌ Hai perso per: ' + (losingLegs.length
+                ? losingLegs.map(function(x) { return (x.sel.matchLabel || "Match") + ' · ' + (x.sel.pickLabel || x.sel.pick || "Esito") + ' (Finale ' + x.info.scoreText + ')'; }).join(" · ")
+                : (bet.lossReason || "Esito non verificato / selezione persa")) + '</div>'
+            : '') +
+          '<div style="margin-top:10px;">' +
+            (legInfos.length
+              ? legInfos.map(function(item) {
+                  const s = item.sel, info = item.info;
+                  const legCls = info.statusKey === "lost" ? " is-lost" : (info.statusKey === "won" ? " is-won" : "");
+                  return '<div class="bet-leg' + legCls + '">' +
+                    '<div><strong>' + (s.matchLabel || "Match") + '</strong> · <span class="muted">' + (s.marketLabel || "Esito") + '</span> <strong>' + (s.pickLabel || s.pick || "") + '</strong> <span class="muted">@ ' + Number(s.odds || 1).toFixed(2) + '</span></div>' +
+                    '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
+                  '</div>';
+                }).join("")
+              : '<div class="muted">Nessun evento salvato in questa schedina.</div>') +
+          '</div>';
+
+        document.getElementById("betDetailModal").classList.add("open");
+        document.getElementById("btnCloseBetModal").addEventListener("click", closeBetModal);
+      }
+
       function destroyStadium3D() {
         if (stadiumAnimId) { cancelAnimationFrame(stadiumAnimId); stadiumAnimId = null; }
         if (stadium3D && stadium3D.renderer && stadium3D.renderer.domElement && stadium3D.renderer.domElement.parentNode) stadium3D.renderer.domElement.parentNode.removeChild(stadium3D.renderer.domElement);
@@ -1308,15 +1372,12 @@
           return;
         }
 
-        list.forEach(function(b, idx) {
-          const betKey = String(b.id || ("bet-" + idx));
+        list.forEach(function(b) {
           const norm = normalizeBetStatus(b);
           const sels = Array.isArray(b.selections) ? b.selections : [];
           const legInfos = sels.map(function(s) { return { sel: s, info: getSelectionLiveInfo(s, now, norm) }; });
           const passingCount = legInfos.filter(function(x) { return x.info.statusKey === "won" || x.info.statusKey === "winning"; }).length;
           const losingLegs = legInfos.filter(function(x) { return x.info.statusKey === "lost" || x.info.statusKey === "losing"; });
-
-          const isOpen = expandedBetIds.has(betKey) || (norm === "lost" && !b._collapsed);
 
           const overallBadge = norm === "won"
             ? '<span class="badge won">' + (b.status === "cashed_out" ? "CASH OUT" : "VINTA") + '</span>'
@@ -1324,41 +1385,20 @@
               ? '<span class="badge lost">PERSA (' + passingCount + '/' + sels.length + ' OK)</span>'
               : '<span class="badge ' + (losingLegs.length > 0 ? "lost" : "pending") + '">' + (losingLegs.length > 0 ? "SOTTO (" + passingCount + "/" + sels.length + ")" : "VINCENDO (" + passingCount + "/" + sels.length + ")") + '</span>';
 
-          const lossReasonText = losingLegs.length
+          const culpritText = losingLegs.length
             ? losingLegs.map(function(x) {
-                return (x.sel.matchLabel || "Match") + " · " + (x.sel.pickLabel || x.sel.pick || "Esito") + " (Finale " + x.info.scoreText + ")";
+                return (x.sel.matchLabel || "Match") + " · " + (x.sel.pickLabel || x.sel.pick || "Esito") + " (" + x.info.scoreText + ")";
               }).join(" · ")
-            : (b.lossReason || "Selezione non vincente / risultato finale contrario");
+            : (b.lossReason || "Selezione non vincente");
 
           const card = document.createElement("div");
           card.className = "card match-card-clickable";
           card.innerHTML =
-            '<div class="row"><strong>' + (b.createdAt || "Schedina") + '</strong><div class="row" style="gap:6px;">' + overallBadge + '<span class="open-page-link">' + (isOpen ? "Chiudi ▲" : "Apri ▼") + '</span></div></div>' +
+            '<div class="row"><strong>' + (b.createdAt || "Schedina") + '</strong><div class="row" style="gap:6px;">' + overallBadge + '<button type="button" class="secondary">Dettaglio</button></div></div>' +
             '<div class="muted" style="margin-top:6px;">Puntata: ' + Number(b.stake || 0).toFixed(2) + ' € · Quota: ' + Number(b.totalOdds || 1).toFixed(2) + ' · Vincita: ' + Number(b.payout || 0).toFixed(2) + ' €</div>' +
-            (norm === "lost" ? '<div class="loss-reason-box">❌ Persa per: ' + lossReasonText + '</div>' : '') +
-            '<div class="bet-details" style="display:' + (isOpen ? "block" : "none") + ';margin-top:8px;">' +
-              (legInfos.length
-                ? legInfos.map(function(item) {
-                    const s = item.sel, info = item.info;
-                    const legCls = info.statusKey === "lost" ? " is-lost" : (info.statusKey === "won" ? " is-won" : "");
-                    return '<div class="bet-leg' + legCls + '">' +
-                      '<div><strong>' + (s.matchLabel || "Match") + '</strong> · <span class="muted">' + (s.marketLabel || "Esito") + '</span> <strong>' + (s.pickLabel || s.pick || "") + '</strong> <span class="muted">@ ' + Number(s.odds || 1).toFixed(2) + '</span></div>' +
-                      '<div class="row" style="gap:6px;"><span class="bet-leg-score">' + info.scoreText + '</span><span class="badge">' + info.clockText + '</span><span class="badge ' + info.badgeClass + '">' + info.statusLabel + '</span></div>' +
-                    '</div>';
-                  }).join("")
-                : '<div class="muted">Nessun dettaglio eventi salvato in questa schedina.</div>') +
-            '</div>';
+            (norm === "lost" ? '<div class="loss-reason-box">❌ Colpevoli: ' + culpritText + '</div>' : '');
 
-          card.addEventListener("click", function() {
-            if (isOpen) {
-              expandedBetIds.delete(betKey);
-              b._collapsed = true;
-            } else {
-              expandedBetIds.add(betKey);
-              b._collapsed = false;
-            }
-            renderViews();
-          });
+          card.addEventListener("click", function() { openBetModal(b.id); });
 
           if (norm === "pending") {
             const co = computeCashOutValue(b, now);
@@ -1485,6 +1525,7 @@
         else { document.getElementById("authBox").style.display = "none"; document.getElementById("appBox").style.display = "block"; document.getElementById("userLabel").textContent = user.username; renderViews(); updateSlipUI(); }
       }
 
+      document.getElementById("betDetailModal").addEventListener("click", function(e) { if (e.target.id === "betDetailModal") closeBetModal(); });
       document.getElementById("brandLogo").addEventListener("click", function() { destroyStadium3D(); activeTab = "top"; selectedMatchId = null; renderViews(); });
       document.getElementById("btnMenuToggle").addEventListener("click", function() { document.getElementById("sidebarNav").classList.toggle("open-mobile"); });
       document.getElementById("authBtn").addEventListener("click", loginOrRegister);
