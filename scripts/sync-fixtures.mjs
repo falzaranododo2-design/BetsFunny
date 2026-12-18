@@ -5,7 +5,7 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FOOTBALL_DATA_TOKEN = process.env.FOOTBALL_DATA_TOKEN;
 const COMPETITIONS =
   process.env.COMPETITIONS || "SA,CL,PL,PD,FL1,BL1,DED,PPL,ELC,WC";
-const DATE_TO = process.env.DATE_TO || "2027-07-31";
+const DAYS_AHEAD = Number(process.env.DAYS_AHEAD || "10");
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !FOOTBALL_DATA_TOKEN) {
   console.error("Mancano una o più variabili d'ambiente.");
@@ -29,8 +29,13 @@ function mapMatchBucket(status) {
 }
 
 async function run() {
-  const dateFrom = formatDateYMD(new Date());
-  const dateTo = DATE_TO;
+  const now = new Date();
+  const dateFrom = formatDateYMD(now);
+  const envDateTo = process.env.DATE_TO || "2027-05-31";
+  const maxDateTo = formatDateYMD(
+    new Date(now.getTime() + DAYS_AHEAD * 24 * 60 * 60 * 1000)
+  );
+  const dateTo = envDateTo < maxDateTo ? envDateTo : maxDateTo;
 
   const url = `https://api.football-data.org/v4/matches?competitions=${encodeURIComponent(
     COMPETITIONS
@@ -41,7 +46,10 @@ async function run() {
   });
 
   if (!res.ok) {
-    throw new Error(`Errore API football-data.org: ${res.status}`);
+    const body = await res.text();
+    throw new Error(
+      `Errore API football-data.org: ${res.status} - ${body.slice(0, 300)}`
+    );
   }
 
   const data = await res.json();
