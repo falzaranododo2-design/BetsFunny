@@ -1,11 +1,12 @@
-<!DOCTYPE html>
+
+      <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>BetForFun · Natale 3D</title>
+  <title>BetForFun · 3D</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
@@ -29,27 +30,35 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 165px;
+    }
+    body.xmas-mode {
       background:
         radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.08), transparent 28%),
         radial-gradient(circle at 88% 12%, rgba(21, 128, 61, 0.09), transparent 30%),
         var(--bg);
-      color: var(--text);
-      padding-bottom: 165px;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
       background: rgba(255, 255, 255, 0.96);
-      border-bottom: 2px solid #fecaca;
+      border-bottom: 2px solid var(--border);
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      box-shadow: 0 3px 12px rgba(30, 58, 138, 0.08);
+    }
+    body.xmas-mode header {
+      border-bottom-color: #fecaca;
       box-shadow: 0 3px 12px rgba(220, 38, 38, 0.08);
     }
-    .xmas-lights {
+    .xmas-lights, .santa-hat-svg, .brand-snow, .xmas-ribbon { display: none; }
+    body.xmas-mode .xmas-lights {
       position: absolute;
       left: 0;
       right: 0;
@@ -60,6 +69,9 @@
       pointer-events: none;
       padding: 0 12px;
     }
+    body.xmas-mode .santa-hat-svg { display: block; }
+    body.xmas-mode .brand-snow { display: block; }
+    body.xmas-mode .xmas-ribbon { display: flex; }
     .bulb {
       width: 6px;
       height: 6px;
@@ -131,7 +143,6 @@
       border-radius: 12px;
       padding: 8px 14px;
       margin-bottom: 12px;
-      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -172,11 +183,16 @@
     .card, .match-card, .market-section {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 3px solid #dc2626;
+      border-top: 3px solid var(--blue);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
+    }
+    body.xmas-mode .card,
+    body.xmas-mode .match-card,
+    body.xmas-mode .market-section {
+      border-top-color: #dc2626;
     }
     .calendar-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
     .calendar-bar input[type="date"] { width: auto; margin: 0; padding: 7px 10px; font-size: 0.84rem; font-weight: 700; border-radius: 9px; }
@@ -212,7 +228,8 @@
     button.cashout-btn:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
     .back-btn { background: var(--surface); color: var(--blue-dark); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; margin-bottom: 12px; }
     .rank-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
-    .rank-pos { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 900; font-size: 0.82rem; margin-right: 8px; }
+    .rank-pos { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark); border: 1px solid var(--border); font-weight: 900; font-size: 0.82rem; margin-right: 8px; }
+    body.xmas-mode .rank-pos { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
     .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .stat-mini { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
     .stat-mini strong { display: block; font-size: 0.95rem; color: var(--blue-dark); }
@@ -283,7 +300,8 @@
     .ticker-row { padding: 3px 0; border-bottom: 1px dashed var(--border); }
     .ticker-row:last-child { border-bottom: none; }
     .challenge-item { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); margin-top: 8px; }
-    .slip-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #ffffff; border-top: 2px solid #dc2626; padding: 10px 14px; z-index: 35; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08); }
+    .slip-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #ffffff; border-top: 2px solid var(--blue); padding: 10px 14px; z-index: 35; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08); }
+    body.xmas-mode .slip-bar { border-top-color: #dc2626; }
     .slip-inner { max-width: 1060px; margin: 0 auto; }
     .sel-item { padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.84rem; }
     .toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: var(--blue-dark); color: #ffffff; border: 1px solid var(--blue); padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 60; display: none; }
@@ -352,7 +370,7 @@
   <div class="container">
     <div class="xmas-ribbon">
       <span>🎄 Speciale Natale 3D · Virtuali a Casi & Match Reali</span>
-      <span>🎅 Natale +5% · Multipla &gt;5 lievitante fino a tetto libero ✨</span>
+      <span>🎅 Natale +5% fino al 26/12 23:59 · Multipla &gt;5 lievitante ✨</span>
     </div>
 
     <div id="authBox" class="card">
@@ -367,7 +385,7 @@
       <div class="card">
         <div class="row">
           <div>
-            <div>Ciao, <strong id="userLabel"></strong> 🎅</div>
+            <div>Ciao, <strong id="userLabel"></strong> <span id="userGreetingIcon">🎅</span></div>
             <div id="hourlyStat" class="muted">Virtuali a Casi (3m+1m) · Reali Live & Pre-Partita</div>
             <div id="dbStatusLabel" class="scale-sub">Database cloud: in attesa</div>
           </div>
@@ -389,7 +407,7 @@
 
       <div class="app-layout">
         <aside id="sidebarNav" class="sidebar">
-          <div class="side-title">🎄 Sezioni</div>
+          <div class="side-title" id="sidebarTitle">🎄 Sezioni</div>
           <button type="button" class="side-btn active" data-tab="top"><span>Migliori di Ora</span></button>
           <button type="button" class="side-btn" data-tab="virtual"><span>Virtuali (A Casi)</span></button>
           <button type="button" class="side-btn" data-tab="live"><span>Live</span></button>
@@ -416,7 +434,7 @@
       <div class="row" style="margin-bottom:6px;">
         <div>
           <strong id="slipCount">0</strong> sel. (max 2/match) · Base: <strong id="slipOddsBase">1.00</strong>
-          → Finale: <strong id="slipOdds" style="color:var(--xmas-red);">1.00</strong>
+          → Finale: <strong id="slipOdds" style="color:var(--blue-dark);">1.00</strong>
           <span id="slipBonusBadge"></span>
         </div>
         <div class="row" style="gap:6px;">
@@ -454,6 +472,26 @@
       const VIRTUAL_PREMATCH_SEC = 180;
       const VIRTUAL_PLAY_SEC = 60;
       const VIRTUAL_SET_COUNT = 12;
+
+      function isChristmasSeason(nowMs) {
+        const d = new Date(nowMs != null ? nowMs : Date.now());
+        const month = d.getMonth(); // 0-based: 11 = Dicembre
+        const day = d.getDate();
+        if (month === 11 && day <= 26) return true; // fino al 26/12 23:59:59 incluso
+        return false;
+      }
+
+      function applyThemeMode(nowMs) {
+        const xmas = isChristmasSeason(nowMs);
+        document.body.classList.toggle("xmas-mode", xmas);
+        document.title = xmas ? "BetForFun · Natale 3D" : "BetForFun · 3D";
+        const sideTitle = document.getElementById("sidebarTitle");
+        if (sideTitle) sideTitle.textContent = xmas ? "🎄 Sezioni" : "Sezioni";
+        const greetIcon = document.getElementById("userGreetingIcon");
+        if (greetIcon) greetIcon.textContent = xmas ? "🎅" : "⚡";
+        const oddsEl = document.getElementById("slipOdds");
+        if (oddsEl) oddsEl.style.color = xmas ? "var(--xmas-red)" : "var(--blue-dark)";
+      }
 
       const TEAMS = [
         "Napoli", "Inter", "Milan", "Juventus", "Roma", "Lazio", "Atalanta", "Fiorentina",
@@ -786,7 +824,7 @@
           if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; }
           matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1;
         });
-        const xmasBonusPct = 5;
+        const xmasBonusPct = isChristmasSeason(Date.now()) ? 5 : 0;
         const queenBonusPct = maxOdd >= 7.0 ? 15 : maxOdd >= 4.0 ? 10 : maxOdd >= 2.5 ? 5 : 0;
         const doubleHitBonusPct = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; }) ? 5 : 0;
 
@@ -1129,6 +1167,7 @@
 
       function tickSimulation() {
         const now = Date.now(), user = getUser();
+        applyThemeMode(now);
         if (user) { const prev = user.balance; applyDailyBonus(user); if (user.balance !== prev) { saveState(); syncUserToCloud(user); } }
         let changed = false;
         state.events.forEach(function(ev) {
@@ -1212,11 +1251,12 @@
         document.getElementById("slipOddsBase").textContent = b.baseOdds.toFixed(2);
         document.getElementById("slipOdds").textContent = b.finalOdds.toFixed(2);
         document.getElementById("slipPayout").textContent = (stake * b.finalOdds).toFixed(2);
-        const parts = ["🎅 Natale +" + b.xmasBonusPct + "%"];
+        const parts = [];
+        if (b.xmasBonusPct > 0) parts.push("🎅 Natale +" + b.xmasBonusPct + "%");
         if (b.queenBonusPct > 0) parts.push("👑 +" + b.queenBonusPct + "%");
         if (b.doubleHitBonusPct > 0) parts.push("⚡ +" + b.doubleHitBonusPct + "%");
         if (slip.length > 5) parts.push("🚀 Lievitante +" + b.multiSurgePct + "% (max " + b.maxMultiBonusPct + "%)");
-        document.getElementById("slipBonusBadge").innerHTML = ' <span class="badge gold">' + parts.join(" · ") + '</span>';
+        document.getElementById("slipBonusBadge").innerHTML = parts.length ? ' <span class="badge gold">' + parts.join(" · ") + '</span>' : "";
         document.getElementById("slipList").innerHTML = slip.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong style="color:var(--blue);">' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
       }
 
@@ -1250,7 +1290,7 @@
 
         modalCard.innerHTML =
           '<div class="row"><strong style="font-size:1rem;color:var(--blue-dark);">Dettaglio Schedina · ' + (bet.createdAt || "") + '</strong><button type="button" class="secondary" id="btnCloseBetModal">Chiudi ✕</button></div>' +
-          '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Natale +' + Number(bet.xmasBonusPct ?? 5) + '% · Lievitante +' + Number(bet.multiSurgePct ?? 0) + '% · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
+          '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Natale +' + Number(bet.xmasBonusPct ?? 0) + '% · Lievitante +' + Number(bet.multiSurgePct ?? 0) + '% · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
           (norm === "lost"
             ? '<div class="loss-reason-box">❌ Colpevoli: ' + (losingLegs.length
                 ? losingLegs.map(function(x) { return (x.sel.matchLabel || "Match") + ' · ' + (x.sel.pickLabel || x.sel.pick || "Esito") + ' (' + x.info.scoreText + ')'; }).join(" · ")
@@ -1392,7 +1432,7 @@
         ensureUserStats(user);
         const totalWins = getUserWinsCount(user);
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML = '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide di Natale & Trofei</h3><div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + Number(user.bestOddsWon || 0).toFixed(2) + '</span></div><div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div><div class="challenge-item row"><div><strong>🎄 Veterano del Natale</strong></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>';
+        card.innerHTML = '<h3 style="margin-top:0;color:var(--blue-dark);">🎯 Sfide & Trofei</h3><div class="challenge-item row"><div><strong>👑 Cacciatore di Quota Alta</strong></div><span class="badge ' + (user.bestOddsWon >= 5 ? "won" : "pending") + '">' + Number(user.bestOddsWon || 0).toFixed(2) + '</span></div><div class="challenge-item row"><div><strong>🔥 Serie Bollente</strong></div><span class="badge ' + (user.bestStreak >= 3 ? "won" : "pending") + '">' + user.bestStreak + '/3</span></div><div class="challenge-item row"><div><strong>⚡ Veterano</strong></div><span class="badge ' + (totalWins >= 5 ? "won" : "pending") + '">' + totalWins + '/5</span></div>';
         area.appendChild(card);
       }
 
@@ -1480,7 +1520,7 @@
       function getStatusInfo(ev, now, setNum) {
         if (ev.mode === "virtual") {
           const clk = getEventClockInfo(ev, now);
-          if (clk.phase === "prematch") return { locked: false, html: '<span class="badge virtual">❄️ VIRTUAL #' + setNum + ' · ' + clk.text + '</span>' };
+          if (clk.phase === "prematch") return { locked: false, html: '<span class="badge virtual">VIRTUAL #' + setNum + ' · ' + clk.text + '</span>' };
           return { locked: true, html: '<span class="badge live">' + clk.text + '</span>' };
         }
         if (ev.mode === "live") return { locked: false, html: '<span class="badge live">LIVE REALE</span>' };
@@ -1567,6 +1607,7 @@
       }
 
       function renderAll() {
+        applyThemeMode(Date.now());
         const user = getUser(); renderHeader();
         if (!user) { document.getElementById("authBox").style.display = "block"; document.getElementById("appBox").style.display = "none"; document.getElementById("slipBar").style.display = "none"; }
         else { document.getElementById("authBox").style.display = "none"; document.getElementById("appBox").style.display = "block"; document.getElementById("userLabel").textContent = user.username; renderViews(); updateSlipUI(); }
@@ -1617,6 +1658,7 @@
       document.getElementById("stakeInput").addEventListener("input", updateSlipUI);
       document.querySelectorAll(".side-btn").forEach(function(btn) { btn.addEventListener("click", function() { destroyStadium3D(); activeTab = btn.getAttribute("data-tab"); selectedMatchId = null; document.getElementById("sidebarNav").classList.remove("open-mobile"); renderViews(); }); });
 
+      applyThemeMode(Date.now());
       mountBrandSnow(); renderAll();
       loadExternalCatalog();
       fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); });
@@ -1627,7 +1669,7 @@
       const feedSection = document.createElement("section");
       feedSection.id = "fixturesFeedMonitor";
       feedSection.style.cssText = "max-width:1060px;margin:12px auto 0;padding:0 14px;";
-      feedSection.innerHTML = '<div style="background:#ffffff;border:1px solid #bfdbfe;border-top:3px solid #15803d;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(30,58,138,0.05);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="color:#1e3a8a;font-size:0.9rem;">📡 Stato Feed Supabase (fixtures_feed)</strong><button type="button" id="btnRefreshFixturesFeed" style="background:#f4f8ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Aggiorna ora</button></div><div id="fixturesFeedStatus" style="color:#475569;font-size:0.82rem;margin-top:6px;">Controllo tabella fixtures_feed...</div><div id="fixturesFeedPreview" style="margin-top:8px;font-size:0.8rem;"></div></div>';
+      feedSection.innerHTML = '<div style="background:#ffffff;border:1px solid #bfdbfe;border-top:3px solid #1d4ed8;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(30,58,138,0.05);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="color:#1e3a8a;font-size:0.9rem;">📡 Stato Feed Supabase (fixtures_feed)</strong><button type="button" id="btnRefreshFixturesFeed" style="background:#f4f8ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Aggiorna ora</button></div><div id="fixturesFeedStatus" style="color:#475569;font-size:0.82rem;margin-top:6px;">Controllo tabella fixtures_feed...</div><div id="fixturesFeedPreview" style="margin-top:8px;font-size:0.8rem;"></div></div>';
       document.body.appendChild(feedSection);
 
       async function aggiornaRiepilogoFeed() {
