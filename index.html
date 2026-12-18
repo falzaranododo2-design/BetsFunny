@@ -34,7 +34,7 @@
         radial-gradient(circle at 88% 12%, rgba(21, 128, 61, 0.09), transparent 30%),
         var(--bg);
       color: var(--text);
-      padding-bottom: 140px;
+      padding-bottom: 165px;
     }
     header {
       position: sticky;
@@ -352,7 +352,7 @@
   <div class="container">
     <div class="xmas-ribbon">
       <span>🎄 Speciale Natale 3D · Virtuali a Casi & Match Reali</span>
-      <span>👑 Bonus Quota Regina + Doppio Colpo (+5%) · Max 2/match ✨</span>
+      <span>🎅 Natale +5% · Multipla &gt;5 lievitante fino a tetto libero ✨</span>
     </div>
 
     <div id="authBox" class="card">
@@ -420,6 +420,10 @@
           <span id="slipBonusBadge"></span>
         </div>
         <div class="row" style="gap:6px;">
+          <label class="muted" style="display:flex;align-items:center;gap:4px;">
+            Max %:
+            <input id="maxBonusPctInput" type="number" min="0" max="1000000" step="5" value="100" style="margin:0;width:78px;padding:6px 8px;font-size:0.82rem;" />
+          </label>
           <button type="button" class="secondary" id="btnAllIn">ALL-IN</button>
           <button type="button" class="secondary" id="btnClearSlip">Svuota</button>
         </div>
@@ -441,7 +445,7 @@
       const PROFILES_TABLE = "betforfun_profiles";
       const PLAYER_CARDS_TABLE = "player_cards";
 
-      const STORAGE_KEY = "betforfun_state_v16";
+      const STORAGE_KEY = "betforfun_state_v17";
       const VAULT_KEY = "betforfun_accounts_vault_v1";
       const CARDS_KEY = "betforfun_cards_v1";
       const SHOP_KEY = "betforfun_shop_v1";
@@ -563,6 +567,7 @@
       let selectedMatchId = null;
       let modalBetId = null;
       let slip = [];
+      let maxMultiBonusPct = 100;
 
       let selectedCalendarDate = null;
       let calendarRangeEndMs = null;
@@ -770,15 +775,38 @@
         return { targetOdds: clampedTarget, selections: chosen, estProbPct: chosen.length ? Math.max(5, Math.min(92, Math.round(Math.pow(0.91, Math.min(chosen.length, 6)) * 100))) : 0 };
       }
 
-      function computeSlipBonuses(selections) {
-        if (!selections || !selections.length) return { baseOdds: 1, finalOdds: 1, queenBonusPct: 0, doubleHitBonusPct: 0, queenLabel: "" };
+      function computeSlipBonuses(selections, customCapPct) {
+        if (!selections || !selections.length) {
+          return { baseOdds: 1, finalOdds: 1, xmasBonusPct: 0, queenBonusPct: 0, doubleHitBonusPct: 0, multiSurgePct: 0, maxMultiBonusPct: maxMultiBonusPct, queenLabel: "" };
+        }
         let baseOdds = 1, maxOdd = 0, queenLabel = "";
         const matchCounts = {};
-        selections.forEach(function(s) { baseOdds *= s.odds; if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; } matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1; });
+        selections.forEach(function(s) {
+          baseOdds *= s.odds;
+          if (s.odds > maxOdd) { maxOdd = s.odds; queenLabel = s.pickLabel; }
+          matchCounts[s.eventId] = (matchCounts[s.eventId] || 0) + 1;
+        });
+        const xmasBonusPct = 5;
         const queenBonusPct = maxOdd >= 7.0 ? 15 : maxOdd >= 4.0 ? 10 : maxOdd >= 2.5 ? 5 : 0;
         const doubleHitBonusPct = Object.keys(matchCounts).some(function(k) { return matchCounts[k] === 2; }) ? 5 : 0;
-        const totalMult = (1 + queenBonusPct / 100) * (1 + doubleHitBonusPct / 100);
-        return { baseOdds: +baseOdds.toFixed(2), finalOdds: +(baseOdds * totalMult).toFixed(2), queenBonusPct: queenBonusPct, doubleHitBonusPct: doubleHitBonusPct, queenLabel: queenLabel };
+
+        const capRaw = customCapPct != null ? Number(customCapPct) : Number(maxMultiBonusPct);
+        const capPct = Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : 100;
+        const extraLegs = Math.max(0, selections.length - 5);
+        const rawSurgePct = extraLegs > 0 ? extraLegs * 8 : 0;
+        const multiSurgePct = Math.min(capPct, rawSurgePct);
+
+        const totalMult = (1 + xmasBonusPct / 100) * (1 + queenBonusPct / 100) * (1 + doubleHitBonusPct / 100) * (1 + multiSurgePct / 100);
+        return {
+          baseOdds: +baseOdds.toFixed(2),
+          finalOdds: +(baseOdds * totalMult).toFixed(2),
+          xmasBonusPct: xmasBonusPct,
+          queenBonusPct: queenBonusPct,
+          doubleHitBonusPct: doubleHitBonusPct,
+          multiSurgePct: multiSurgePct,
+          maxMultiBonusPct: capPct,
+          queenLabel: queenLabel
+        };
       }
 
       function ensureUserStats(user) {
@@ -1154,9 +1182,23 @@
         const user = getUser(); if (!user || !slip.length) return;
         const stake = parseFloat(document.getElementById("stakeInput").value);
         if (!stake || stake <= 0 || stake > user.balance) { showToast("Saldo insufficiente"); return; }
-        const b = computeSlipBonuses(slip);
+        const b = computeSlipBonuses(slip, maxMultiBonusPct);
         user.balance = +(user.balance - stake).toFixed(2);
-        user.bets.unshift({ id: "bet-" + Date.now(), createdAt: new Date().toLocaleString("it-IT"), stake: stake, baseOdds: b.baseOdds, totalOdds: b.finalOdds, queenBonusPct: b.queenBonusPct, doubleHitBonusPct: b.doubleHitBonusPct, payout: +(stake * b.finalOdds).toFixed(2), status: "pending", selections: slip.map(function(s) { return Object.assign({}, s); }) });
+        user.bets.unshift({
+          id: "bet-" + Date.now(),
+          createdAt: new Date().toLocaleString("it-IT"),
+          stake: stake,
+          baseOdds: b.baseOdds,
+          totalOdds: b.finalOdds,
+          xmasBonusPct: b.xmasBonusPct,
+          queenBonusPct: b.queenBonusPct,
+          doubleHitBonusPct: b.doubleHitBonusPct,
+          multiSurgePct: b.multiSurgePct,
+          maxMultiBonusPct: b.maxMultiBonusPct,
+          payout: +(stake * b.finalOdds).toFixed(2),
+          status: "pending",
+          selections: slip.map(function(s) { return Object.assign({}, s); })
+        });
         slip = []; saveState(); syncUserToCloud(user); showToast("Schedina giocata!"); renderAll();
       }
 
@@ -1164,15 +1206,17 @@
         const bar = document.getElementById("slipBar"), user = getUser();
         if (!user || !slip.length) { bar.style.display = "none"; return; }
         bar.style.display = "block";
-        const b = computeSlipBonuses(slip), stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
+        const b = computeSlipBonuses(slip, maxMultiBonusPct);
+        const stake = Math.max(0, parseFloat(document.getElementById("stakeInput").value) || 0);
         document.getElementById("slipCount").textContent = slip.length;
         document.getElementById("slipOddsBase").textContent = b.baseOdds.toFixed(2);
         document.getElementById("slipOdds").textContent = b.finalOdds.toFixed(2);
         document.getElementById("slipPayout").textContent = (stake * b.finalOdds).toFixed(2);
-        const parts = [];
+        const parts = ["🎅 Natale +" + b.xmasBonusPct + "%"];
         if (b.queenBonusPct > 0) parts.push("👑 +" + b.queenBonusPct + "%");
         if (b.doubleHitBonusPct > 0) parts.push("⚡ +" + b.doubleHitBonusPct + "%");
-        document.getElementById("slipBonusBadge").innerHTML = parts.length ? ' <span class="badge gold">' + parts.join(" · ") + '</span>' : "";
+        if (slip.length > 5) parts.push("🚀 Lievitante +" + b.multiSurgePct + "% (max " + b.maxMultiBonusPct + "%)");
+        document.getElementById("slipBonusBadge").innerHTML = ' <span class="badge gold">' + parts.join(" · ") + '</span>';
         document.getElementById("slipList").innerHTML = slip.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong style="color:var(--blue);">' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
       }
 
@@ -1206,7 +1250,7 @@
 
         modalCard.innerHTML =
           '<div class="row"><strong style="font-size:1rem;color:var(--blue-dark);">Dettaglio Schedina · ' + (bet.createdAt || "") + '</strong><button type="button" class="secondary" id="btnCloseBetModal">Chiudi ✕</button></div>' +
-          '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
+          '<div class="muted" style="margin-top:6px;">Puntata: <strong>' + Number(bet.stake || 0).toFixed(2) + ' €</strong> · Quota: <strong>' + Number(bet.totalOdds || 1).toFixed(2) + '</strong> · Natale +' + Number(bet.xmasBonusPct ?? 5) + '% · Lievitante +' + Number(bet.multiSurgePct ?? 0) + '% · Vincita pot.: <strong>' + Number(bet.payout || 0).toFixed(2) + ' €</strong></div>' +
           (norm === "lost"
             ? '<div class="loss-reason-box">❌ Colpevoli: ' + (losingLegs.length
                 ? losingLegs.map(function(x) { return (x.sel.matchLabel || "Match") + ' · ' + (x.sel.pickLabel || x.sel.pick || "Esito") + ' (' + x.info.scoreText + ')'; }).join(" · ")
@@ -1336,7 +1380,7 @@
         function refreshPreview() {
           const box = document.getElementById("recPreviewBox");
           if (!lastGeneratedPreview || !lastGeneratedPreview.selections.length) { box.innerHTML = '<div class="muted">Premi Genera.</div>'; return; }
-          const bInfo = computeSlipBonuses(lastGeneratedPreview.selections);
+          const bInfo = computeSlipBonuses(lastGeneratedPreview.selections, maxMultiBonusPct);
           box.innerHTML = '<div class="row" style="padding:8px 0;border-top:1px solid var(--border);"><strong>Quota: ' + bInfo.finalOdds.toFixed(2) + '</strong><span class="badge won">Prob. ~' + lastGeneratedPreview.estProbPct + '%</span></div>' + lastGeneratedPreview.selections.map(function(s) { return '<div class="sel-item row"><span>' + s.matchLabel + ' · <strong>' + s.pickLabel + '</strong></span><strong>' + s.odds.toFixed(2) + '</strong></div>'; }).join("");
         }
         document.getElementById("btnGenRec").addEventListener("click", function() { recSourceMode = document.getElementById("recModeSelect").value; recTargetOdds = Math.max(1, Math.min(500000, parseFloat(document.getElementById("recTargetInput").value) || 1)); lastGeneratedPreview = generateRecommendedSlip(recSourceMode, recTargetOdds, Date.now()); refreshPreview(); });
@@ -1551,6 +1595,12 @@
           e.stopPropagation();
           openBetModal(openEl.getAttribute("data-open-bet"));
         }
+      });
+
+      document.getElementById("maxBonusPctInput").addEventListener("input", function(e) {
+        const v = parseFloat(e.target.value);
+        maxMultiBonusPct = Number.isFinite(v) && v >= 0 ? v : 0;
+        updateSlipUI();
       });
 
       document.getElementById("betDetailModal").addEventListener("click", function(e) { if (e.target.id === "betDetailModal") closeBetModal(); });
