@@ -648,6 +648,7 @@
       const LEADERBOARD_TABLE = "betforfun_leaderboard";
       const FIXTURES_TABLE = "fixtures_feed";
       const PROFILES_TABLE = "betforfun_profiles";
+      const PLAYER_CARDS_TABLE = "player_cards";
 
       const STORAGE_KEY = "betforfun_state_v16";
       const VAULT_KEY = "betforfun_accounts_vault_v1";
@@ -681,52 +682,105 @@
         leggendaria: { label: "Leggendaria", price: 1e15,   pill: "pill-leggendaria", card: "rarity-leggendaria" }
       };
 
-      const CATALOG = [
-        { id: "mbappe",      name: "Kylian Mbappé",         league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-        { id: "haaland",     name: "Erling Haaland",        league: "Premier League",   role: "ATT", rarity: "leggendaria" },
-        { id: "bellingham",  name: "Jude Bellingham",       league: "La Liga",          role: "CEN", rarity: "leggendaria" },
-        { id: "vinicius",    name: "Vinícius Júnior",       league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-        { id: "yamal",       name: "Lamine Yamal",          league: "La Liga",          role: "ATT", rarity: "leggendaria" },
-        { id: "rodri",       name: "Rodri",                 league: "Premier League",   role: "CEN", rarity: "leggendaria" },
-        { id: "kane",        name: "Harry Kane",            league: "Bundesliga",       role: "ATT", rarity: "leggendaria" },
-        { id: "salah",       name: "Mohamed Salah",         league: "Premier League",   role: "ATT", rarity: "leggendaria" },
-        { id: "musiala",     name: "Jamal Musiala",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
-        { id: "wirtz",       name: "Florian Wirtz",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
-        { id: "saka",        name: "Bukayo Saka",           league: "Premier League",   role: "ATT", rarity: "mitica" },
-        { id: "pedri",       name: "Pedri",                 league: "La Liga",          role: "CEN", rarity: "mitica" },
-        { id: "lautaro",     name: "Lautaro Martínez",      league: "Serie A",          role: "ATT", rarity: "mitica" },
-        { id: "barella",     name: "Nicolò Barella",        league: "Serie A",          role: "CEN", rarity: "mitica" },
-        { id: "dembele",     name: "Ousmane Dembélé",       league: "Ligue 1",          role: "ATT", rarity: "mitica" },
-        { id: "gyokeres",    name: "Viktor Gyökeres",       league: "Liga Portugal",    role: "ATT", rarity: "mitica" },
-        { id: "leao",        name: "Rafael Leão",           league: "Serie A",          role: "ATT", rarity: "epica" },
-        { id: "kvara",       name: "Khvicha Kvaratskhelia", league: "Ligue 1",          role: "ATT", rarity: "epica" },
-        { id: "palmer",      name: "Cole Palmer",           league: "Premier League",   role: "CEN", rarity: "epica" },
-        { id: "valverde",    name: "Federico Valverde",     league: "La Liga",          role: "CEN", rarity: "epica" },
-        { id: "kim",         name: "Kim Min-jae",           league: "Bundesliga",       role: "DIF", rarity: "epica" },
-        { id: "diogo_c",     name: "Diogo Costa",           league: "Liga Portugal",    role: "POR", rarity: "epica" },
-        { id: "estevao",     name: "Estêvão",               league: "Brasileirão",      role: "ATT", rarity: "epica" },
-        { id: "simons",      name: "Xavi Simons",           league: "Bundesliga",       role: "CEN", rarity: "epica" },
-        { id: "buongiorno",  name: "Alessandro Buongiorno", league: "Serie A",          role: "DIF", rarity: "rara" },
-        { id: "lookman",     name: "Ademola Lookman",       league: "Serie A",          role: "ATT", rarity: "rara" },
-        { id: "nico_w",      name: "Nico Williams",         league: "La Liga",          role: "ATT", rarity: "rara" },
-        { id: "schlotter",   name: "Nico Schlotterbeck",    league: "Bundesliga",       role: "DIF", rarity: "rara" },
-        { id: "mora",        name: "Rodrigo Mora",          league: "Liga Portugal",    role: "CEN", rarity: "rara" },
-        { id: "cherki",      name: "Rayan Cherki",          league: "Ligue 1",          role: "CEN", rarity: "rara" },
-        { id: "hansen",      name: "Isak Hansen",           league: "Eredivisie",       role: "CEN", rarity: "rara" },
-        { id: "almeida",     name: "Pedro Gonçalves",       league: "Liga Portugal",    role: "CEN", rarity: "rara" },
-        { id: "berardi_b",   name: "Luca Moro",             league: "Serie B",          role: "ATT", rarity: "comune" },
-        { id: "palermo_b",   name: "Matteo Brunori",        league: "Serie B",          role: "ATT", rarity: "comune" },
-        { id: "cerignola_c", name: "Michele Cuppone",       league: "Serie C",          role: "ATT", rarity: "comune" },
-        { id: "avellino_c",  name: "Cosimo Patierno",       league: "Serie C",          role: "ATT", rarity: "comune" },
-        { id: "liga2_1",     name: "Luis Suárez",           league: "La Liga 2",        role: "ATT", rarity: "comune" },
-        { id: "liga2_2",     name: "Jonathan Viera",        league: "La Liga 2",        role: "CEN", rarity: "comune" },
-        { id: "bund2_1",     name: "Davie Selke",           league: "2. Bundesliga",    role: "ATT", rarity: "comune" },
-        { id: "bund2_2",     name: "Marcel Hartel",         league: "2. Bundesliga",    role: "CEN", rarity: "comune" },
-        { id: "port2_1",     name: "André Clóvis",          league: "Liga Portugal 2",  role: "ATT", rarity: "comune" },
-        { id: "champ_1",     name: "Gustavo Hamer",         league: "Championship",     role: "CEN", rarity: "comune" },
-        { id: "ligue2_1",    name: "Gauthier Hein",         league: "Ligue 2",          role: "CEN", rarity: "comune" },
-        { id: "mls_1",       name: "Riqui Puig",            league: "MLS",              role: "CEN", rarity: "comune" }
+      const CARD_LEAGUES = [
+        "Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1",
+        "Liga Portugal", "Eredivisie", "Serie B", "Serie C", "La Liga 2",
+        "2. Bundesliga", "Liga Portugal 2", "Championship", "Ligue 2", "MLS", "Brasileirão"
       ];
+      const CARD_ROLES = ["POR", "DIF", "CEN", "ATT"];
+      const FIRST_NAMES = [
+        "Marco", "Luca", "Matteo", "Lorenzo", "Andrea", "Mateo", "Lucas", "Gabriel",
+        "Julian", "Thiago", "Noah", "Liam", "Hugo", "Rafael", "Daniel", "David",
+        "Tomas", "Enzo", "Nico", "Alex", "Federico", "Diego", "Samuel", "Bruno"
+      ];
+      const LAST_NAMES = [
+        "Rossi", "Bianchi", "Conti", "Silva", "Santos", "Fernandez", "Lopez", "Garcia",
+        "Muller", "Weber", "Dubois", "Martin", "Smith", "Taylor", "Costa", "Pereira",
+        "Reyes", "Kovacs", "Moreau", "Alvarez", "Romano", "Gallo", "Vidal", "Torres"
+      ];
+
+      function buildDefaultCatalog() {
+        const out = [
+          { id: "mbappe",      name: "Kylian Mbappé",         league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+          { id: "haaland",     name: "Erling Haaland",        league: "Premier League",   role: "ATT", rarity: "leggendaria" },
+          { id: "bellingham",  name: "Jude Bellingham",       league: "La Liga",          role: "CEN", rarity: "leggendaria" },
+          { id: "vinicius",    name: "Vinícius Júnior",       league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+          { id: "yamal",       name: "Lamine Yamal",          league: "La Liga",          role: "ATT", rarity: "leggendaria" },
+          { id: "rodri",       name: "Rodri",                 league: "Premier League",   role: "CEN", rarity: "leggendaria" },
+          { id: "kane",        name: "Harry Kane",            league: "Bundesliga",       role: "ATT", rarity: "leggendaria" },
+          { id: "salah",       name: "Mohamed Salah",         league: "Premier League",   role: "ATT", rarity: "leggendaria" },
+          { id: "musiala",     name: "Jamal Musiala",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
+          { id: "wirtz",       name: "Florian Wirtz",         league: "Bundesliga",       role: "CEN", rarity: "mitica" },
+          { id: "saka",        name: "Bukayo Saka",           league: "Premier League",   role: "ATT", rarity: "mitica" },
+          { id: "pedri",       name: "Pedri",                 league: "La Liga",          role: "CEN", rarity: "mitica" },
+          { id: "lautaro",     name: "Lautaro Martínez",      league: "Serie A",          role: "ATT", rarity: "mitica" },
+          { id: "barella",     name: "Nicolò Barella",        league: "Serie A",          role: "CEN", rarity: "mitica" },
+          { id: "dembele",     name: "Ousmane Dembélé",       league: "Ligue 1",          role: "ATT", rarity: "mitica" },
+          { id: "gyokeres",    name: "Viktor Gyökeres",       league: "Liga Portugal",    role: "ATT", rarity: "mitica" },
+          { id: "leao",        name: "Rafael Leão",           league: "Serie A",          role: "ATT", rarity: "epica" },
+          { id: "kvara",       name: "Khvicha Kvaratskhelia", league: "Ligue 1",          role: "ATT", rarity: "epica" },
+          { id: "palmer",      name: "Cole Palmer",           league: "Premier League",   role: "CEN", rarity: "epica" },
+          { id: "valverde",    name: "Federico Valverde",     league: "La Liga",          role: "CEN", rarity: "epica" },
+          { id: "kim",         name: "Kim Min-jae",           league: "Bundesliga",       role: "DIF", rarity: "epica" },
+          { id: "diogo_c",     name: "Diogo Costa",           league: "Liga Portugal",    role: "POR", rarity: "epica" },
+          { id: "estevao",     name: "Estêvão",               league: "Brasileirão",      role: "ATT", rarity: "epica" },
+          { id: "simons",      name: "Xavi Simons",           league: "Bundesliga",       role: "CEN", rarity: "epica" },
+          { id: "buongiorno",  name: "Alessandro Buongiorno", league: "Serie A",          role: "DIF", rarity: "rara" },
+          { id: "lookman",     name: "Ademola Lookman",       league: "Serie A",          role: "ATT", rarity: "rara" },
+          { id: "nico_w",      name: "Nico Williams",         league: "La Liga",          role: "ATT", rarity: "rara" },
+          { id: "schlotter",   name: "Nico Schlotterbeck",    league: "Bundesliga",       role: "DIF", rarity: "rara" },
+          { id: "mora",        name: "Rodrigo Mora",          league: "Liga Portugal",    role: "CEN", rarity: "rara" },
+          { id: "cherki",      name: "Rayan Cherki",          league: "Ligue 1",          role: "CEN", rarity: "rara" },
+          { id: "hansen",      name: "Isak Hansen",           league: "Eredivisie",       role: "CEN", rarity: "rara" },
+          { id: "almeida",     name: "Pedro Gonçalves",       league: "Liga Portugal",    role: "CEN", rarity: "rara" },
+          { id: "berardi_b",   name: "Luca Moro",             league: "Serie B",          role: "ATT", rarity: "comune" },
+          { id: "palermo_b",   name: "Matteo Brunori",        league: "Serie B",          role: "ATT", rarity: "comune" },
+          { id: "cerignola_c", name: "Michele Cuppone",       league: "Serie C",          role: "ATT", rarity: "comune" },
+          { id: "avellino_c",  name: "Cosimo Patierno",       league: "Serie C",          role: "ATT", rarity: "comune" },
+          { id: "liga2_1",     name: "Luis Suárez",           league: "La Liga 2",        role: "ATT", rarity: "comune" },
+          { id: "liga2_2",     name: "Jonathan Viera",        league: "La Liga 2",        role: "CEN", rarity: "comune" },
+          { id: "bund2_1",     name: "Davie Selke",           league: "2. Bundesliga",    role: "ATT", rarity: "comune" },
+          { id: "bund2_2",     name: "Marcel Hartel",         league: "2. Bundesliga",    role: "CEN", rarity: "comune" },
+          { id: "port2_1",     name: "André Clóvis",          league: "Liga Portugal 2",  role: "ATT", rarity: "comune" },
+          { id: "champ_1",     name: "Gustavo Hamer",         league: "Championship",     role: "CEN", rarity: "comune" },
+          { id: "ligue2_1",    name: "Gauthier Hein",         league: "Ligue 2",          role: "CEN", rarity: "comune" },
+          { id: "mls_1",       name: "Riqui Puig",            league: "MLS",              role: "CEN", rarity: "comune" }
+        ];
+        const used = new Set(out.map(function(c) { return c.id; }));
+
+        for (let i = 1; i <= 492; i++) {
+          const id = "leg-" + i;
+          if (used.has(id)) continue;
+          used.add(id);
+          const league = CARD_LEAGUES[i % CARD_LEAGUES.length];
+          const role = CARD_ROLES[i % CARD_ROLES.length];
+          const name = FIRST_NAMES[i % FIRST_NAMES.length] + " " + LAST_NAMES[(i * 7) % LAST_NAMES.length] + " Legend #" + i;
+          out.push({ id: id, name: name, league: league, role: role, rarity: "leggendaria" });
+        }
+
+        const tiers = [
+          { rarity: "mitica", count: 300 },
+          { rarity: "epica", count: 500 },
+          { rarity: "rara", count: 800 },
+          { rarity: "comune", count: 1000 }
+        ];
+        let seq = 1;
+        for (let t = 0; t < tiers.length; t++) {
+          const tier = tiers[t];
+          for (let j = 0; j < tier.count; j++, seq++) {
+            const id = "card-" + seq;
+            if (used.has(id)) continue;
+            used.add(id);
+            const league = CARD_LEAGUES[seq % CARD_LEAGUES.length];
+            const role = CARD_ROLES[seq % CARD_ROLES.length];
+            const name = FIRST_NAMES[(seq * 3) % FIRST_NAMES.length] + " " + LAST_NAMES[(seq * 11) % LAST_NAMES.length] + " #" + seq;
+            out.push({ id: id, name: name, league: league, role: role, rarity: tier.rarity });
+          }
+        }
+        return out;
+      }
+
+      const CATALOG = buildDefaultCatalog();
 
       let supabaseClient = null;
       let cloudLeaderboard = [];
@@ -763,6 +817,8 @@
       let cardFilterLeague = "ALL";
       let cardFilterRarity = "ALL";
       let cardSearchText = "";
+      let cardPageLimit = 60;
+      const CARD_PAGE_STEP = 60;
 
       let recSourceMode = "virtual";
       let recTargetOdds = 5;
@@ -836,6 +892,47 @@
         }
         if (!isoDate) return true;
         return toLocalISO(new Date(startTs)) === isoDate;
+      }
+
+      async function loadExternalCatalog() {
+        const validRarities = new Set(Object.keys(RARITIES));
+        function applyRows(rows) {
+          if (!Array.isArray(rows) || rows.length === 0) return false;
+          const normalized = rows
+            .filter(function(r) { return r && r.id && r.name && r.league && validRarities.has(r.rarity); })
+            .map(function(r) {
+              return {
+                id: String(r.id),
+                name: String(r.name),
+                league: String(r.league),
+                role: String(r.role || "CEN"),
+                rarity: String(r.rarity)
+              };
+            });
+          if (normalized.length === 0) return false;
+          CATALOG.length = 0;
+          for (let i = 0; i < normalized.length; i++) CATALOG.push(normalized[i]);
+          if (getUser()) renderViews();
+          return true;
+        }
+
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient
+              .from(PLAYER_CARDS_TABLE)
+              .select("id,name,league,role,rarity")
+              .range(0, 4999);
+            if (!error && applyRows(data)) return;
+          } catch (e) {}
+        }
+
+        try {
+          const res = await fetch("./cards_catalog.json", { cache: "no-store" });
+          if (res.ok) {
+            const rows = await res.json();
+            applyRows(rows);
+          }
+        } catch (e) {}
       }
 
       function mountBrandSnow() {
@@ -1546,29 +1643,42 @@
         const ownedSet = new Set(cardsData.owned || []);
         const leagues = ["ALL"].concat(Array.from(new Set(CATALOG.map(function(c) { return c.league; }))));
         const totalHave = CATALOG.filter(function(c) { return ownedSet.has(c.id); }).length;
+
+        const rarityCounts = { comune: [0, 0], rara: [0, 0], epica: [0, 0], mitica: [0, 0], leggendaria: [0, 0] };
+        for (let i = 0; i < CATALOG.length; i++) {
+          const c = CATALOG[i];
+          if (!rarityCounts[c.rarity]) continue;
+          rarityCounts[c.rarity][1] += 1;
+          if (ownedSet.has(c.id)) rarityCounts[c.rarity][0] += 1;
+        }
+
         const rarityBoxes = Object.keys(RARITIES).map(function(r) {
-          const pool = CATALOG.filter(function(c) { return c.rarity === r; });
-          const have = pool.filter(function(c) { return ownedSet.has(c.id); }).length;
-          return '<div class="album-box"><strong>' + have + '/' + pool.length + '</strong><div class="muted">' + RARITIES[r].label + ' · Mancano ' + (pool.length - have) + '</div></div>';
+          const pair = rarityCounts[r] || [0, 0];
+          return '<div class="album-box"><strong>' + pair[0] + '/' + pair[1] + '</strong><div class="muted">' + RARITIES[r].label + ' · Mancano ' + (pair[1] - pair[0]) + '</div></div>';
         }).join("");
 
+        const q = cardSearchText.trim().toLowerCase();
         const filtered = CATALOG.filter(function(c) {
           if (cardFilterLeague !== "ALL" && c.league !== cardFilterLeague) return false;
           if (cardFilterRarity !== "ALL" && c.rarity !== cardFilterRarity) return false;
-          if (cardSearchText && !c.name.toLowerCase().includes(cardSearchText.toLowerCase())) return false;
+          if (q && !c.name.toLowerCase().includes(q) && !c.league.toLowerCase().includes(q)) return false;
           return true;
         });
+
+        const visible = filtered.slice(0, cardPageLimit);
+        const remaining = Math.max(0, filtered.length - visible.length);
 
         const card = document.createElement("div"); card.className = "card";
         card.innerHTML =
           '<h3 style="margin:0 0 8px;color:var(--blue-dark);">' + (mode === "shop_cards" ? "🃏 Shop Carte Giocatori" : "📚 Collezione Completa") + '</h3>' +
           '<div class="album-summary-grid"><div class="album-box"><strong>' + totalHave + '/' + CATALOG.length + '</strong><div class="muted">Totali · Mancano ' + (CATALOG.length - totalHave) + '</div></div>' + rarityBoxes + '</div>' +
           '<div class="cards-toolbar">' +
-            '<input type="search" id="cardSearchInput" placeholder="Cerca giocatore..." value="' + cardSearchText + '" />' +
+            '<input type="search" id="cardSearchInput" placeholder="Cerca giocatore o lega..." value="' + cardSearchText.replace(/"/g, "&quot;") + '" />' +
             '<select id="cardLeagueSel">' + leagues.map(function(l) { return '<option value="' + l + '"' + (l === cardFilterLeague ? " selected" : "") + '>' + (l === "ALL" ? "Tutte le leghe" : l) + '</option>'; }).join("") + '</select>' +
             '<select id="cardRaritySel"><option value="ALL">Tutte le rarità</option>' + Object.keys(RARITIES).map(function(k) { return '<option value="' + k + '"' + (k === cardFilterRarity ? " selected" : "") + '>' + RARITIES[k].label + '</option>'; }).join("") + '</select>' +
           '</div>' +
-          '<div class="cards-grid">' + filtered.map(function(c) {
+          '<div class="muted" style="margin-bottom:8px;">Visualizzate <strong>' + visible.length + '</strong> su <strong>' + filtered.length + '</strong> carte filtrate</div>' +
+          '<div class="cards-grid">' + visible.map(function(c) {
             const r = RARITIES[c.rarity], owned = ownedSet.has(c.id), canBuy = !owned && user.balance >= r.price;
             return '<article class="player-card ' + r.card + (mode === "collection" && !owned ? " locked" : "") + '">' + portraitSvg(c) +
               '<div class="row"><span class="rarity-pill ' + r.pill + '">' + r.label + '</span><span class="muted">' + c.role + '</span></div>' +
@@ -1577,12 +1687,17 @@
                 ? '<button type="button" class="' + (owned ? "secondary" : "primary") + '" data-buy-card="' + c.id + '" ' + (!canBuy ? "disabled" : "") + '>' + (owned ? "In collezione" : "Compra · " + fmtCardPrice(r.price)) + '</button>'
                 : '<div class="scale-sub">' + (owned ? "✔ Posseduta" : "✖ Mancante · " + fmtCardPrice(r.price)) + '</div>') +
             '</article>';
-          }).join("") + '</div>';
+          }).join("") + '</div>' +
+          (remaining > 0
+            ? '<div style="margin-top:12px;"><button type="button" class="secondary" id="btnLoadMoreCards">Mostra altre ' + Math.min(CARD_PAGE_STEP, remaining) + ' carte (' + remaining + ' rimanenti)</button></div>'
+            : '');
         area.appendChild(card);
 
-        document.getElementById("cardSearchInput").addEventListener("input", function(e) { cardSearchText = e.target.value; renderViews(); });
-        document.getElementById("cardLeagueSel").addEventListener("change", function(e) { cardFilterLeague = e.target.value; renderViews(); });
-        document.getElementById("cardRaritySel").addEventListener("change", function(e) { cardFilterRarity = e.target.value; renderViews(); });
+        document.getElementById("cardSearchInput").addEventListener("input", function(e) { cardSearchText = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
+        document.getElementById("cardLeagueSel").addEventListener("change", function(e) { cardFilterLeague = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
+        document.getElementById("cardRaritySel").addEventListener("change", function(e) { cardFilterRarity = e.target.value; cardPageLimit = CARD_PAGE_STEP; renderViews(); });
+        const moreBtn = document.getElementById("btnLoadMoreCards");
+        if (moreBtn) moreBtn.addEventListener("click", function() { cardPageLimit += CARD_PAGE_STEP; renderViews(); });
         card.querySelectorAll("[data-buy-card]").forEach(function(btn) {
           btn.addEventListener("click", function() {
             const c = CATALOG.find(function(x) { return x.id === btn.getAttribute("data-buy-card"); });
@@ -1843,6 +1958,7 @@
       document.querySelectorAll(".side-btn").forEach(function(btn) { btn.addEventListener("click", function() { destroyStadium3D(); activeTab = btn.getAttribute("data-tab"); selectedMatchId = null; document.getElementById("sidebarNav").classList.remove("open-mobile"); renderViews(); }); });
 
       mountBrandSnow(); renderAll();
+      loadExternalCatalog();
       fetchFixturesFromCloud(true).then(function() { if (getUser()) renderViews(); });
       fetchCloudLeaderboard().then(function() { if (getUser()) renderViews(); });
       setInterval(tickSimulation, 1000);
